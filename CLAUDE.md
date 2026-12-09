@@ -33,6 +33,7 @@ nginx -t && systemctl reload nginx   # vhost source of truth: deploy/nginx.app.c
 - Quote versions: "Lock" in the Send step snapshots prices (`quotes.snapshot`); the client link shows the latest version. Client finish changes apply at once (new version, `source=client`), notify the seller in-app and by a 15-minute email digest, and never trigger renderings.
 - Rendering model `openai/gpt-image-2.6-sunburst` has no 4:5; portrait renders at 3:4 and is cropped to 4:5 with sharp. Cost per image is the admin's estimate (Replicate doesn't return one); the monthly cap uses it.
 - Renders count toward the per-project max unless deleted or failed; regenerate replaces the old image.
+- Catalog delete is soft (`catalog_items.deleted_at`): `listCatalog()` hides deleted items unless `includeDeleted`, which pricing/name lookups for existing projects and quotes must pass. Deleting clears the item from package defaults, not from projects.
 - Library entries from a client's home require `projects.library_consent`.
 - Seeded catalog items are flagged `placeholder` (admin overview warns until reviewed). No sales tax in v1 (`tax` is a no-op step in the engine).
 - `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` in `.env` must stay fixed: it keeps server action IDs (and bound args) the same across builds, so pages opened before a deploy still work. `src/app/error.tsx` shows "The app was just updated — Reload" if one still fails.
