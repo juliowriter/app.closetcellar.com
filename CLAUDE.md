@@ -35,4 +35,5 @@ nginx -t && systemctl reload nginx   # vhost source of truth: deploy/nginx.app.c
 - Renders count toward the per-project max unless deleted or failed; regenerate replaces the old image.
 - Library entries from a client's home require `projects.library_consent`.
 - Seeded catalog items are flagged `placeholder` (admin overview warns until reviewed). No sales tax in v1 (`tax` is a no-op step in the engine).
+- `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` in `.env` must stay fixed: it keeps server action IDs (and bound args) the same across builds, so pages opened before a deploy still work. `src/app/error.tsx` shows "The app was just updated — Reload" if one still fails.
 - Never send secrets from `.env` anywhere. `.env`, `storage/`, `baseimages/` are git-ignored.
