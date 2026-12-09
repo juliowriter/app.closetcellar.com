@@ -22,8 +22,14 @@ const bool = (fd: FormData, k: string) => fd.get(k) === "on";
 const idOrNull = (fd: FormData, k: string) => { const v = Number(str(fd, k)); return v > 0 ? v : null; };
 
 function attrsFromForm(type: CatalogType, fd: FormData): CatalogAttrs {
+  // Purchasing details (admin only) apply to every type; empty values are dropped.
+  const purchase: CatalogAttrs = { supplier: str(fd, "supplier") || undefined, sku: str(fd, "sku") || undefined, productUrl: str(fd, "productUrl").slice(0, 500) || undefined };
+  return { ...typeAttrsFromForm(type, fd), ...purchase };
+}
+
+function typeAttrsFromForm(type: CatalogType, fd: FormData): CatalogAttrs {
   switch (type) {
-    case "wood": return { colorFamily: str(fd, "colorFamily"), supplier: str(fd, "supplier"), sku: str(fd, "sku"), productUrl: str(fd, "productUrl").slice(0, 500) };
+    case "wood": return { colorFamily: str(fd, "colorFamily") };
     case "rack": return {
       rackType: (str(fd, "rackType") || "peg") as CatalogAttrs["rackType"], finish: str(fd, "finish"),
       bottlesPerUnit: numOrU(fd, "bottlesPerUnit"), unitWidthIn: numOrU(fd, "unitWidthIn"), unitHeightIn: numOrU(fd, "unitHeightIn"), depthIn: numOrU(fd, "depthIn"),

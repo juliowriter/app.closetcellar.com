@@ -10,8 +10,11 @@ import type { CatalogAttrs, CatalogType } from "@/domain/types";
 
 interface Field { name: keyof CatalogAttrs; kind: "text" | "num" | "bool" | "select" | "url"; options?: string[] }
 
+/** Purchasing details, on every catalog type (admin only). */
+const PURCHASE_FIELDS: Field[] = [{ name: "supplier", kind: "text" }, { name: "sku", kind: "text" }, { name: "productUrl", kind: "url" }];
+
 const FIELDS: Record<CatalogType, Field[]> = {
-  wood: [{ name: "colorFamily", kind: "text" }, { name: "supplier", kind: "text" }, { name: "sku", kind: "text" }, { name: "productUrl", kind: "url" }],
+  wood: [{ name: "colorFamily", kind: "text" }],
   rack: [
     { name: "rackType", kind: "select", options: ["peg", "wire", "label_forward", "back_shelf"] }, { name: "finish", kind: "text" },
     { name: "bottlesPerUnit", kind: "num" }, { name: "unitWidthIn", kind: "num" }, { name: "unitHeightIn", kind: "num" }, { name: "depthIn", kind: "num" },
@@ -58,7 +61,7 @@ export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (
       </div>
 
       <div className="card grid gap-4 p-5 sm:grid-cols-2">
-        {FIELDS[item.type].map((f) => {
+        {[...FIELDS[item.type], ...PURCHASE_FIELDS].map((f) => {
           const v = item.attrs[f.name];
           const id = `f_${f.name}`;
           if (f.kind === "bool") return (
@@ -85,7 +88,7 @@ export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (
           );
         })}
         {item.type === "addon" && <p className="hint sm:col-span-2">{t("codeHelp")}</p>}
-        {item.type === "wood" && <p className="hint sm:col-span-2">{t("adminOnlyHelp")}</p>}
+        <p className="hint sm:col-span-2">{t("adminOnlyHelp")}</p>
       </div>
 
       {/* Keyed by the saved image list: remounts after a save that changed images (clears the file input). */}
