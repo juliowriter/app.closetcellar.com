@@ -23,7 +23,7 @@ const idOrNull = (fd: FormData, k: string) => { const v = Number(str(fd, k)); re
 
 function attrsFromForm(type: CatalogType, fd: FormData): CatalogAttrs {
   switch (type) {
-    case "wood": return { colorFamily: str(fd, "colorFamily"), supplier: str(fd, "supplier"), sku: str(fd, "sku") };
+    case "wood": return { colorFamily: str(fd, "colorFamily"), supplier: str(fd, "supplier"), sku: str(fd, "sku"), productUrl: str(fd, "productUrl").slice(0, 500) };
     case "rack": return {
       rackType: (str(fd, "rackType") || "peg") as CatalogAttrs["rackType"], finish: str(fd, "finish"),
       bottlesPerUnit: numOrU(fd, "bottlesPerUnit"), unitWidthIn: numOrU(fd, "unitWidthIn"), unitHeightIn: numOrU(fd, "unitHeightIn"), depthIn: numOrU(fd, "depthIn"),
@@ -49,6 +49,9 @@ export async function saveCatalogItemAction(id: number | null, _: AdminState, fd
   if (!Number.isFinite(price) || price < 0 || (cost != null && (!Number.isFinite(cost) || cost < 0))) return { error: "bad_number" };
   const attrs = attrsFromForm(type, fd);
   for (const v of Object.values(attrs)) if (typeof v === "number" && !Number.isFinite(v)) return { error: "bad_number" };
+  if (attrs.productUrl) {
+    try { if (!/^https?:$/.test(new URL(attrs.productUrl).protocol)) return { error: "bad_url" }; } catch { return { error: "bad_url" }; }
+  }
   const values = {
     type, name: name.slice(0, 160), price, cost: cost ?? null, attrs,
     renderDescription: str(fd, "renderDescription").slice(0, 400), active: bool(fd, "active"), sort: numOrU(fd, "sort") ?? 0, placeholder: bool(fd, "placeholder"),

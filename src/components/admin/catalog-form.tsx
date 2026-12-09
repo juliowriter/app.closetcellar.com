@@ -8,10 +8,10 @@ import { Submit } from "@/components/ui/submit";
 import { catalogImageAction, type AdminState } from "@/server/actions/admin";
 import type { CatalogAttrs, CatalogType } from "@/domain/types";
 
-interface Field { name: keyof CatalogAttrs; kind: "text" | "num" | "bool" | "select"; options?: string[] }
+interface Field { name: keyof CatalogAttrs; kind: "text" | "num" | "bool" | "select" | "url"; options?: string[] }
 
 const FIELDS: Record<CatalogType, Field[]> = {
-  wood: [{ name: "colorFamily", kind: "text" }, { name: "supplier", kind: "text" }, { name: "sku", kind: "text" }],
+  wood: [{ name: "colorFamily", kind: "text" }, { name: "supplier", kind: "text" }, { name: "sku", kind: "text" }, { name: "productUrl", kind: "url" }],
   rack: [
     { name: "rackType", kind: "select", options: ["peg", "wire", "label_forward", "back_shelf"] }, { name: "finish", kind: "text" },
     { name: "bottlesPerUnit", kind: "num" }, { name: "unitWidthIn", kind: "num" }, { name: "unitHeightIn", kind: "num" }, { name: "depthIn", kind: "num" },
@@ -71,12 +71,21 @@ export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (
               </select>
             </div>
           );
+          if (f.kind === "url") return (
+            <div key={f.name} className="sm:col-span-2"><label className="label" htmlFor={id}>{tf(f.name)}</label>
+              <div className="flex gap-2">
+                <input id={id} name={f.name} type="url" inputMode="url" placeholder="https://" defaultValue={v == null ? "" : String(v)} className="input" />
+                {typeof v === "string" && v && <a href={v} target="_blank" rel="noopener noreferrer" className="btn-ghost shrink-0">{t("openLink")}</a>}
+              </div>
+            </div>
+          );
           return (
             <div key={f.name}><label className="label" htmlFor={id}>{tf(f.name)}</label>
               <input id={id} name={f.name} inputMode={f.kind === "num" ? "decimal" : undefined} defaultValue={v == null ? "" : String(v)} className="input" /></div>
           );
         })}
         {item.type === "addon" && <p className="hint sm:col-span-2">{t("codeHelp")}</p>}
+        {item.type === "wood" && <p className="hint sm:col-span-2">{t("adminOnlyHelp")}</p>}
       </div>
 
       {/* Keyed by the saved image list: remounts after a save that changed images (clears the file input). */}

@@ -450,8 +450,11 @@
    "saved": "Guardado.",
    "errors": {
     "name_required": "Escribe un nombre.",
-    "bad_number": "Revisa los números."
-   }
+    "bad_number": "Revisa los números.",
+    "bad_url": "Escribe una dirección completa que empiece con https://"
+   },
+   "openLink": "Abrir",
+   "adminOnlyHelp": "Proveedor, SKU y página del producto son solo para el admin; vendedores y clientes no los ven."
   },
   "fields": {
    "name": "Nombre",
@@ -505,7 +508,8 @@
     "electrician": "Electricista",
     "shelf_removal": "Retiro de repisas",
     "trip_fee": "Cargo por visita"
-   }
+   },
+   "productUrl": "Página del producto (sitio del proveedor)"
   },
   "packages": {
    "title": "Paquetes",

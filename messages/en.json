@@ -450,8 +450,11 @@
    "saved": "Saved.",
    "errors": {
     "name_required": "Enter a name.",
-    "bad_number": "Check the numbers."
-   }
+    "bad_number": "Check the numbers.",
+    "bad_url": "Enter a full web address starting with https://"
+   },
+   "openLink": "Open",
+   "adminOnlyHelp": "Supplier, SKU and product page are for admin only; sellers and clients never see them."
   },
   "fields": {
    "name": "Name",
@@ -505,7 +508,8 @@
     "electrician": "Electrician",
     "shelf_removal": "Shelf removal",
     "trip_fee": "Trip fee"
-   }
+   },
+   "productUrl": "Product page (supplier website)"
   },
   "packages": {
    "title": "Packages",

@@ -450,8 +450,11 @@
    "saved": "Salvo.",
    "errors": {
     "name_required": "Digite um nome.",
-    "bad_number": "Confira os números."
-   }
+    "bad_number": "Confira os números.",
+    "bad_url": "Digite um endereço completo começando com https://"
+   },
+   "openLink": "Abrir",
+   "adminOnlyHelp": "Fornecedor, SKU e página do produto são só para o admin; vendedores e clientes não veem."
   },
   "fields": {
    "name": "Nome",
@@ -505,7 +508,8 @@
     "electrician": "Eletricista",
     "shelf_removal": "Remoção de prateleiras",
     "trip_fee": "Taxa de deslocamento"
-   }
+   },
+   "productUrl": "Página do produto (site do fornecedor)"
   },
   "packages": {
    "title": "Pacotes",

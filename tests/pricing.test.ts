@@ -182,3 +182,12 @@ describe("client changes", () => {
     expect(changed.snapshot.items.some((i) => i.id === 2)).toBe(true);
   });
 });
+
+import { publicAttrs } from "@/domain/types";
+
+describe("admin-only catalog fields", () => {
+  it("strips supplier, SKU and product URL", () => {
+    const a = publicAttrs({ colorFamily: "Dark", supplier: "Acme", sku: "X1", productUrl: "https://acme.example/x1" });
+    expect(a).toEqual({ colorFamily: "Dark" });
+  });
+});

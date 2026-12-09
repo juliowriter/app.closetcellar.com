@@ -11,6 +11,8 @@ export interface CatalogAttrs {
   colorFamily?: string;
   supplier?: string;
   sku?: string;
+  /** Product page on the supplier's website. */
+  productUrl?: string;
   // rack
   rackType?: RackType;
   finish?: string;
@@ -39,6 +41,15 @@ export interface CatalogAttrs {
   platformHeightIn?: number;
   /** Default quantity (hours, units) when picked. */
   defaultQty?: number;
+}
+
+/** Purchasing details only the admin sees; stripped before catalog data reaches sellers' or clients' browsers. */
+export const ADMIN_ONLY_ATTRS = ["supplier", "sku", "productUrl"] as const;
+
+export function publicAttrs(a: CatalogAttrs): CatalogAttrs {
+  const out = { ...a };
+  for (const k of ADMIN_ONLY_ATTRS) delete out[k];
+  return out;
 }
 
 /** The fields of a catalog item the pricing engine needs. */

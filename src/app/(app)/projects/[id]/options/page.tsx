@@ -4,6 +4,7 @@ import { requireSession } from "@/server/auth/require";
 import { getProject, liveQuote } from "@/server/projects";
 import { listCatalog } from "@/server/catalog";
 import { fileUrl } from "@/server/storage";
+import { publicAttrs } from "@/domain/types";
 import { OptionsEditor, type OptionItem } from "@/components/project/options-editor";
 
 export default async function OptionsStep({ params }: { params: Promise<{ id: string }> }) {
@@ -15,7 +16,7 @@ export default async function OptionsStep({ params }: { params: Promise<{ id: st
   const chosen = new Set([sel.woodSidesId, sel.woodBackId, sel.woodCeilingId, sel.rackId, sel.doorId, sel.displayId, sel.lightingId, sel.coolingId, ...(sel.addons ?? []).map((a) => a.id)]);
   // Active items, plus inactive ones this project already uses (so they stay visible).
   const items: OptionItem[] = rows.filter((r) => r.active || chosen.has(r.id)).map((r) => ({
-    id: r.id, type: r.type, name: r.name, price: Number(r.price), attrs: r.attrs, thumb: r.images[0] ? fileUrl(r.images[0]) : null, placeholder: r.placeholder,
+    id: r.id, type: r.type, name: r.name, price: Number(r.price), attrs: publicAttrs(r.attrs), thumb: r.images[0] ? fileUrl(r.images[0]) : null, placeholder: r.placeholder,
   }));
   return (
     <div className="space-y-6">
