@@ -106,6 +106,8 @@ export const catalogItems = mysqlTable("catalog_items", {
   active: boolean("active").notNull().default(true),
   sort: int("sort").notNull().default(0),
   placeholder: boolean("placeholder").notNull().default(false),
+  /** Soft delete: hidden from the admin and from every chooser; kept so existing projects and quotes keep their names and prices. */
+  deletedAt: datetime("deleted_at", { mode: "date" }),
   createdAt: now(),
   updatedAt: updated(),
 }, (t) => [index("catalog_type").on(t.type, t.active, t.sort)]);

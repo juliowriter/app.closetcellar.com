@@ -456,7 +456,13 @@
    },
    "openLink": "Open",
    "adminOnlyHelp": "Supplier, SKU and product page are for admin only; sellers and clients never see them.",
-   "thermometerHelp": "All thermometers show temperature and humidity and run on battery."
+   "thermometerHelp": "All thermometers show temperature and humidity and run on battery.",
+   "delete": "Delete",
+   "deleteTitle": "Delete “{name}”?",
+   "deleteUnused": "It isn't used in any package or project.",
+   "deleteDefaults": "It's a default in: {packages}. It will be removed from those defaults.",
+   "deleteProjects": "{count, plural, one {# project already uses it} other {# projects already use it}} (drafts or sent quotes); they keep it at its current price.",
+   "cancel": "Cancel"
   },
   "fields": {
    "name": "Name",

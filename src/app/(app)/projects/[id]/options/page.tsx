@@ -5,17 +5,18 @@ import { getProject, liveQuote } from "@/server/projects";
 import { listCatalog } from "@/server/catalog";
 import { fileUrl } from "@/server/storage";
 import { publicAttrs } from "@/domain/types";
+import { selectionIds } from "@/domain/selections";
 import { OptionsEditor, type OptionItem } from "@/components/project/options-editor";
 
 export default async function OptionsStep({ params }: { params: Promise<{ id: string }> }) {
   const s = await requireSession();
   const id = Number((await params).id);
   const { project } = await getProject(id, s);
-  const [rows, { result, pkg }, t] = await Promise.all([listCatalog(), liveQuote(project, { admin: s.isAdmin }), getTranslations("options")]);
+  const [rows, { result, pkg }, t] = await Promise.all([listCatalog({ includeDeleted: true }), liveQuote(project, { admin: s.isAdmin }), getTranslations("options")]);
   const sel = project.selections ?? {};
-  const chosen = new Set([sel.woodSidesId, sel.woodBackId, sel.woodCeilingId, sel.rackId, sel.doorId, sel.displayId, sel.lightingId, sel.coolingId, ...(sel.addons ?? []).map((a) => a.id)]);
-  // Active items, plus inactive ones this project already uses (so they stay visible).
-  const items: OptionItem[] = rows.filter((r) => r.active || chosen.has(r.id)).map((r) => ({
+  const chosen = new Set(selectionIds(sel));
+  // Active items, plus inactive or deleted ones this project already uses (so they stay visible).
+  const items: OptionItem[] = rows.filter((r) => (r.active && !r.deletedAt) || chosen.has(r.id)).map((r) => ({
     id: r.id, type: r.type, name: r.name, price: Number(r.price), attrs: publicAttrs(r.attrs), thumb: r.images[0] ? fileUrl(r.images[0]) : null, placeholder: r.placeholder,
   }));
   return (

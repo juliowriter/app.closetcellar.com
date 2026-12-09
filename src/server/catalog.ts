@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "./db";
 import { catalogItems, packages } from "./db/schema";
 import { parseJson } from "@/lib/json";
@@ -20,20 +20,25 @@ export function toPriceItem(r: CatalogRow): PriceItem {
   return { id: r.id, type: r.type, name: r.name, price: Number(r.price), cost: r.cost == null ? null : Number(r.cost), attrs: r.attrs, renderDescription: r.renderDescription, images: r.images };
 }
 
-export async function listCatalog(opts: { type?: CatalogType; activeOnly?: boolean } = {}) {
-  const where = and(opts.type ? eq(catalogItems.type, opts.type) : undefined, opts.activeOnly ? eq(catalogItems.active, true) : undefined);
+/** Deleted items are left out unless `includeDeleted` (needed to name and price items existing projects already use). */
+export async function listCatalog(opts: { type?: CatalogType; activeOnly?: boolean; includeDeleted?: boolean } = {}) {
+  const where = and(
+    opts.type ? eq(catalogItems.type, opts.type) : undefined,
+    opts.activeOnly ? eq(catalogItems.active, true) : undefined,
+    opts.includeDeleted ? undefined : isNull(catalogItems.deletedAt),
+  );
   const rows = await db.select().from(catalogItems).where(where).orderBy(asc(catalogItems.type), asc(catalogItems.sort), asc(catalogItems.name));
   return rows.map(normItem);
 }
 
-export async function getCatalogItem(id: number) {
-  const [r] = await db.select().from(catalogItems).where(eq(catalogItems.id, id));
+export async function getCatalogItem(id: number, opts: { includeDeleted?: boolean } = {}) {
+  const [r] = await db.select().from(catalogItems).where(and(eq(catalogItems.id, id), opts.includeDeleted ? undefined : isNull(catalogItems.deletedAt)));
   return r ? normItem(r) : null;
 }
 
-/** Every item (active or not), so older projects still price items that were later deactivated. */
+/** Every item (active, inactive or deleted), so older projects still price items that were later deactivated or deleted. */
 export async function allPriceItems(): Promise<PriceItem[]> {
-  return (await listCatalog()).map(toPriceItem);
+  return (await listCatalog({ includeDeleted: true })).map(toPriceItem);
 }
 
 export async function listPackages(activeOnly = false) {

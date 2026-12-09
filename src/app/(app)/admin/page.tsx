@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { count, eq, sql } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/server/auth/require";
 import { db } from "@/server/db";
@@ -15,7 +15,7 @@ export default async function AdminHome() {
   const [t, locale, spend, { render }, byStatus, [placeholders], [accepted]] = await Promise.all([
     getTranslations("admin"), getLocale(), monthSpendUsd(), getSettings(),
     db.select({ status: projects.status, n: count() }).from(projects).groupBy(projects.status),
-    db.select({ n: count() }).from(catalogItems).where(eq(catalogItems.placeholder, true)),
+    db.select({ n: count() }).from(catalogItems).where(and(eq(catalogItems.placeholder, true), isNull(catalogItems.deletedAt))),
     db.select({ total: sql<string>`COALESCE(SUM(${quotes.total}),0)` }).from(quotes).where(sql`${quotes.acceptedAt} IS NOT NULL`),
   ]);
   const ts = await getTranslations("status");

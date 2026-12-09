@@ -7,6 +7,7 @@ import { getCatalogItem } from "@/server/catalog";
 import { saveCatalogItemAction, duplicateCatalogItemAction } from "@/server/actions/admin";
 import { fileUrl } from "@/server/storage";
 import { CatalogForm } from "@/components/admin/catalog-form";
+import { DeleteCatalogItem } from "@/components/admin/delete-item";
 
 export default async function EditCatalogItem({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -18,7 +19,10 @@ export default async function EditCatalogItem({ params }: { params: Promise<{ id
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex items-center justify-between gap-2">
         <Link href={`/admin/catalog?type=${item.type}`} className="flex items-center gap-1 text-sm text-muted"><ChevronLeft className="size-4" />{tt(item.type)}</Link>
-        <form action={duplicateCatalogItemAction.bind(null, id)}><button className="btn-ghost py-1.5 text-xs"><Copy className="size-3.5" />{t("duplicate")}</button></form>
+        <div className="flex items-center gap-2">
+          <form action={duplicateCatalogItemAction.bind(null, id)}><button className="btn-ghost py-1.5 text-xs"><Copy className="size-3.5" />{t("duplicate")}</button></form>
+          <DeleteCatalogItem id={id} name={item.name} />
+        </div>
       </div>
       <h1 className="h1 mb-4">{item.name}</h1>
       <CatalogForm action={saveCatalogItemAction.bind(null, id)}

@@ -456,7 +456,13 @@
    },
    "openLink": "Abrir",
    "adminOnlyHelp": "Fornecedor, SKU e página do produto são só para o admin; vendedores e clientes não veem.",
-   "thermometerHelp": "Todos os termômetros mostram temperatura e umidade e funcionam a pilha."
+   "thermometerHelp": "Todos os termômetros mostram temperatura e umidade e funcionam a pilha.",
+   "delete": "Excluir",
+   "deleteTitle": "Excluir “{name}”?",
+   "deleteUnused": "Não é usado em nenhum pacote ou projeto.",
+   "deleteDefaults": "É padrão em: {packages}. Será removido desses padrões.",
+   "deleteProjects": "{count, plural, one {# projeto já usa este item} other {# projetos já usam este item}} (rascunhos ou orçamentos enviados); eles o mantêm com o preço atual.",
+   "cancel": "Cancelar"
   },
   "fields": {
    "name": "Nome",

@@ -38,9 +38,9 @@ export async function latestQuote(projectId: number) {
 }
 
 export async function clientCatalog() {
-  const rows = await listCatalog();
+  const rows = await listCatalog({ includeDeleted: true });
   const all = rows.map(toPriceItem);
-  const active = rows.filter((r) => r.active).map(toPriceItem);
+  const active = rows.filter((r) => r.active && !r.deletedAt).map(toPriceItem);
   return { all, active };
 }
 

@@ -5,14 +5,16 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
-import { catalogItems, packages, referenceImages, users, CATALOG_TYPES, LANGS, ROLES } from "../db/schema";
+import { catalogItems, packages, projects, referenceImages, users, CATALOG_TYPES, LANGS, ROLES } from "../db/schema";
 import { adminOrThrow } from "../auth/require";
 import { logoutEverywhere } from "../auth/session";
 import { sendPasswordEmail } from "../auth/tokens";
-import { getCatalogItem, getPackage } from "../catalog";
+import { getCatalogItem, getPackage, listPackages } from "../catalog";
+import { removeItemFromSelections, selectionIds } from "@/domain/selections";
+import { parseJson } from "@/lib/json";
 import { getSettings, saveSetting } from "../settings";
 import { putImage } from "../storage";
-import type { CatalogAttrs, CatalogType, PackageDefaults, RefTags } from "@/domain/types";
+import type { CatalogAttrs, CatalogType, PackageDefaults, RefTags, Selections } from "@/domain/types";
 
 export type AdminState = { error?: string; ok?: boolean } | undefined;
 
@@ -98,6 +100,38 @@ export async function duplicateCatalogItemAction(id: number) {
   void _id; void _c; void _u;
   const [r] = await db.insert(catalogItems).values({ ...rest, name: `${item.name} (copy)`, active: false }).$returningId();
   redirect(`/admin/catalog/${r.id}`);
+}
+
+export interface CatalogUsage { packages: string[]; draftProjects: number; sentProjects: number }
+
+/** Where an item is used, for the delete confirmation. */
+export async function catalogUsageAction(id: number): Promise<CatalogUsage> {
+  await adminOrThrow();
+  const pkgs = (await listPackages()).filter((p) => selectionIds(p.defaults.selections).includes(id)).map((p) => p.name);
+  const rows = await db.select({ status: projects.status, selections: projects.selections }).from(projects);
+  let draftProjects = 0, sentProjects = 0;
+  for (const r of rows) {
+    if (!selectionIds(parseJson<Selections>(r.selections, {})).includes(id)) continue;
+    if (r.status === "draft") draftProjects++; else sentProjects++;
+  }
+  return { packages: pkgs, draftProjects, sentProjects };
+}
+
+/**
+ * Soft delete: hides the item everywhere and clears it from package defaults.
+ * Projects keep it (sent quotes are snapshots; drafts keep it until the seller changes it), so names and prices stay intact.
+ */
+export async function deleteCatalogItemAction(id: number) {
+  await adminOrThrow();
+  const item = await getCatalogItem(id);
+  if (!item) redirect("/admin/catalog");
+  for (const p of await listPackages()) {
+    if (!selectionIds(p.defaults.selections).includes(id)) continue;
+    await db.update(packages).set({ defaults: { ...p.defaults, selections: removeItemFromSelections(p.defaults.selections, id) } }).where(eq(packages.id, p.id));
+  }
+  await db.update(catalogItems).set({ deletedAt: new Date(), active: false }).where(eq(catalogItems.id, id));
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/catalog?type=${item.type}`);
 }
 
 // ---------- Packages ----------

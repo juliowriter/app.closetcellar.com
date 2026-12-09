@@ -1,0 +1,1 @@
+ALTER TABLE `catalog_items` ADD `deleted_at` datetime;
