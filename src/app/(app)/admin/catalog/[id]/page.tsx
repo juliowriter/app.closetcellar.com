@@ -21,7 +21,7 @@ export default async function EditCatalogItem({ params }: { params: Promise<{ id
         <form action={duplicateCatalogItemAction.bind(null, id)}><button className="btn-ghost py-1.5 text-xs"><Copy className="size-3.5" />{t("duplicate")}</button></form>
       </div>
       <h1 className="h1 mb-4">{item.name}</h1>
-      <CatalogForm key={item.updatedAt.getTime()} action={saveCatalogItemAction.bind(null, id)}
+      <CatalogForm action={saveCatalogItemAction.bind(null, id)}
         item={{ ...item, price: Number(item.price), cost: item.cost == null ? null : Number(item.cost), images: item.images.map((k) => ({ key: k, url: fileUrl(k) })) }} />
     </div>
   );

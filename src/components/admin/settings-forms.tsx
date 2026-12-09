@@ -64,7 +64,7 @@ export function RenderForm({ r, action }: { r: RenderSettings; action: (st: Admi
       </div>
       <div className="card space-y-2 p-5">
         <label className="label" htmlFor="promptTemplate">{t("template")}</label>
-        <textarea id="promptTemplate" name="promptTemplate" rows={16} defaultValue={r.promptTemplate} className="input font-mono text-xs leading-relaxed" />
+        <textarea key={r.promptTemplate} id="promptTemplate" name="promptTemplate" rows={16} defaultValue={r.promptTemplate} className="input font-mono text-xs leading-relaxed" />
         <p className="hint">{t("templateHelp")}</p>
         <p className="font-mono text-[11px] text-muted">{"{wood_sides} {wood_back} {wood_ceiling} {racks} {layout} {door} {door_state} {display} {lighting} {floor} {cooling} {style} {location}"}</p>
       </div>

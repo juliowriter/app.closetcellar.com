@@ -38,16 +38,7 @@ export interface CatalogFormItem {
 export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (s: AdminState, fd: FormData) => Promise<AdminState> }) {
   const t = useTranslations("admin.catalog");
   const tf = useTranslations("admin.fields");
-  const router = useRouter();
   const [state, formAction] = useActionState(action, undefined);
-  const [, start] = useTransition();
-  const [images, setImages] = useState(item.images);
-
-  const img = (key: string, op: "remove" | "main") => {
-    if (!item.id) return;
-    setImages((xs) => (op === "remove" ? xs.filter((x) => x.key !== key) : [xs.find((x) => x.key === key)!, ...xs.filter((x) => x.key !== key)]));
-    start(async () => { await catalogImageAction(item.id!, key, op); router.refresh(); });
-  };
 
   return (
     <form action={formAction} className="space-y-4">
@@ -88,6 +79,32 @@ export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (
         {item.type === "addon" && <p className="hint sm:col-span-2">{t("codeHelp")}</p>}
       </div>
 
+      {/* Keyed by the saved image list: remounts after a save that changed images (clears the file input). */}
+      <ImagesBlock key={item.images.map((i) => i.key).join("|")} itemId={item.id} initial={item.images} />
+
+      <div className="card flex flex-wrap items-center gap-5 p-5 text-sm">
+        <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={item.active} className="size-5 accent-wine-600" />{tf("active")}</label>
+        <label className="flex items-center gap-2"><input type="checkbox" name="placeholder" defaultChecked={item.placeholder} className="size-5 accent-wine-600" />{t("placeholderFlag")}</label>
+        <label className="flex items-center gap-2">{tf("sort")}<input name="sort" inputMode="numeric" defaultValue={item.sort} className="input w-20 py-1.5" /></label>
+      </div>
+      {state?.error && <p className="text-sm text-red-700">{t(`errors.${state.error}`)}</p>}
+      {state?.ok && <p className="text-sm text-emerald-700">{t("saved")}</p>}
+      <Submit>{t("save")}</Submit>
+    </form>
+  );
+}
+
+function ImagesBlock({ itemId, initial }: { itemId?: number; initial: { key: string; url: string }[] }) {
+  const t = useTranslations("admin.catalog");
+  const router = useRouter();
+  const [, start] = useTransition();
+  const [images, setImages] = useState(initial);
+  const img = (key: string, op: "remove" | "main") => {
+    if (!itemId) return;
+    setImages((xs) => (op === "remove" ? xs.filter((x) => x.key !== key) : [xs.find((x) => x.key === key)!, ...xs.filter((x) => x.key !== key)]));
+    start(async () => { await catalogImageAction(itemId, key, op); router.refresh(); });
+  };
+  return (
       <div className="card space-y-3 p-5">
         <p className="label">{t("images")}</p>
         {images.length > 0 && (
@@ -108,15 +125,5 @@ export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (
         <input type="file" name="images" accept="image/*" multiple className="block text-sm" />
         <p className="hint">{t("imagesHelp")}</p>
       </div>
-
-      <div className="card flex flex-wrap items-center gap-5 p-5 text-sm">
-        <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={item.active} className="size-5 accent-wine-600" />{tf("active")}</label>
-        <label className="flex items-center gap-2"><input type="checkbox" name="placeholder" defaultChecked={item.placeholder} className="size-5 accent-wine-600" />{t("placeholderFlag")}</label>
-        <label className="flex items-center gap-2">{tf("sort")}<input name="sort" inputMode="numeric" defaultValue={item.sort} className="input w-20 py-1.5" /></label>
-      </div>
-      {state?.error && <p className="text-sm text-red-700">{t(`errors.${state.error}`)}</p>}
-      {state?.ok && <p className="text-sm text-emerald-700">{t("saved")}</p>}
-      <Submit>{t("save")}</Submit>
-    </form>
   );
 }

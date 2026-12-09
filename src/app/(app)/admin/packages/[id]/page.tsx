@@ -12,7 +12,7 @@ export default async function PackageEdit({ params }: { params: Promise<{ id: st
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="h1 mb-4">{pkg.name}</h1>
-      <PackageForm key={pkg.updatedAt.getTime()} action={savePackageAction.bind(null, id)} pkg={{ ...pkg, minPrice: Number(pkg.minPrice) }}
+      <PackageForm action={savePackageAction.bind(null, id)} pkg={{ ...pkg, minPrice: Number(pkg.minPrice) }}
         items={items.filter((i) => i.active).map((i) => ({ id: i.id, name: i.name, type: i.type, code: i.attrs.code }))} />
     </div>
   );

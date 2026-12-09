@@ -660,5 +660,12 @@
     "email_failed": "User created, but the invite email failed. Use Resend invite."
    }
   }
+ },
+ "appError": {
+  "staleTitle": "The app was just updated",
+  "staleBody": "This page is from the previous version, so that action couldn't run. Reload and try again; nothing was saved.",
+  "title": "Something went wrong",
+  "body": "Reload the page and try again. If it keeps happening, tell your admin.",
+  "reload": "Reload page"
  }
 }

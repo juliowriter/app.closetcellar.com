@@ -69,7 +69,7 @@ export function LibraryGrid({ items, project, packages }: { items: LibItem[]; pr
           <div className="flex items-center justify-between gap-3 p-3 text-white" onClick={(e) => e.stopPropagation()}>
             <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold uppercase", view.kind === "real" ? "bg-emerald-600" : "bg-white/20")}>{t(view.kind)}</span>
             <div className="flex items-center gap-2">
-              {project && <button type="button" disabled={pending} onClick={() => applyStyle(view.id)} className="btn-gold">{t("applyStyle")}</button>}
+              {project && <button type="button" disabled={pending} onClick={() => applyStyle(view.id)} className="btn-gold">{t("useAsStyle")}</button>}
               <button type="button" onClick={() => setView(null)} className="grid size-10 place-items-center rounded-full bg-white/15" aria-label="Close"><X className="size-5" /></button>
             </div>
           </div>

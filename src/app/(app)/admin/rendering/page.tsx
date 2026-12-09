@@ -23,7 +23,7 @@ export default async function RenderingAdmin() {
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div>
         <h1 className="h1 mb-4">{t("title")}</h1>
-        <RenderForm key={JSON.stringify(render).length} r={render} action={saveRenderSettingsAction} />
+        <RenderForm r={render} action={saveRenderSettingsAction} />
         <form action={resetPromptTemplateAction} className="mt-2"><button className="text-xs text-muted underline">{t("resetTemplate")}</button></form>
         <div className="card mt-4 p-5 text-sm">
           <p className="mb-2 font-semibold">{t("fixedRules")}</p>
