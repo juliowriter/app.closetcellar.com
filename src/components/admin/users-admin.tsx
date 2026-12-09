@@ -26,7 +26,7 @@ export function UsersAdmin({ users, meId }: { users: U[]; meId: number }) {
             </div>
             {u.id === meId ? <span className="chip">{t(`role.${u.role}`)} · {t("you")}</span> : (
               <div className="flex flex-wrap gap-1.5">
-                <select defaultValue={u.role} disabled={pending} onChange={(e) => run(() => updateUserAction(u.id, { role: e.target.value as "admin" | "seller" }))} className="input w-auto py-1.5 text-sm">
+                <select key={String(u.role)} defaultValue={u.role} disabled={pending} onChange={(e) => run(() => updateUserAction(u.id, { role: e.target.value as "admin" | "seller" }))} className="input w-auto py-1.5 text-sm">
                   <option value="seller">{t("role.seller")}</option><option value="admin">{t("role.admin")}</option>
                 </select>
                 {!u.hasPassword && <button type="button" disabled={pending} onClick={() => run(() => resendInviteAction(u.id))} className="btn-ghost py-1.5 text-xs">{t("resend")}</button>}

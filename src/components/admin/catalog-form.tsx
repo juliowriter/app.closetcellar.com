@@ -69,7 +69,7 @@ export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (
           );
           if (f.kind === "select") return (
             <div key={f.name}><label className="label" htmlFor={id}>{tf(f.name)}</label>
-              <select id={id} name={f.name} defaultValue={String(v ?? f.options![0])} className="input">
+              <select key={String(v ?? f.options![0])} id={id} name={f.name} defaultValue={String(v ?? f.options![0])} className="input">
                 {f.options!.map((o) => <option key={o} value={o}>{o ? tf(`opt.${o}`) : "—"}</option>)}
               </select>
             </div>

@@ -16,7 +16,7 @@ export function PackageForm({ pkg, items, action }: { pkg: Pkg; items: Opt[]; ac
   const sel = (name: string, type: string, value?: number | null) => (
     <div>
       <label className="label" htmlFor={name}>{t(`d.${name}`)}</label>
-      <select id={name} name={`d_${name}`} defaultValue={value ?? ""} className="input">
+      <select key={String(value ?? "")} id={name} name={`d_${name}`} defaultValue={value ?? ""} className="input">
         <option value="">—</option>
         {items.filter((i) => i.type === type).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
       </select>
@@ -40,10 +40,10 @@ export function PackageForm({ pkg, items, action }: { pkg: Pkg; items: Opt[]; ac
           {sel("woodSidesId", "wood", d.woodSidesId)}{sel("woodBackId", "wood", d.woodBackId)}{sel("woodCeilingId", "wood", d.woodCeilingId)}
           {sel("rackId", "rack", d.rackId)}
           <div><label className="label" htmlFor="rackLayout">{t("d.rackLayout")}</label>
-            <select id="rackLayout" name="d_rackLayout" defaultValue={d.rackLayout ?? "sides"} className="input"><option value="sides">{t("layout.sides")}</option><option value="sides_back">{t("layout.sides_back")}</option></select></div>
+            <select key={String(d.rackLayout ?? "sides")} id="rackLayout" name="d_rackLayout" defaultValue={d.rackLayout ?? "sides"} className="input"><option value="sides">{t("layout.sides")}</option><option value="sides_back">{t("layout.sides_back")}</option></select></div>
           {sel("doorId", "door", d.doorId)}{!pkg.climate && sel("displayId", "display", d.displayId)}{sel("lightingId", "lighting", d.lightingId)}
           <div><label className="label" htmlFor="floor">{t("d.floor")}</label>
-            <select id="floor" name="d_floor" defaultValue={d.floor ?? "none"} className="input"><option value="none">{t("floor.none")}</option><option value="flat">{t("floor.flat")}</option><option value="elevated">{t("floor.elevated")}</option></select></div>
+            <select key={String(d.floor ?? "none")} id="floor" name="d_floor" defaultValue={d.floor ?? "none"} className="input"><option value="none">{t("floor.none")}</option><option value="flat">{t("floor.flat")}</option><option value="elevated">{t("floor.elevated")}</option></select></div>
         </div>
         {addons.length > 0 && (
           <div><p className="label">{t("d.addons")}</p>

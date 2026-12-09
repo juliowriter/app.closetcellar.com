@@ -15,7 +15,7 @@ export function ProfileForm({ name, phone, locale }: { name: string; phone: stri
       <div><label className="label" htmlFor="name">{t("name")}</label><input id="name" name="name" defaultValue={name} required className="input" /></div>
       <div><label className="label" htmlFor="phone">{t("phone")}</label><input id="phone" name="phone" type="tel" defaultValue={phone} className="input" /><p className="hint">{t("phoneHelp")}</p></div>
       <div><label className="label" htmlFor="locale">{t("language")}</label>
-        <select id="locale" name="locale" defaultValue={locale} className="input">{LOCALES.map((l) => <option key={l} value={l}>{LOCALE_NAMES[l]}</option>)}</select></div>
+        <select key={String(locale)} id="locale" name="locale" defaultValue={locale} className="input">{LOCALES.map((l) => <option key={l} value={l}>{LOCALE_NAMES[l]}</option>)}</select></div>
       {state?.ok && <p className="text-sm text-emerald-700">{t("saved")}</p>}
       {state?.error && <p className="text-sm text-red-700">{t("error")}</p>}
       <Submit>{t("save")}</Submit>

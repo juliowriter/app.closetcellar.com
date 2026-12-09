@@ -12,11 +12,11 @@ function TagFields({ locations, woods, packages, item }: { locations: Opt[]; woo
   const t = useTranslations("admin.library");
   return (
     <>
-      <select name="kind" defaultValue={item?.kind ?? "concept"} className="input py-1.5 text-sm"><option value="concept">{t("concept")}</option><option value="real">{t("real")}</option></select>
-      <select name="location" defaultValue={item?.location ?? ""} className="input py-1.5 text-sm"><option value="">{t("location")}</option>{locations.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
-      <select name="woodId" defaultValue={item?.woodId ?? ""} className="input py-1.5 text-sm"><option value="">{t("wood")}</option>{woods.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
+      <select key={String(item?.kind ?? "concept")} name="kind" defaultValue={item?.kind ?? "concept"} className="input py-1.5 text-sm"><option value="concept">{t("concept")}</option><option value="real">{t("real")}</option></select>
+      <select key={String(item?.location ?? "")} name="location" defaultValue={item?.location ?? ""} className="input py-1.5 text-sm"><option value="">{t("location")}</option>{locations.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
+      <select key={String(item?.woodId ?? "")} name="woodId" defaultValue={item?.woodId ?? ""} className="input py-1.5 text-sm"><option value="">{t("wood")}</option>{woods.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
       <input name="rackFinish" defaultValue={item?.rackFinish ?? ""} placeholder={t("rackFinish")} className="input py-1.5 text-sm" />
-      <select name="packageCode" defaultValue={item?.packageCode ?? ""} className="input py-1.5 text-sm"><option value="">{t("package")}</option>{packages.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
+      <select key={String(item?.packageCode ?? "")} name="packageCode" defaultValue={item?.packageCode ?? ""} className="input py-1.5 text-sm"><option value="">{t("package")}</option>{packages.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
     </>
   );
 }

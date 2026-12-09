@@ -27,7 +27,7 @@ export function PricingForm({ s, action }: { s: PricingSettings; action: (st: Ad
         <Num name="markupPct" label={t("markupPct")} value={s.markupPct} suffix="%" hint={t("markupHelp")} />
         <div>
           <label className="label" htmlFor="roundingRule">{t("roundingRule")}</label>
-          <select id="roundingRule" name="roundingRule" defaultValue={s.roundingRule} className="input">
+          <select key={String(s.roundingRule)} id="roundingRule" name="roundingRule" defaultValue={s.roundingRule} className="input">
             {["none", "nearest_1", "nearest_10", "nearest_50", "nearest_100", "up_99"].map((r) => <option key={r} value={r}>{t(`rounding.${r}`)}</option>)}
           </select>
         </div>
