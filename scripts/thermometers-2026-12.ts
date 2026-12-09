@@ -31,7 +31,7 @@ async function main() {
     console.log("added:", t.name);
   }
 
-  const DEFAULT_FOR: Record<string, string | null> = { display: THERMOMETERS[0].name, display_plus: THERMOMETERS[2].name, climate: null };
+  const DEFAULT_FOR: Record<string, string | null> = { display: THERMOMETERS[0].name, display_plus: THERMOMETERS[0].name, climate: null };
   for (const p of await db.select().from(packages)) {
     const code = p.code as string;
     if (!(code in DEFAULT_FOR)) continue;

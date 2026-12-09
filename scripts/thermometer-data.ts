@@ -1,10 +1,8 @@
-/** Placeholder thermometers (Dec 2026 models): all battery, temperature + humidity; differ by case color and shape. */
+/** Thermometers (Dec 2026 models): all battery, temperature + humidity; differ by case color and shape. */
 import type { CatalogAttrs } from "../src/domain/types";
 
 export const THERMOMETERS: { name: string; price: number; cost: number; attrs: CatalogAttrs }[] = [
-  { name: "Thermometer — black, square", price: 99, cost: 35, attrs: { caseColor: "Black", shape: "square" } },
-  { name: "Thermometer — white, rectangular", price: 99, cost: 35, attrs: { caseColor: "White", shape: "rectangular" } },
-  { name: "Thermometer — brushed brass, round", price: 129, cost: 50, attrs: { caseColor: "Brushed brass", shape: "round" } },
+  { name: "Digital Thermometer + Hygrometer - Square", price: 50, cost: 0, attrs: { shape: "square" } },
 ];
 
 const BATTERY = { en: "Battery thermometer with temperature and humidity", pt: "Termômetro a pilha com temperatura e umidade", es: "Termómetro a pilas con temperatura y humedad" };

@@ -122,7 +122,7 @@ async function main() {
     { code: "display_plus", name: "Display Plus", min: 4499, climate: false, days: "2–3", defaults: { selections: {
       woodSidesId: id("wood", "Honey Oak"), woodBackId: id("wood", "Honey Oak"), woodCeilingId: id("wood", "Honey Oak"),
       rackId: id("rack", "Peg rack — Matte Black"), rackLayout: "sides_back", doorId: id("door", "Glass door — black frame"),
-      displayId: id("display", THERMOMETERS[2].name), lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
+      displayId: id("display", THERMOMETERS[0].name), lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
     } } },
     { code: "climate", name: "Climate Cellar", min: 7999, climate: true, days: "3–5", defaults: { includeCodes: ["insulation"], selections: {
       woodSidesId: id("wood", "Dark Walnut"), woodBackId: id("wood", "Dark Walnut"), woodCeilingId: id("wood", "Dark Walnut"),
