@@ -52,7 +52,7 @@
  "catalogType": {
   "wood": "Madeiras",
   "rack": "Racks",
-  "display": "Displays",
+  "display": "Termômetros",
   "door": "Portas",
   "lighting": "Iluminação",
   "cooling": "Climatizadores",
@@ -203,7 +203,7 @@
   "door": "Porta",
   "climateReady": "Pronta para climatização",
   "notClimate": "Não serve para climatização",
-  "display": "Display de temperatura",
+  "display": "Termômetro",
   "lighting": "Iluminação",
   "none": "Nenhum",
   "floor": "Piso",
@@ -227,7 +227,8 @@
   "saveError": "Não foi possível salvar. Verifique a conexão.",
   "noPackage": "Nenhum pacote escolhido.",
   "choosePackage": "Escolher",
-  "next": "Próximo: orçamento"
+  "next": "Próximo: orçamento",
+  "thermometerWithCooling": "O sistema de refrigeração já vem com monitor de temperatura e umidade, então adegas Climate não precisam de termômetro separado."
  },
  "warnings": {
   "missing_measurements": "Informe largura, profundidade e altura para calcular madeira, racks e piso.",
@@ -251,7 +252,7 @@
    "laminate": "Laminado de madeira",
    "rack": "Racks",
    "door": "Porta",
-   "display": "Display",
+   "display": "Termômetro",
    "lighting": "Iluminação",
    "cooling": "Climatização",
    "insulation": "Isolamento e barreira de vapor",
@@ -454,7 +455,8 @@
     "bad_url": "Digite um endereço completo começando com https://"
    },
    "openLink": "Abrir",
-   "adminOnlyHelp": "Fornecedor, SKU e página do produto são só para o admin; vendedores e clientes não veem."
+   "adminOnlyHelp": "Fornecedor, SKU e página do produto são só para o admin; vendedores e clientes não veem.",
+   "thermometerHelp": "Todos os termômetros mostram temperatura e umidade e funcionam a pilha."
   },
   "fields": {
    "name": "Nome",
@@ -469,9 +471,6 @@
    "unitWidthIn": "Largura da unidade (pol)",
    "unitHeightIn": "Altura da unidade (pol)",
    "depthIn": "Profundidade a partir da parede (pol)",
-   "digitColor": "Cor dos dígitos",
-   "humidity": "Mostra umidade",
-   "power": "Alimentação",
    "doorType": "Tipo",
    "frameColor": "Cor do caixilho",
    "handle": "Puxador",
@@ -489,10 +488,6 @@
     "wire": "Arame",
     "label_forward": "Rótulo à frente",
     "back_shelf": "Prateleira no fundo",
-    "red": "Vermelho",
-    "blue": "Azul",
-    "plug": "Tomada",
-    "battery": "Bateria",
     "glass": "Vidro",
     "insulated_glass": "Vidro isolado",
     "sealed": "Vedada",
@@ -507,9 +502,14 @@
     "insulation": "Isolamento",
     "electrician": "Eletricista",
     "shelf_removal": "Remoção de prateleiras",
-    "trip_fee": "Taxa de deslocamento"
+    "trip_fee": "Taxa de deslocamento",
+    "square": "Quadrado",
+    "rectangular": "Retangular",
+    "round": "Redondo"
    },
-   "productUrl": "Página do produto (site do fornecedor)"
+   "productUrl": "Página do produto (site do fornecedor)",
+   "caseColor": "Cor da caixa",
+   "shape": "Formato"
   },
   "packages": {
    "title": "Pacotes",
@@ -531,7 +531,7 @@
     "rackId": "Rack",
     "rackLayout": "Disposição dos racks",
     "doorId": "Porta",
-    "displayId": "Display",
+    "displayId": "Termômetro",
     "lightingId": "Iluminação",
     "floor": "Piso",
     "addons": "Adicionais"

@@ -41,7 +41,7 @@ export function PackageForm({ pkg, items, action }: { pkg: Pkg; items: Opt[]; ac
           {sel("rackId", "rack", d.rackId)}
           <div><label className="label" htmlFor="rackLayout">{t("d.rackLayout")}</label>
             <select id="rackLayout" name="d_rackLayout" defaultValue={d.rackLayout ?? "sides"} className="input"><option value="sides">{t("layout.sides")}</option><option value="sides_back">{t("layout.sides_back")}</option></select></div>
-          {sel("doorId", "door", d.doorId)}{sel("displayId", "display", d.displayId)}{sel("lightingId", "lighting", d.lightingId)}
+          {sel("doorId", "door", d.doorId)}{!pkg.climate && sel("displayId", "display", d.displayId)}{sel("lightingId", "lighting", d.lightingId)}
           <div><label className="label" htmlFor="floor">{t("d.floor")}</label>
             <select id="floor" name="d_floor" defaultValue={d.floor ?? "none"} className="input"><option value="none">{t("floor.none")}</option><option value="flat">{t("floor.flat")}</option><option value="elevated">{t("floor.elevated")}</option></select></div>
         </div>

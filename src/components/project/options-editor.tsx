@@ -161,10 +161,12 @@ export function OptionsEditor({ projectId, items, initial, climate, initialQuote
       </Section>
 
       <Section title={t("display")}>
-        <div className={grid}>
-          {of("display").map((d) => <Card key={d.id} item={d} locale={locale} on={sel.displayId === d.id} onClick={() => save({ displayId: d.id })} />)}
-          <NoneCard on={!sel.displayId} onClick={() => save({ displayId: null })} label={t("none")} />
-        </div>
+        {climate ? <p className="text-sm text-muted">{t("thermometerWithCooling")}</p> : (
+          <div className={grid}>
+            {of("display").map((d) => <Card key={d.id} item={d} locale={locale} on={sel.displayId === d.id} onClick={() => save({ displayId: d.id })} />)}
+            <NoneCard on={!sel.displayId} onClick={() => save({ displayId: null })} label={t("none")} />
+          </div>
+        )}
       </Section>
 
       <Section title={t("lighting")}>

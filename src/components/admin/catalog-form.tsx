@@ -19,7 +19,7 @@ const FIELDS: Record<CatalogType, Field[]> = {
     { name: "rackType", kind: "select", options: ["peg", "wire", "label_forward", "back_shelf"] }, { name: "finish", kind: "text" },
     { name: "bottlesPerUnit", kind: "num" }, { name: "unitWidthIn", kind: "num" }, { name: "unitHeightIn", kind: "num" }, { name: "depthIn", kind: "num" },
   ],
-  display: [{ name: "digitColor", kind: "select", options: ["red", "blue"] }, { name: "humidity", kind: "bool" }, { name: "power", kind: "select", options: ["plug", "battery"] }],
+  display: [{ name: "caseColor", kind: "text" }, { name: "shape", kind: "select", options: ["square", "rectangular", "round"] }],
   door: [
     { name: "doorType", kind: "select", options: ["glass", "insulated_glass", "sealed"] }, { name: "frameColor", kind: "text" }, { name: "handle", kind: "text" },
     { name: "sizes", kind: "text" }, { name: "climateReady", kind: "bool" },
@@ -88,6 +88,7 @@ export function CatalogForm({ item, action }: { item: CatalogFormItem; action: (
           );
         })}
         {item.type === "addon" && <p className="hint sm:col-span-2">{t("codeHelp")}</p>}
+        {item.type === "display" && <p className="hint sm:col-span-2">{t("thermometerHelp")}</p>}
         <p className="hint sm:col-span-2">{t("adminOnlyHelp")}</p>
       </div>
 

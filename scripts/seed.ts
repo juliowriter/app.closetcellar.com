@@ -11,6 +11,7 @@ import { catalogItems, packages, referenceImages, settings } from "../src/server
 import { putImage } from "../src/server/storage";
 import { DEFAULT_PRICING } from "../src/domain/pricing";
 import { DEFAULT_RENDER } from "../src/server/settings";
+import { THERMOMETERS, THERMO_COPY } from "./thermometer-data";
 import type { CatalogAttrs, CatalogType, PackageDefaults } from "../src/domain/types";
 
 type Seed = { type: CatalogType; name: string; price: number; cost: number; render: string; attrs: CatalogAttrs };
@@ -28,10 +29,8 @@ const ITEMS: Seed[] = [
   { type: "rack", name: "Peg rack — Chrome", price: 130, cost: 60, render: "polished chrome wall-mounted metal peg wine racks, bottles held cork-forward in neat vertical columns", attrs: { rackType: "peg", finish: "Chrome", bottlesPerUnit: 9, unitWidthIn: 12, unitHeightIn: 30, depthIn: 10 } },
   { type: "rack", name: "Label-forward rack — Matte Black", price: 180, cost: 85, render: "matte black label-forward wine racks showing bottles at a slight angle with labels facing out", attrs: { rackType: "label_forward", finish: "Matte black", bottlesPerUnit: 12, unitWidthIn: 24, unitHeightIn: 30, depthIn: 12 } },
   { type: "rack", name: "Wire rack — Matte Black", price: 95, cost: 40, render: "slim matte black wire wine racks holding bottles horizontally", attrs: { rackType: "wire", finish: "Matte black", bottlesPerUnit: 18, unitWidthIn: 24, unitHeightIn: 30, depthIn: 12 } },
-  // Displays
-  { type: "display", name: "Digital display — red digits", price: 149, cost: 60, render: "small black digital temperature display with red LED digits", attrs: { digitColor: "red", humidity: false, power: "plug" } },
-  { type: "display", name: "Digital display — blue digits + humidity", price: 199, cost: 80, render: "small black digital temperature and humidity display with blue LED digits", attrs: { digitColor: "blue", humidity: true, power: "plug" } },
-  { type: "display", name: "Battery display — red digits", price: 99, cost: 35, render: "compact battery-powered digital thermometer with red digits", attrs: { digitColor: "red", humidity: false, power: "battery" } },
+  // Thermometers: see scripts/thermometer-data.ts
+  ...THERMOMETERS.map((t) => ({ type: "display" as const, name: t.name, price: t.price, cost: t.cost, render: "", attrs: t.attrs })),
   // Doors
   { type: "door", name: "Frameless clear glass door", price: 1200, cost: 650, render: "a single frameless clear tempered glass door with a long brushed-nickel vertical bar handle", attrs: { doorType: "glass", frameColor: "None", handle: "Brushed nickel bar", sizes: "24×80, 30×80, 32×80, 36×80", climateReady: false } },
   { type: "door", name: "Glass door — white frame", price: 1450, cost: 800, render: "a single clear glass door with a slim white painted frame and a long brushed-nickel vertical bar handle", attrs: { doorType: "glass", frameColor: "White", handle: "Brushed nickel bar", sizes: "24×80, 30×80, 32×80, 36×80", climateReady: false } },
@@ -84,6 +83,12 @@ const LIBRARY: { file: string; title: string; location: string; wood: string; fi
   { file: "staircasecellar.png", title: "Under-stairs cellar", location: "under_stairs", wood: "Dark Walnut", finish: "Matte black", pkg: "display_plus" },
 ];
 
+/** Package copy with the current thermometer wording (see scripts/thermometer-data.ts). */
+function withThermoCopy(code: keyof typeof PKG_COPY) {
+  const copy = PKG_COPY[code] as Record<string, { summary: string; includes: string[] }>;
+  return Object.fromEntries(Object.entries(copy).map(([l, c]) => [l, { ...c, includes: c.includes.map((x) => THERMO_COPY[code]?.[l]?.[x] ?? x) }]));
+}
+
 async function main() {
   // Settings
   for (const [key, value] of [["pricing", DEFAULT_PRICING], ["render", DEFAULT_RENDER]] as const) {
@@ -112,23 +117,23 @@ async function main() {
     { code: "display", name: "Display", min: 2999, climate: false, days: "1–2", defaults: { selections: {
       woodSidesId: id("wood", "Whitewashed Oak"), woodBackId: id("wood", "Whitewashed Oak"), woodCeilingId: id("wood", "Whitewashed Oak"),
       rackId: id("rack", "Peg rack — Matte Black"), rackLayout: "sides", doorId: id("door", "Frameless clear glass door"),
-      displayId: id("display", "Digital display — red digits"), lightingId: id("lighting", "Warm LED strips"), floor: "none", coolingId: null,
+      displayId: id("display", THERMOMETERS[0].name), lightingId: id("lighting", "Warm LED strips"), floor: "none", coolingId: null,
     } } },
     { code: "display_plus", name: "Display Plus", min: 4499, climate: false, days: "2–3", defaults: { selections: {
       woodSidesId: id("wood", "Honey Oak"), woodBackId: id("wood", "Honey Oak"), woodCeilingId: id("wood", "Honey Oak"),
       rackId: id("rack", "Peg rack — Matte Black"), rackLayout: "sides_back", doorId: id("door", "Glass door — black frame"),
-      displayId: id("display", "Digital display — blue digits + humidity"), lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
+      displayId: id("display", THERMOMETERS[2].name), lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
     } } },
     { code: "climate", name: "Climate Cellar", min: 7999, climate: true, days: "3–5", defaults: { includeCodes: ["insulation"], selections: {
       woodSidesId: id("wood", "Dark Walnut"), woodBackId: id("wood", "Dark Walnut"), woodCeilingId: id("wood", "Dark Walnut"),
       rackId: id("rack", "Peg rack — Matte Black"), rackLayout: "sides_back", doorId: id("door", "Insulated glass door — black frame"),
-      displayId: id("display", "Digital display — blue digits + humidity"), lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
+      displayId: null, lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
     } } },
   ];
   for (const [i, p] of PKGS.entries()) {
     const [row] = await db.select().from(packages).where(eq(packages.code, p.code));
     if (row) continue;
-    await db.insert(packages).values({ code: p.code, name: p.name, copy: PKG_COPY[p.code], climate: p.climate, minPrice: p.min, defaults: p.defaults, installDays: p.days, sort: i * 10 });
+    await db.insert(packages).values({ code: p.code, name: p.name, copy: withThermoCopy(p.code), climate: p.climate, minPrice: p.min, defaults: p.defaults, installDays: p.days, sort: i * 10 });
     console.log(`package: ${p.code}`);
   }
 

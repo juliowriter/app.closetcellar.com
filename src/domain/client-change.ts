@@ -10,7 +10,7 @@ export function clientOptions(active: PriceItem[], all: PriceItem[], sel: Select
   return {
     wood: active.filter((i) => i.type === "wood"),
     rack: active.filter((i) => i.type === "rack" && (!currentRack || i.attrs.rackType === currentRack.attrs.rackType)),
-    display: active.filter((i) => i.type === "display"),
+    display: snap.package?.climate ? [] : active.filter((i) => i.type === "display"),
     door: active.filter((i) => i.type === "door" && (!snap.package?.climate || i.attrs.climateReady)),
   };
 }

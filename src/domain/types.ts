@@ -20,10 +20,9 @@ export interface CatalogAttrs {
   unitWidthIn?: number;
   unitHeightIn?: number;
   depthIn?: number;
-  // display
-  digitColor?: "red" | "blue";
-  humidity?: boolean;
-  power?: "battery" | "plug";
+  // display (thermometer: all show temperature + humidity and run on battery)
+  caseColor?: string;
+  shape?: "square" | "rectangular" | "round";
   // door
   doorType?: "glass" | "insulated_glass" | "sealed";
   frameColor?: string;

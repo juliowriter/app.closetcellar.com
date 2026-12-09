@@ -159,7 +159,8 @@ export function priceQuote(input: PricingInput): QuoteResult {
     add("door", door, 1, "unit");
     if (pkg?.climate && !door.attrs.climateReady) warnings.push("door_not_climate");
   }
-  const display = get(sel.displayId);
+  // Climate cellars get a thermometer with the cooling system: no separate one.
+  const display = pkg?.climate ? undefined : get(sel.displayId);
   if (display) add("display", display, 1, "unit");
   const lighting = get(sel.lightingId);
   if (lighting) add("lighting", lighting, 1, "unit");

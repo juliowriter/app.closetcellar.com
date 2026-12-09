@@ -34,7 +34,7 @@ function typeAttrsFromForm(type: CatalogType, fd: FormData): CatalogAttrs {
       rackType: (str(fd, "rackType") || "peg") as CatalogAttrs["rackType"], finish: str(fd, "finish"),
       bottlesPerUnit: numOrU(fd, "bottlesPerUnit"), unitWidthIn: numOrU(fd, "unitWidthIn"), unitHeightIn: numOrU(fd, "unitHeightIn"), depthIn: numOrU(fd, "depthIn"),
     };
-    case "display": return { digitColor: (str(fd, "digitColor") || "red") as "red" | "blue", humidity: bool(fd, "humidity"), power: (str(fd, "power") || "plug") as "battery" | "plug" };
+    case "display": return { caseColor: str(fd, "caseColor"), shape: (str(fd, "shape") || "square") as CatalogAttrs["shape"] };
     case "door": return { doorType: (str(fd, "doorType") || "glass") as CatalogAttrs["doorType"], frameColor: str(fd, "frameColor"), handle: str(fd, "handle"), sizes: str(fd, "sizes"), climateReady: bool(fd, "climateReady") };
     case "lighting": return { lightType: (str(fd, "lightType") || "led_strip") as CatalogAttrs["lightType"] };
     case "cooling": return { maxCuFt: numOrU(fd, "maxCuFt"), needsElectrician: bool(fd, "needsElectrician") };

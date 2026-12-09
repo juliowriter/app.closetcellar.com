@@ -66,7 +66,7 @@ export function RenderForm({ r, action }: { r: RenderSettings; action: (st: Admi
         <label className="label" htmlFor="promptTemplate">{t("template")}</label>
         <textarea key={r.promptTemplate} id="promptTemplate" name="promptTemplate" rows={16} defaultValue={r.promptTemplate} className="input font-mono text-xs leading-relaxed" />
         <p className="hint">{t("templateHelp")}</p>
-        <p className="font-mono text-[11px] text-muted">{"{wood_sides} {wood_back} {wood_ceiling} {racks} {layout} {door} {door_state} {display} {lighting} {floor} {cooling} {style} {location}"}</p>
+        <p className="font-mono text-[11px] text-muted">{"{wood_sides} {wood_back} {wood_ceiling} {racks} {layout} {door} {door_state} {lighting} {floor} {cooling} {style} {location}"}</p>
       </div>
       {state?.error && <p className="text-sm text-red-700">{t(`errors.${state.error}`)}</p>}
       {state?.ok && <p className="text-sm text-emerald-700">{t("saved")}</p>}

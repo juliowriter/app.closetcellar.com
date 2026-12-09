@@ -191,3 +191,26 @@ describe("admin-only catalog fields", () => {
     expect(a).toEqual({ colorFamily: "Dark" });
   });
 });
+
+import { clientOptions } from "@/domain/client-change";
+
+describe("thermometers", () => {
+  const items = ALL;
+  const base = { measurements: M, items, settings: S };
+  it("is charged on Display packages", () => {
+    const q = priceQuote({ ...base, pkg: display_pkg, selections: { doorId: 20, displayId: 30 } });
+    expect(q.lines.some((l) => l.kind === "display")).toBe(true);
+  });
+  it("is never a separate line on Climate (comes with the cooling system)", () => {
+    const sel = { woodSidesId: 1, rackId: 10, doorId: 21, lightingId: 40 };
+    const without = priceQuote({ ...base, pkg: climate_pkg, selections: sel });
+    const withIt = priceQuote({ ...base, pkg: climate_pkg, selections: { ...sel, displayId: 30 } });
+    expect(withIt.lines.some((l) => l.kind === "display")).toBe(false);
+    expect(withIt.total).toBe(without.total);
+  });
+  it("is not offered to Climate clients", () => {
+    const snap = { items, settings: S, measurements: M, selections: {}, discountPct: 0 };
+    expect(clientOptions(items, items, {}, { ...snap, package: climate_pkg }).display).toHaveLength(0);
+    expect(clientOptions(items, items, {}, { ...snap, package: display_pkg }).display.length).toBeGreaterThan(0);
+  });
+});

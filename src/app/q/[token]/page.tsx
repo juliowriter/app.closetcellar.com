@@ -59,7 +59,8 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   }
   if (sel.rackId) rows.push({ label: `${c.slots.rack} · ${c.layout[sel.rackLayout ?? "sides"]}`, name: name(sel.rackId), thumb: thumb(sel.rackId) });
   if (sel.doorId) rows.push({ label: c.slots.door, name: name(sel.doorId), thumb: thumb(sel.doorId) });
-  if (sel.displayId) rows.push({ label: c.slots.display, name: name(sel.displayId), thumb: thumb(sel.displayId) });
+  // Only when it is priced (Climate cellars have no separate thermometer).
+  if (sel.displayId && q.lines.some((l) => l.kind === "display")) rows.push({ label: c.slots.display, name: name(sel.displayId), thumb: thumb(sel.displayId) });
   if (sel.lightingId) rows.push({ label: c.slots.lighting, name: name(sel.lightingId), thumb: thumb(sel.lightingId) });
   const cooling = q.lines.find((l) => l.kind === "cooling");
   if (cooling) rows.push({ label: c.slots.cooling, name: cooling.name, thumb: thumb(cooling.itemId) });

@@ -52,7 +52,7 @@
  "catalogType": {
   "wood": "Maderas",
   "rack": "Racks",
-  "display": "Pantallas",
+  "display": "Termómetros",
   "door": "Puertas",
   "lighting": "Iluminación",
   "cooling": "Enfriamiento",
@@ -203,7 +203,7 @@
   "door": "Puerta",
   "climateReady": "Apta para climatización",
   "notClimate": "No apta para climatización",
-  "display": "Pantalla de temperatura",
+  "display": "Termómetro",
   "lighting": "Iluminación",
   "none": "Ninguno",
   "floor": "Piso",
@@ -227,7 +227,8 @@
   "saveError": "No se pudo guardar. Revisa tu conexión.",
   "noPackage": "Aún no hay paquete.",
   "choosePackage": "Elegir",
-  "next": "Siguiente: cotización"
+  "next": "Siguiente: cotización",
+  "thermometerWithCooling": "El sistema de enfriamiento ya incluye un monitor de temperatura y humedad, así que las cavas Climate no necesitan un termómetro aparte."
  },
  "warnings": {
   "missing_measurements": "Ingresa ancho, profundidad y alto para calcular madera, racks y piso.",
@@ -251,7 +252,7 @@
    "laminate": "Laminado de madera",
    "rack": "Racks",
    "door": "Puerta",
-   "display": "Pantalla",
+   "display": "Termómetro",
    "lighting": "Iluminación",
    "cooling": "Enfriamiento",
    "insulation": "Aislamiento y barrera de vapor",
@@ -454,7 +455,8 @@
     "bad_url": "Escribe una dirección completa que empiece con https://"
    },
    "openLink": "Abrir",
-   "adminOnlyHelp": "Proveedor, SKU y página del producto son solo para el admin; vendedores y clientes no los ven."
+   "adminOnlyHelp": "Proveedor, SKU y página del producto son solo para el admin; vendedores y clientes no los ven.",
+   "thermometerHelp": "Todos los termómetros muestran temperatura y humedad y funcionan con pilas."
   },
   "fields": {
    "name": "Nombre",
@@ -469,9 +471,6 @@
    "unitWidthIn": "Ancho de la unidad (pulg)",
    "unitHeightIn": "Alto de la unidad (pulg)",
    "depthIn": "Profundidad desde la pared (pulg)",
-   "digitColor": "Color de dígitos",
-   "humidity": "Muestra humedad",
-   "power": "Alimentación",
    "doorType": "Tipo",
    "frameColor": "Color del marco",
    "handle": "Manija",
@@ -489,10 +488,6 @@
     "wire": "Alambre",
     "label_forward": "Etiqueta al frente",
     "back_shelf": "Repisa al fondo",
-    "red": "Rojo",
-    "blue": "Azul",
-    "plug": "Enchufe",
-    "battery": "Batería",
     "glass": "Vidrio",
     "insulated_glass": "Vidrio aislado",
     "sealed": "Sellada",
@@ -507,9 +502,14 @@
     "insulation": "Aislamiento",
     "electrician": "Electricista",
     "shelf_removal": "Retiro de repisas",
-    "trip_fee": "Cargo por visita"
+    "trip_fee": "Cargo por visita",
+    "square": "Cuadrado",
+    "rectangular": "Rectangular",
+    "round": "Redondo"
    },
-   "productUrl": "Página del producto (sitio del proveedor)"
+   "productUrl": "Página del producto (sitio del proveedor)",
+   "caseColor": "Color de la caja",
+   "shape": "Forma"
   },
   "packages": {
    "title": "Paquetes",
@@ -531,7 +531,7 @@
     "rackId": "Rack",
     "rackLayout": "Distribución de racks",
     "doorId": "Puerta",
-    "displayId": "Pantalla",
+    "displayId": "Termómetro",
     "lightingId": "Iluminación",
     "floor": "Piso",
     "addons": "Adicionales"

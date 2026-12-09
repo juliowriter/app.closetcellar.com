@@ -52,7 +52,7 @@
  "catalogType": {
   "wood": "Wood",
   "rack": "Racks",
-  "display": "Displays",
+  "display": "Thermometers",
   "door": "Doors",
   "lighting": "Lighting",
   "cooling": "Cooling units",
@@ -203,7 +203,7 @@
   "door": "Door",
   "climateReady": "Climate-ready",
   "notClimate": "Not climate-rated",
-  "display": "Temperature display",
+  "display": "Thermometer",
   "lighting": "Lighting",
   "none": "None",
   "floor": "Floor",
@@ -227,7 +227,8 @@
   "saveError": "Couldn't save. Check your connection.",
   "noPackage": "No package chosen yet.",
   "choosePackage": "Choose one",
-  "next": "Next: quote"
+  "next": "Next: quote",
+  "thermometerWithCooling": "A temperature and humidity monitor comes with the cooling system, so Climate cellars don't need a separate thermometer."
  },
  "warnings": {
   "missing_measurements": "Enter width, depth and height to price wood, racks and floor.",
@@ -251,7 +252,7 @@
    "laminate": "Wood laminate",
    "rack": "Racks",
    "door": "Door",
-   "display": "Display",
+   "display": "Thermometer",
    "lighting": "Lighting",
    "cooling": "Cooling",
    "insulation": "Insulation and vapor barrier",
@@ -454,7 +455,8 @@
     "bad_url": "Enter a full web address starting with https://"
    },
    "openLink": "Open",
-   "adminOnlyHelp": "Supplier, SKU and product page are for admin only; sellers and clients never see them."
+   "adminOnlyHelp": "Supplier, SKU and product page are for admin only; sellers and clients never see them.",
+   "thermometerHelp": "All thermometers show temperature and humidity and run on battery."
   },
   "fields": {
    "name": "Name",
@@ -469,9 +471,6 @@
    "unitWidthIn": "Unit width (in)",
    "unitHeightIn": "Unit height (in)",
    "depthIn": "Depth from wall (in)",
-   "digitColor": "Digit color",
-   "humidity": "Shows humidity",
-   "power": "Power",
    "doorType": "Type",
    "frameColor": "Frame color",
    "handle": "Handle",
@@ -489,10 +488,6 @@
     "wire": "Wire",
     "label_forward": "Label-forward",
     "back_shelf": "Back-wall shelf",
-    "red": "Red",
-    "blue": "Blue",
-    "plug": "Plug-in",
-    "battery": "Battery",
     "glass": "Glass",
     "insulated_glass": "Insulated glass",
     "sealed": "Sealed",
@@ -507,9 +502,14 @@
     "insulation": "Insulation",
     "electrician": "Electrician",
     "shelf_removal": "Shelf removal",
-    "trip_fee": "Trip fee"
+    "trip_fee": "Trip fee",
+    "square": "Square",
+    "rectangular": "Rectangular",
+    "round": "Round"
    },
-   "productUrl": "Product page (supplier website)"
+   "productUrl": "Product page (supplier website)",
+   "caseColor": "Case color",
+   "shape": "Shape"
   },
   "packages": {
    "title": "Packages",
@@ -531,7 +531,7 @@
     "rackId": "Rack",
     "rackLayout": "Rack layout",
     "doorId": "Door",
-    "displayId": "Display",
+    "displayId": "Thermometer",
     "lightingId": "Lighting",
     "floor": "Floor",
     "addons": "Add-ons"

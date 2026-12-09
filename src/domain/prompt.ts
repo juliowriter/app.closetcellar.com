@@ -6,7 +6,6 @@ export const DEFAULT_PROMPT_TEMPLATE = `Photorealistic interior photo. Transform
 Wall finish: side walls {wood_sides}; back wall {wood_back}; ceiling {wood_ceiling}.
 Wine racks: {racks}, installed {layout}, filled with wine bottles.
 Door: {door}, shown {door_state}.
-Temperature display: {display}, mounted inside the cellar near the door, visible through the glass.
 Lighting: {lighting}.
 Floor inside the cellar: {floor}.
 {cooling}
@@ -15,7 +14,8 @@ Floor inside the cellar: {floor}.
 export const FIXED_RULES = [
   "Keep the surrounding room, walls, trim, baseboards, floor, ceiling and the door opening exactly as photographed: same size, position, perspective and colors. Only the inside of the closet and its door change.",
   "The opening is exactly one door wide: no glass side panels, no sidelights, no transoms, no extra doors.",
-  "The door is a glass door with the chosen frame and handle; the temperature display shows the chosen digit color.",
+  "The door is a glass door with the chosen frame and handle.",
+  "No thermometer, thermostat or wall display is shown.",
   "Wine bottles have generic, unreadable labels: no brand names, no legible text or logos.",
   "No people, no text overlays, no watermarks.",
 ];
@@ -51,7 +51,7 @@ export function buildPrompt(p: PromptInput): string {
     layout: LAYOUT[p.selections.rackLayout ?? "sides"],
     door: d(p.selections.doorId, "a frameless clear glass door with a slim vertical handle"),
     door_state: p.doorState === "open" ? "partly open, swung inward so the racks are clearly visible" : "closed, with the racks clearly visible through the glass",
-    display: d(p.selections.displayId, "a small digital temperature display"),
+    display: "", // thermometers are not rendered; kept so older templates with {display} still work
     lighting: d(p.selections.lightingId, "warm LED lighting"),
     floor,
     location: (p.location ?? "").replace(/_/g, " "),
