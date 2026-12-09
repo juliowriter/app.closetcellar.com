@@ -1,0 +1,38 @@
+# Closet Cellar (app.closetcellar.com)
+
+Field app for Closet Cellar: photograph a client's closet, enter measurements, pick finishes, get a priced quote from the admin price table, generate AI renderings of that closet as a wine cellar, and send the client a link/PDF (EN/PT/ES) they can tweak and accept.
+
+- Spec: `docs/app-spec.md` · Base images, logo, favicon: `baseimages/` (not committed; seeded into storage)
+- **One server for dev and production**: https://app.closetcellar.com runs on this box (161.35.126.223 / 10.116.0.7). Every deploy is live; there is no staging site.
+
+## Tech Stack
+Same as `/var/www/gogetit.tyo.ai`: Next.js 16.4 (App Router, RSC, Server Actions, `output: standalone`), React 19.3, TypeScript, Tailwind 4, next-intl 4 (en/pt/es), MariaDB (local, DB `closetcellar`) + Drizzle (mysql2), DB-backed job queue (`src/worker`), Replicate (renderings), Rexset email (`sales@closetcellar.com`), puppeteer-core + Chromium (PDF), sharp (images), PM2 + nginx + Let's Encrypt.
+
+## Build & Deploy
+```bash
+npm run typecheck && npm run lint && npm test
+npm run deploy            # scripts/deploy.sh: staging build → smoke test :3981 → swap → pm2 reload closetcellar + closetcellar-worker → health check → auto rollback
+set -a; . ./.env; set +a; npm run db:generate -- --name <name> && npm run db:migrate
+npm run seed              # idempotent: settings, placeholder catalog, packages, library from baseimages/
+npm run user:create -- --email a@b.com --name "Name" --role admin   # emails a set-password link (--print-link to print it)
+nginx -t && systemctl reload nginx   # vhost source of truth: deploy/nginx.app.closetcellar.com.conf
+```
+- PM2: `closetcellar` (Next on 127.0.0.1:3080), `closetcellar-worker` (tsx, `--env-file=.env`, polls jobs every 2 s, up to 8 concurrent). **Never run `npm run build` in place** while PM2 runs; use `npm run deploy`.
+- Pin new dependencies to exact versions at least ~2 weeks old.
+- `MESSAGING_MODE=stub` logs email to `messages_log` instead of sending.
+
+## Layout
+- `src/app`: `(auth)` login/forgot/reset · `(app)` seller app (projects wizard `projects/[id]/{client,photos,measurements,package,options,quote,renders,send}`, library, notifications, account) · `(app)/admin` (catalog, packages, pricing, rendering, library, users; sellers get 404) · `q/[token]` public client quote (+ `/pdf`) · `api/f/[...key]` signed file URLs · `api/health`.
+- `src/domain`: pure, unit-tested rules. `pricing.ts` (spec "Pricing engine"), `client-change.ts` (client finish swaps reprice with the **sent snapshot's** prices/settings), `prompt.ts` (render prompt template + fixed rules).
+- `src/server`: db, auth (email + scrypt password, JWT cookie `cc_s` + `sessions` table), projects, quotes (lock/snapshot, client change, accept), renders (Replicate), storage (local disk `storage/`, HMAC-signed URLs), email, notify, settings (`settings` table: `pricing`, `render`).
+- `src/server/actions/*`: server actions. Everything exported from a `"use server"` file is callable from the browser: never export a function that trusts a `Session`/user argument — get the session inside.
+- Client-facing copy (quote page, PDF, emails, WhatsApp text) lives in `src/i18n/quote-copy.ts`, in the project's language. Seller/admin UI strings are `messages/{en,pt,es}.json` (a test checks the key sets match).
+
+## Gotchas
+- MariaDB JSON columns may come back as strings (`parseJson`, `normProject`, `normItem`); booleans are 0/1.
+- Quote versions: "Lock" in the Send step snapshots prices (`quotes.snapshot`); the client link shows the latest version. Client finish changes apply at once (new version, `source=client`), notify the seller in-app and by a 15-minute email digest, and never trigger renderings.
+- Rendering model `openai/gpt-image-2.6-sunburst` has no 4:5; portrait renders at 3:4 and is cropped to 4:5 with sharp. Cost per image is the admin's estimate (Replicate doesn't return one); the monthly cap uses it.
+- Renders count toward the per-project max unless deleted or failed; regenerate replaces the old image.
+- Library entries from a client's home require `projects.library_consent`.
+- Seeded catalog items are flagged `placeholder` (admin overview warns until reviewed). No sales tax in v1 (`tax` is a no-op step in the engine).
+- Never send secrets from `.env` anywhere. `.env`, `storage/`, `baseimages/` are git-ignored.

@@ -1,0 +1,199 @@
+{
+  "nav": { "projects": "Proyectos", "library": "Galería", "new": "Nuevo", "admin": "Admin", "account": "Cuenta" },
+  "auth": {
+    "signIn": "Iniciar sesión", "email": "Correo", "password": "Contraseña", "forgot": "¿Olvidaste tu contraseña?",
+    "forgotTitle": "Restablecer contraseña", "forgotHelp": "Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.",
+    "forgotSent": "Si ese correo tiene una cuenta, el enlace ya va en camino. Revisa tu bandeja de entrada.", "sendLink": "Enviar enlace", "backToSignIn": "Volver al inicio de sesión",
+    "newPassword": "Elige una nueva contraseña", "welcome": "Bienvenido(a), {name}", "confirmPassword": "Confirma la contraseña", "passwordHint": "Al menos 8 caracteres.", "savePassword": "Guardar contraseña",
+    "errors": {
+      "bad_login": "Correo o contraseña incorrectos.", "rate_limited": "Demasiados intentos. Inténtalo de nuevo en unos minutos.", "password_short": "La contraseña debe tener al menos 8 caracteres.",
+      "password_mismatch": "Las contraseñas no coinciden.", "link_expired": "Este enlace venció o ya se usó.", "bad_password": "La contraseña actual es incorrecta.", "invalid": "Revisa los campos e inténtalo de nuevo."
+    }
+  },
+  "status": { "draft": "Borrador", "sent": "Enviada", "accepted": "Aceptada", "deposit_paid": "Depósito pagado", "scheduled": "Agendada", "installed": "Instalada", "lost": "Perdida" },
+  "location": { "hallway": "Pasillo", "pantry": "Despensa", "under_stairs": "Bajo la escalera", "foyer": "Recibidor", "dining": "Comedor", "game_room": "Sala de juegos", "other": "Otro" },
+  "catalogType": { "wood": "Maderas", "rack": "Racks", "display": "Pantallas", "door": "Puertas", "lighting": "Iluminación", "cooling": "Enfriamiento", "addon": "Adicionales" },
+  "steps": { "client": "Cliente", "photos": "Fotos", "measurements": "Medidas", "package": "Paquete", "options": "Opciones", "quote": "Cotización", "renders": "Imágenes", "send": "Enviar" },
+  "projects": {
+    "title": "Proyectos", "new": "Nuevo proyecto", "all": "Todos", "empty": "Aún no hay proyectos. Empieza uno en casa del cliente.", "noQuote": "Sin cotización",
+    "newTitle": "Nuevo proyecto", "newHelp": "Primero los datos del cliente. Fotos y medidas vienen después."
+  },
+  "project": { "bottles": "{n} botellas", "noRacks": "Aún sin racks", "changedSince": "Cambió desde la v{v}" },
+  "client": {
+    "name": "Nombre del cliente", "phone": "Teléfono / WhatsApp", "email": "Correo", "address": "Dirección", "language": "Idioma del cliente",
+    "lang": { "en": "English", "pt": "Português", "es": "Español" },
+    "location": "¿Dónde está el clóset?", "notes": "Notas",
+    "consent": "El cliente autoriza fotos e imágenes en nuestra galería",
+    "consentHelp": "Solo así las imágenes o fotos de instalación de esta casa pueden ir a la galería de referencia.",
+    "create": "Crear proyecto", "save": "Guardar", "saveNext": "Guardar y continuar", "saved": "Guardado.",
+    "errors": { "missing_name": "Escribe el nombre del cliente.", "bad_email": "Ese correo no parece válido." }
+  },
+  "photos": {
+    "intro": "Toma de 2 a 6 fotos. La foto de frente de la puerta es la base de las imágenes: aléjate, sostén el teléfono derecho e incluye todo el marco.",
+    "required": "obligatoria", "take": "Tomar foto", "retake": "Repetir", "upload": "Subir de la galería", "delete": "Borrar", "confirmDelete": "¿Borrar esta foto?", "next": "Siguiente: medidas",
+    "shots": { "door": "Puerta, de frente", "inside": "Interior, desde la puerta", "left": "Pared izquierda", "right": "Pared derecha", "ceiling": "Techo", "other": "Otros detalles" },
+    "help": {
+      "door": "Desde la habitación, centrada en la puerta del clóset, con todo el marco. Puerta abierta o cerrada.",
+      "inside": "Párate en la puerta y fotografía la pared del fondo.", "left": "Toda la pared lateral izquierda.", "right": "Toda la pared lateral derecha.",
+      "ceiling": "Apunta hacia arriba: luces, inclinación, ventilación.", "other": "Enchufes, repisas a retirar, piso, cualquier detalle."
+    },
+    "errors": { "bad_upload": "Falló la subida. Inténtalo de nuevo.", "too_big": "Archivo demasiado grande (máx. 25 MB).", "too_many": "Hasta 8 fotos por proyecto.", "bad_image": "Formato de imagen no compatible. Prueba JPEG o PNG." }
+  },
+  "measure": {
+    "closet": "Clóset (pulgadas)", "width": "Ancho", "depth": "Profundidad", "height": "Alto",
+    "closetHelp": "Ancho = de lado a lado, profundidad = de la puerta a la pared del fondo, alto = del piso al techo.",
+    "doorWidth": "Ancho del vano de la puerta", "doorHeight": "Alto del vano de la puerta",
+    "sloped": "¿Techo inclinado (bajo la escalera)?", "lowSide": "Alto del lado bajo", "lowSideHelp": "Alto en el punto más bajo. Áreas y volumen usan el alto promedio.",
+    "site": "Notas del lugar", "outlet": "Enchufe cerca", "shelving": "Repisas a retirar", "floorType": "Tipo de piso", "floorTypePh": "Cerámica, madera, alfombra…", "notes": "Notas",
+    "save": "Guardar", "saveNext": "Guardar y continuar", "saved": "Guardado.",
+    "cladArea": "Paredes + techo", "floorArea": "Piso", "volume": "Volumen",
+    "errors": { "bad_number": "Usa solo números, p. ej. 36 o 36.5." }
+  },
+  "package": {
+    "intro": "Elige un paquete. Llena opciones predeterminadas que puedes cambiar en el siguiente paso.",
+    "from": "Desde {price}", "choose": "Elegir", "selected": "Seleccionado — continuar",
+    "resetNote": "Elegir el paquete de nuevo vuelve a aplicar sus opciones predeterminadas."
+  },
+  "options": {
+    "wood": "Madera", "woodHelp": "La pared de la puerta no se reviste.", "noCladding": "Sin revestimiento",
+    "surface": { "all": "Todas las superficies", "woodSidesId": "Paredes laterales", "woodBackId": "Pared del fondo", "woodCeilingId": "Techo" },
+    "racks": "Racks de vino", "rackSummary": "{units} unidades · {bottles} botellas", "bottlesPerUnit": "{n} botellas / unidad",
+    "layout": { "sides": "Ambos lados", "sides_back": "Lados + fondo" },
+    "rackType": { "peg": "Clavijas", "wire": "Alambre", "label_forward": "Etiqueta al frente", "back_shelf": "Repisa al fondo" },
+    "wall": { "left": "Izquierda", "right": "Derecha", "back": "Fondo" },
+    "door": "Puerta", "climateReady": "Apta para climatización", "notClimate": "No apta para climatización",
+    "display": "Pantalla de temperatura", "lighting": "Iluminación", "none": "Ninguno",
+    "floor": "Piso", "floorOpt": { "none": "Mantener el actual", "flat": "Plano", "elevated": "Elevado" },
+    "cooling": "Unidad de enfriamiento", "coolingAuto": "Automática", "coolingAutoHelp": "La unidad más pequeña apta para el volumen del clóset.", "upTo": "Hasta {n} pies³",
+    "addons": "Adicionales y servicios", "qty": "Cantidad", "autoAddNote": "El electricista y el retiro de repisas se agregan solos cuando la unidad de enfriamiento o las notas del lugar lo requieren.",
+    "perSqft": "/pie²", "perUnit": "/unid.", "perHour": "/h",
+    "updating": "Actualizando precio…", "saved": "Todo guardado", "saveError": "No se pudo guardar. Revisa tu conexión.",
+    "noPackage": "Aún no hay paquete.", "choosePackage": "Elegir", "next": "Siguiente: cotización"
+  },
+  "warnings": {
+    "missing_measurements": "Ingresa ancho, profundidad y alto para calcular madera, racks y piso.",
+    "too_narrow": "El clóset es más angosto que dos filas de racks. Revisa la profundidad del rack o usa un solo lado.",
+    "door_not_climate": "La Climate Cellar necesita una puerta apta para climatización (aislada).",
+    "cooling_undersized": "La unidad elegida es pequeña para el volumen de este clóset.",
+    "no_cooling_unit": "Ninguna unidad del catálogo cubre este volumen; se usó la más grande.",
+    "no_rack_fit": "No cabe ningún rack con estas medidas.",
+    "discount_capped": "Descuento reducido al máximo permitido.",
+    "cost_missing": "Algunos artículos no tienen costo en el catálogo, así que el margen está incompleto."
+  },
+  "quote": {
+    "item": "Artículo", "qty": "Cant.", "price": "Precio", "cost": "Costo", "empty": "Elige opciones para armar la cotización.", "bottles": "{n} botellas", "noPackage": "Sin paquete",
+    "kind": { "laminate": "Laminado de madera", "rack": "Racks", "door": "Puerta", "display": "Pantalla", "lighting": "Iluminación", "cooling": "Enfriamiento", "insulation": "Aislamiento y barrera de vapor", "floor": "Piso", "addon": "Adicional", "trip_fee": "Cargo por visita" },
+    "subtotal": "Subtotal", "discountLine": "Descuento ({pct}%)", "rounding": "Redondeo", "minimum": "Mínimo del paquete ({min})", "total": "Total", "deposit": "Depósito ({pct}%)",
+    "totalCost": "Nuestro costo", "margin": "Margen",
+    "discount": "Descuento", "discountMax": "Hasta {max}%.", "apply": "Aplicar",
+    "versions": "Versiones enviadas", "source": { "seller": "vendedor", "client": "cambio del cliente" }, "accepted": "aceptada",
+    "editOptions": "Editar opciones", "next": "Siguiente: imágenes"
+  },
+  "renders": {
+    "title": "Imágenes", "help": "La foto de la puerta y las opciones elegidas se convierten en imágenes de este clóset como cava terminada.",
+    "quota": "{used} de {max} usadas en este proyecto", "count": "Cuántas imágenes", "door": "Puerta", "format": "Formato",
+    "doorState": { "closed": "Puerta cerrada", "open": "Puerta abierta" }, "aspect": { "square": "Cuadrada", "portrait": "Vertical 4:5" },
+    "label": "Agregar etiqueta \"Imagen conceptual\"", "styleOn": "Usando una referencia de estilo de la galería", "styleOff": "Sin referencia de estilo", "change": "Cambiar", "pickStyle": "Elegir",
+    "generate": "{n, plural, one {Generar 1 imagen} other {Generar # imágenes}}", "queued": "En cola…", "running": "Generando… cerca de un minuto", "failed": "Falló la imagen",
+    "favorite": "Favorita", "download": "Descargar", "regenerate": "Generar de nuevo", "delete": "Borrar", "confirmDelete": "¿Borrar esta imagen?",
+    "saveToLibrary": "Guardar en la galería", "savedToLibrary": "Guardada en la galería de referencia.", "needConsent": "Requiere el permiso del cliente (paso Cliente)",
+    "noDoor": "Sin foto de la puerta", "needDoor": "Las imágenes necesitan la foto de frente de la puerta.", "addPhoto": "Agregarla",
+    "favoritesNote": "La cotización del cliente muestra tus favoritas. Sin favoritas, muestra todas las imágenes terminadas.", "next": "Siguiente: enviar",
+    "errors": { "no_door_photo": "Agrega primero la foto de frente de la puerta.", "monthly_cap": "Se alcanzó el presupuesto mensual de imágenes. Pide al admin que lo aumente.", "project_max": "Este proyecto alcanzó su límite de imágenes. Borra una para liberar espacio.", "not_found": "No encontrado.", "no_consent": "El cliente no autorizó el uso en la galería.", "not_ready": "Esa imagen aún no está lista." }
+  },
+  "send": {
+    "notLocked": "La cotización es de {total}. Fíjala para compartirla: los precios se guardan y los cambios futuros del catálogo no la alteran.",
+    "lock": "Fijar y compartir", "lockNew": "Fijar como v{v}", "lockedTitle": "Cotización v{v} · {total}", "lockedHelp": "Esto es lo que ve el cliente.",
+    "changedHelp": "Cambiaste el proyecto desde entonces (ahora {total}). Fija una nueva versión para que el cliente la vea.",
+    "email": "Correo", "emailSent": "Cotización enviada al cliente por correo.", "noEmail": "Sin correo", "noPhone": "Sin teléfono", "copy": "Copiar enlace", "copied": "Copiado", "open": "Abrir",
+    "status": "Estado del proyecto", "activity": "Actividad", "noActivity": "Nada aún.",
+    "event": {
+      "sent": "Cotización v{v} fijada", "emailed": "Enviada por correo", "shared": "Compartida ({channel})", "viewed": "El cliente abrió la cotización",
+      "client_change": "El cliente eligió {name} (v{v})", "accepted": "El cliente aceptó la v{v}", "status": "Estado: {status}"
+    },
+    "errors": { "no_email": "El cliente no tiene correo.", "send_failed": "No se pudo enviar el correo. Inténtalo de nuevo." }
+  },
+  "library": {
+    "title": "Galería de referencia", "help": "Instalaciones reales e imágenes conceptuales para mostrar al cliente o usar como referencia de estilo.",
+    "real": "Instalación real", "concept": "Concepto", "allTypes": "Todos los tipos", "allLocations": "Todos los lugares", "allWoods": "Todas las maderas", "allFinishes": "Todos los acabados", "allPackages": "Todos los paquetes",
+    "empty": "Nada coincide con estos filtros.", "pickingFor": "Eligiendo referencia de estilo para {name}", "clearStyle": "Quitar referencia", "useAsStyle": "Usar como referencia de estilo"
+  },
+  "notifications": {
+    "title": "Notificaciones", "empty": "Aún no hay notificaciones.",
+    "client_change": "{client} eligió {name}. Nuevo total {total}.", "client_accept": "{client} aceptó la cotización ({total}).", "client_view": "{client} abrió la cotización.",
+    "render_done": "Imágenes listas.", "render_failed": "Falló una imagen."
+  },
+  "account": {
+    "title": "Cuenta", "profile": "Perfil", "name": "Nombre", "phone": "Teléfono", "phoneHelp": "Se muestra al cliente en la cotización.", "language": "Idioma de la app",
+    "save": "Guardar", "saved": "Guardado.", "error": "Revisa los campos e inténtalo de nuevo.",
+    "password": "Contraseña", "currentPassword": "Contraseña actual", "newPassword": "Nueva contraseña", "changePassword": "Cambiar contraseña", "passwordChanged": "Contraseña cambiada. Se cerró la sesión en los otros dispositivos.",
+    "signOut": "Cerrar sesión", "role": { "admin": "Admin", "seller": "Vendedor" }
+  },
+  "admin": {
+    "title": "Admin", "renderSpend": "Imágenes este mes", "acceptedTotal": "Cotizaciones aceptadas", "projects": "Proyectos",
+    "placeholderWarning": "{n} artículos del catálogo aún tienen precios provisionales.", "review": "Revisarlos",
+    "tabs": { "overview": "Resumen", "catalog": "Catálogo", "packages": "Paquetes", "settings": "Precios", "rendering": "Imágenes", "library": "Galería", "users": "Usuarios" },
+    "catalog": {
+      "title": "Catálogo", "add": "Agregar a {type}", "cost": "costo", "noCost": "sin costo", "placeholder": "provisional", "placeholders": "Provisionales", "empty": "Aún no hay artículos.", "duplicate": "Duplicar",
+      "priceLabel": { "wood": "Precio instalado por pie² (material + mano de obra)", "rack": "Precio por unidad", "display": "Precio", "door": "Precio", "lighting": "Precio", "cooling": "Precio", "addon": "Precio (según la base)" },
+      "costLabel": "Nuestro costo (misma base)", "costHelp": "Solo lo ve el admin. Se usa para el margen.",
+      "renderDescription": "Descripción para imagen", "renderHelp": "Se usa palabra por palabra en el prompt de las imágenes (en inglés), p. ej. \"matte black wall-mounted peg racks\".",
+      "codeHelp": "El código le dice al cálculo qué es este adicional: piso (plano/elevado, por pie² de piso), aislamiento (por pie² de paredes + techo, solo Climate), electricista (se agrega cuando la unidad lo requiere), retiro de repisas (se agrega cuando las notas del lugar lo indican).",
+      "images": "Imágenes", "imagesHelp": "La primera imagen es la que ven vendedores y clientes.", "main": "PRINCIPAL", "makeMain": "Hacer principal", "removeImage": "Quitar",
+      "placeholderFlag": "Precio provisional (revisar)", "save": "Guardar", "saved": "Guardado.",
+      "errors": { "name_required": "Escribe un nombre.", "bad_number": "Revisa los números." }
+    },
+    "fields": {
+      "name": "Nombre", "active": "Activo", "sort": "Orden",
+      "colorFamily": "Familia de color", "supplier": "Proveedor", "sku": "SKU",
+      "rackType": "Tipo", "finish": "Acabado", "bottlesPerUnit": "Botellas por unidad", "unitWidthIn": "Ancho de la unidad (pulg)", "unitHeightIn": "Alto de la unidad (pulg)", "depthIn": "Profundidad desde la pared (pulg)",
+      "digitColor": "Color de dígitos", "humidity": "Muestra humedad", "power": "Alimentación",
+      "doorType": "Tipo", "frameColor": "Color del marco", "handle": "Manija", "sizes": "Tamaños estándar", "climateReady": "Apta para climatización",
+      "lightType": "Tipo", "maxCuFt": "Máx. pies³", "needsElectrician": "Requiere electricista",
+      "basis": "Base del precio", "code": "Código del cálculo", "defaultQty": "Cantidad predeterminada", "platformHeightIn": "Alto de la plataforma (pulg)",
+      "opt": {
+        "peg": "Clavijas", "wire": "Alambre", "label_forward": "Etiqueta al frente", "back_shelf": "Repisa al fondo", "red": "Rojo", "blue": "Azul", "plug": "Enchufe", "battery": "Batería",
+        "glass": "Vidrio", "insulated_glass": "Vidrio aislado", "sealed": "Sellada", "led_strip": "Tira LED", "puck": "Foco", "motion": "Recargable con sensor",
+        "flat": "Fijo", "sqft": "Por pie²", "hour": "Por hora", "floor_flat": "Piso — plano", "floor_elevated": "Piso — elevado", "insulation": "Aislamiento",
+        "electrician": "Electricista", "shelf_removal": "Retiro de repisas", "trip_fee": "Cargo por visita"
+      }
+    },
+    "packages": {
+      "title": "Paquetes", "inactive": "inactivo", "min": "Mínimo", "name": "Nombre", "minPrice": "Precio mínimo", "installDays": "Tiempo de instalación (días)", "sort": "Orden",
+      "climate": "Paquete climatizado (enfriamiento + aislamiento)", "active": "Activo", "defaults": "Opciones predeterminadas", "defaultsHelp": "Se llenan cuando el vendedor elige este paquete.",
+      "climateNote": "Los paquetes climatizados siempre incluyen unidad de enfriamiento (según el volumen) y aislamiento.",
+      "d": { "woodSidesId": "Madera — laterales", "woodBackId": "Madera — fondo", "woodCeilingId": "Madera — techo", "rackId": "Rack", "rackLayout": "Distribución de racks", "doorId": "Puerta", "displayId": "Pantalla", "lightingId": "Iluminación", "floor": "Piso", "addons": "Adicionales" },
+      "layout": { "sides": "Ambos lados", "sides_back": "Lados + fondo" }, "floor": { "none": "Mantener el actual", "flat": "Plano", "elevated": "Elevado" },
+      "lang": { "en": "Inglés", "pt": "Portugués", "es": "Español" }, "summary": "Resumen", "includes": "Qué incluye", "includesHelp": "Un elemento por línea.",
+      "save": "Guardar", "saved": "Guardado."
+    },
+    "settings": {
+      "title": "Precios", "wastePct": "Desperdicio", "wasteHelp": "Se suma al área de laminado.", "markupPct": "Margen de venta", "markupHelp": "Se aplica a cada línea.",
+      "roundingRule": "Redondeo", "rounding": { "none": "Sin redondeo", "nearest_1": "Al US$ 1 más cercano", "nearest_10": "A los US$ 10 más cercanos", "nearest_50": "A los US$ 50 más cercanos", "nearest_100": "A los US$ 100 más cercanos", "up_99": "Hacia arriba hasta …99 (p. ej. US$ 3,499)" },
+      "tripFee": "Cargo por visita", "depositPct": "Depósito", "maxDiscountPct": "Descuento máximo del vendedor", "quoteValidityDays": "Validez de la cotización", "days": "días",
+      "rackFit": "Ajuste de racks", "rackVertical": "Holgura vertical", "rackVerticalHelp": "Espacio en piso + parte superior que los racks no usan.", "rackWall": "Holgura en los extremos", "rackWallHelp": "Espacio libre en cada extremo de la pared.",
+      "minimumsNote": "Los mínimos se definen en cada paquete. En la v1 no se cobra impuesto sobre ventas.", "save": "Guardar", "saved": "Guardado.", "error": "Revisa los valores"
+    },
+    "rendering": {
+      "title": "Imágenes", "model": "Modelo en Replicate", "modelHelp": "dueño/nombre en Replicate, p. ej. openai/gpt-image-2.6-sunburst.",
+      "params": "Ajustes del modelo (JSON)", "paramsHelp": "Entradas extra como quality y output_format. La app define prompt, input_images y aspect_ratio.",
+      "costPerImage": "Costo por imagen", "costHelp": "Se registra en cada imagen y se usa para el límite mensual.", "monthlyCap": "Límite mensual", "maxPerProject": "Máx. por proyecto", "labelText": "Texto de la etiqueta",
+      "template": "Plantilla del prompt", "templateHelp": "Los campos se llenan con las opciones elegidas. Las reglas fijas siempre se agregan.",
+      "resetTemplate": "Restablecer la plantilla", "fixedRules": "Reglas fijas (siempre se agregan)", "thisMonth": "Gastado este mes", "log": "Imágenes recientes",
+      "status": { "queued": "en cola", "running": "generando", "done": "lista", "failed": "falló" },
+      "save": "Guardar", "saved": "Guardado.", "errors": { "bad_json": "Los ajustes deben ser un objeto JSON.", "bad_model": "El modelo debe tener la forma dueño/nombre.", "bad_number": "Revisa los números." }
+    },
+    "library": {
+      "title": "Galería de referencia", "help": "Sube instalaciones reales e imágenes conceptuales. Las imágenes guardadas desde proyectos también aparecen aquí.",
+      "upload": "Subir imágenes", "uploadBtn": "Subir", "uploaded": "Subido.", "titleField": "Título", "concept": "Concepto", "real": "Instalación real",
+      "location": "Lugar", "wood": "Madera", "rackFinish": "Acabado del rack", "package": "Paquete", "visible": "Visible para vendedores", "fromProject": "Guardada desde un proyecto de cliente (con permiso).",
+      "save": "Guardar", "saved": "Guardado ✓", "errors": { "no_files": "Elige al menos una imagen." }
+    },
+    "users": {
+      "title": "Usuarios", "invite": "Invitar usuario", "name": "Nombre", "email": "Correo", "roleLabel": "Rol", "language": "Idioma", "sendInvite": "Enviar invitación",
+      "role": { "admin": "Admin", "seller": "Vendedor / instalador" }, "you": "tú", "invited": "Invitación enviada, aún sin contraseña", "lastLogin": "Último acceso {d}", "neverLoggedIn": "Nunca ha entrado",
+      "resend": "Reenviar invitación", "deactivate": "Desactivar", "activate": "Activar", "invitedOk": "Invitación enviada.",
+      "errors": { "invalid": "Revisa el nombre y el correo.", "exists": "Ya existe un usuario con ese correo.", "email_failed": "Usuario creado, pero falló el correo de invitación. Usa Reenviar invitación." }
+    }
+  }
+}

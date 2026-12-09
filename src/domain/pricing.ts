@@ -1,0 +1,245 @@
+/**
+ * Quote pricing engine. Pure: same inputs → same quote. Spec: docs/app-spec.md "Pricing engine".
+ * All measurements in inches; areas in sq ft; money in USD.
+ */
+import type {
+  AddonCode, Measurements, PackageInfo, PriceItem, PricingSettings, QuoteLine, QuoteResult, RoundingRule, Selections, WallRacks,
+} from "./types";
+
+export const DEFAULT_PRICING: PricingSettings = {
+  wastePct: 12,
+  markupPct: 0,
+  roundingRule: "nearest_10",
+  tripFee: 0,
+  depositPct: 50,
+  maxDiscountPct: 10,
+  quoteValidityDays: 30,
+  rackVerticalClearanceIn: 6,
+  rackWallClearanceIn: 2,
+};
+
+export interface PricingInput {
+  measurements: Measurements;
+  selections: Selections;
+  items: PriceItem[];
+  pkg: (PackageInfo & { includeCodes?: AddonCode[] }) | null;
+  settings: PricingSettings;
+  discountPct?: number;
+}
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const sqft = (a: number, b: number) => (a * b) / 144;
+const pos = (n: number | undefined | null) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0);
+
+export function applyRounding(x: number, rule: RoundingRule): number {
+  switch (rule) {
+    case "nearest_1": return Math.round(x);
+    case "nearest_10": return Math.round(x / 10) * 10;
+    case "nearest_50": return Math.round(x / 50) * 50;
+    case "nearest_100": return Math.round(x / 100) * 100;
+    case "up_99": return x <= 0 ? 0 : Math.ceil((x + 1) / 100) * 100 - 1;
+    default: return r2(x);
+  }
+}
+
+/** Sloped (under-stairs) closets use the average of the tall and low side. */
+export function effectiveHeight(m: Measurements): number {
+  const h = pos(m.heightIn);
+  const low = pos(m.lowSideHeightIn);
+  return low && low < h ? (h + low) / 2 : h;
+}
+
+export function closetAreas(m: Measurements) {
+  const w = pos(m.widthIn), d = pos(m.depthIn), h = effectiveHeight(m);
+  const sidesSqft = 2 * sqft(d, h);
+  const backSqft = sqft(w, h);
+  const ceilingSqft = sqft(w, d);
+  const doorWall = Math.max(0, sqft(w, h) - sqft(pos(m.doorWidthIn), pos(m.doorHeightIn)));
+  return {
+    sidesSqft: r2(sidesSqft),
+    backSqft: r2(backSqft),
+    ceilingSqft: r2(ceilingSqft),
+    cladSqft: r2(sidesSqft + backSqft + ceilingSqft),
+    floorSqft: r2(ceilingSqft),
+    /** Insulation covers every wall (door wall minus the opening) and the ceiling. */
+    insulationSqft: r2(sidesSqft + backSqft + ceilingSqft + doorWall),
+  };
+}
+
+export function closetVolumeCuFt(m: Measurements): number {
+  return r2((pos(m.widthIn) * pos(m.depthIn) * effectiveHeight(m)) / 1728);
+}
+
+/** How many rack units fit on each racked wall. */
+export function fitRacks(m: Measurements, rack: PriceItem, layout: "sides" | "sides_back", s: PricingSettings): WallRacks[] {
+  const w = pos(m.widthIn), d = pos(m.depthIn), h = effectiveHeight(m);
+  const uw = pos(rack.attrs.unitWidthIn), uh = pos(rack.attrs.unitHeightIn), rd = pos(rack.attrs.depthIn);
+  if (!w || !d || !h || !uw) return [];
+  const clear = pos(s.rackWallClearanceIn);
+  const usableH = Math.max(0, h - pos(s.rackVerticalClearanceIn));
+  const high = uh ? Math.floor(usableH / uh) : usableH > 0 ? 1 : 0;
+  const withBack = layout === "sides_back";
+  const sideLen = Math.max(0, d - clear - (withBack ? Math.max(rd, clear) : clear));
+  const walls: WallRacks[] = (["left", "right"] as const).map((wall) => {
+    const across = Math.floor(sideLen / uw);
+    return { wall, usableLengthIn: r2(sideLen), usableHeightIn: r2(usableH), across, high, units: across * high };
+  });
+  if (withBack) {
+    const backLen = Math.max(0, w - 2 * Math.max(rd, clear));
+    const across = Math.floor(backLen / uw);
+    walls.push({ wall: "back", usableLengthIn: r2(backLen), usableHeightIn: r2(usableH), across, high, units: across * high });
+  }
+  return walls;
+}
+
+/** Smallest cooling unit rated for the volume; null if none is big enough. */
+export function pickCoolingUnit(units: PriceItem[], volumeCuFt: number): PriceItem | null {
+  const fit = units.filter((u) => u.type === "cooling" && pos(u.attrs.maxCuFt) >= volumeCuFt)
+    .sort((a, b) => pos(a.attrs.maxCuFt) - pos(b.attrs.maxCuFt) || a.price - b.price);
+  return fit[0] ?? null;
+}
+
+export function priceQuote(input: PricingInput): QuoteResult {
+  const { measurements: m, selections: sel, pkg, settings: s } = input;
+  const byId = new Map(input.items.map((i) => [i.id, i]));
+  const get = (id: number | null | undefined) => (id ? byId.get(id) ?? null : null);
+  const addonByCode = (code: AddonCode) => input.items.find((i) => i.type === "addon" && i.attrs.code === code) ?? null;
+  const markup = 1 + pos(s.markupPct) / 100;
+  const lines: QuoteLine[] = [];
+  const warnings: string[] = [];
+
+  const add = (kind: QuoteLine["kind"], item: PriceItem | null, qty: number, unit: QuoteLine["unit"], detail?: string, name?: string, unitPriceOverride?: number) => {
+    if (qty <= 0) return;
+    const unitPrice = unitPriceOverride ?? item?.price ?? 0;
+    lines.push({
+      kind, itemId: item?.id ?? null, name: name ?? item?.name ?? kind, qty: r2(qty), unit, unitPrice,
+      price: r2(qty * unitPrice * markup),
+      cost: item && item.cost != null ? r2(qty * item.cost) : unitPriceOverride != null && !item ? 0 : null,
+      detail,
+    });
+  };
+
+  const hasDims = pos(m.widthIn) > 0 && pos(m.depthIn) > 0 && pos(m.heightIn) > 0;
+  if (!hasDims) warnings.push("missing_measurements");
+  const areas = closetAreas(m);
+  const effH = r2(effectiveHeight(m));
+  const volume = closetVolumeCuFt(m);
+  const waste = 1 + pos(s.wastePct) / 100;
+
+  // 1. Laminate: one line per wood, door wall not clad.
+  const surfaces: [number | null | undefined, number][] = [
+    [sel.woodSidesId, areas.sidesSqft], [sel.woodBackId, areas.backSqft], [sel.woodCeilingId, areas.ceilingSqft],
+  ];
+  const woodArea = new Map<number, number>();
+  for (const [id, area] of surfaces) {
+    const wood = get(id);
+    if (wood && area > 0) woodArea.set(wood.id, (woodArea.get(wood.id) ?? 0) + area);
+  }
+  for (const [id, area] of woodArea) {
+    add("laminate", byId.get(id)!, area * waste, "sqft", `${r2(area)} sq ft + ${pos(s.wastePct)}% waste`);
+  }
+
+  // 2. Racks
+  let racks: WallRacks[] = [];
+  let rackUnits = 0, bottles = 0;
+  const rack = get(sel.rackId);
+  if (rack && hasDims) {
+    racks = fitRacks(m, rack, sel.rackLayout ?? "sides", s);
+    rackUnits = racks.reduce((n, w) => n + w.units, 0);
+    bottles = rackUnits * pos(rack.attrs.bottlesPerUnit);
+    if (rackUnits === 0) warnings.push("no_rack_fit");
+    const walkway = pos(m.widthIn) - 2 * pos(rack.attrs.depthIn);
+    if (walkway < 0) warnings.push("too_narrow");
+    add("rack", rack, rackUnits, "unit", racks.map((w) => `${w.wall}: ${w.across}×${w.high}`).join(" · "));
+  }
+
+  // 3. Fixed items
+  const door = get(sel.doorId);
+  if (door) {
+    add("door", door, 1, "unit");
+    if (pkg?.climate && !door.attrs.climateReady) warnings.push("door_not_climate");
+  }
+  const display = get(sel.displayId);
+  if (display) add("display", display, 1, "unit");
+  const lighting = get(sel.lightingId);
+  if (lighting) add("lighting", lighting, 1, "unit");
+
+  // 4. Climate
+  let needsElectrician = false;
+  if (pkg?.climate) {
+    let unit = get(sel.coolingId);
+    if (!unit && hasDims) {
+      unit = pickCoolingUnit(input.items, volume);
+      if (!unit) {
+        warnings.push("no_cooling_unit");
+        unit = input.items.filter((i) => i.type === "cooling").sort((a, b) => pos(b.attrs.maxCuFt) - pos(a.attrs.maxCuFt))[0] ?? null;
+      }
+    } else if (unit && pos(unit.attrs.maxCuFt) < volume) {
+      warnings.push("cooling_undersized");
+    }
+    if (unit) {
+      add("cooling", unit, 1, "unit", `${volume} cu ft`);
+      needsElectrician = !!unit.attrs.needsElectrician;
+    }
+    const ins = addonByCode("insulation");
+    if (ins && hasDims) add("insulation", ins, areas.insulationSqft, "sqft", `${areas.insulationSqft} sq ft`);
+  }
+
+  // 5. Add-ons and services
+  const floorItem = sel.floor === "flat" ? addonByCode("floor_flat") : sel.floor === "elevated" ? addonByCode("floor_elevated") : null;
+  if (floorItem && areas.floorSqft > 0) add("floor", floorItem, areas.floorSqft, "sqft", `${areas.floorSqft} sq ft`);
+
+  const chosen = [...(sel.addons ?? [])];
+  const autoAdd = (code: AddonCode) => {
+    const it = addonByCode(code);
+    if (it && !chosen.some((a) => a.id === it.id)) chosen.push({ id: it.id, qty: pos(it.attrs.defaultQty) || 1 });
+  };
+  if (needsElectrician) autoAdd("electrician");
+  if (m.shelvingToRemove) autoAdd("shelf_removal");
+  for (const code of pkg?.includeCodes ?? []) if (code !== "insulation") autoAdd(code);
+
+  for (const a of chosen) {
+    const it = get(a.id);
+    if (!it || it.type !== "addon") continue;
+    const code = it.attrs.code ?? "";
+    if (code === "insulation" || code === "floor_flat" || code === "floor_elevated" || code === "trip_fee") continue;
+    const basis = it.attrs.basis ?? "flat";
+    if (basis === "sqft") add("addon", it, pos(a.qty) || areas.floorSqft, "sqft");
+    else if (basis === "hour") add("addon", it, pos(a.qty) || pos(it.attrs.defaultQty) || 1, "hour");
+    else add("addon", it, pos(a.qty) || 1, "flat");
+  }
+
+  if (pos(s.tripFee) > 0) {
+    const trip = addonByCode("trip_fee");
+    add("trip_fee", trip, 1, "flat", undefined, trip?.name ?? "Trip fee", pos(s.tripFee));
+  }
+
+  // 6. Totals: subtotal (markup already in lines) → discount → tax → rounding → package minimum
+  const subtotal = r2(lines.reduce((n, l) => n + l.price, 0));
+  let discountPct = pos(input.discountPct);
+  if (discountPct > pos(s.maxDiscountPct)) { discountPct = pos(s.maxDiscountPct); warnings.push("discount_capped"); }
+  const discount = r2(subtotal * discountPct / 100);
+  const tax = 0; // No sales tax in v1.
+  const beforeRound = subtotal - discount + tax;
+  const rounded = applyRounding(beforeRound, s.roundingRule);
+  const rounding = r2(rounded - beforeRound);
+  const min = pos(pkg?.minPrice);
+  const minimumAdjustment = rounded < min ? r2(min - rounded) : 0;
+  const total = r2(rounded + minimumAdjustment);
+
+  const missingCost = lines.some((l) => l.cost == null);
+  if (missingCost) warnings.push("cost_missing");
+  const totalCost = r2(lines.reduce((n, l) => n + (l.cost ?? 0), 0));
+
+  return {
+    lines, areas, effectiveHeightIn: effH, volumeCuFt: volume, racks, rackUnits, bottles,
+    subtotal, discountPct, discount, tax, rounding, minimumAdjustment, total,
+    deposit: r2(total * pos(s.depositPct) / 100), depositPct: pos(s.depositPct),
+    totalCost, margin: r2(total - totalCost), warnings,
+  };
+}
+
+/** What sellers and clients may see: no cost or margin. */
+export function publicQuote(q: QuoteResult): QuoteResult {
+  return { ...q, lines: q.lines.map((l) => ({ ...l, cost: null })), totalCost: null, margin: null, warnings: q.warnings.filter((w) => w !== "cost_missing") };
+}
