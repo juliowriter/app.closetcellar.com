@@ -35,6 +35,12 @@ describe("render prompt", () => {
     expect(buildPrompt(base)).toMatch(/cork-forward.*replace them with these racks/);
     expect(buildPrompt({ ...base, selections: { ...base.selections, rackId: 3 } })).not.toContain("replace them");
   });
+  it("the chosen rack's product photo overrides the reference's racks", () => {
+    const p = buildPrompt({ ...base, images: { reference: 1, rack: 2 } });
+    expect(p).toContain("look exactly like the rack product in image 2");
+    expect(p).toContain("replace them with the image 2 racks");
+    expect(p).toContain("must match the rack product in image 2; do not copy the rack style of image 1");
+  });
   it("thermometer on the back wall for Display; cooling unit (image n) for Climate", () => {
     expect(buildPrompt(base)).toContain("10 inches below the ceiling and 10 inches from the left side wall");
     const c = buildPrompt({ ...base, climate: true, images: { photo: 1, reference: 2, cooling: 3 } });
@@ -58,8 +64,8 @@ describe("render prompt", () => {
 
 describe("image order", () => {
   it("photo, reference, cooling, style", () => {
-    expect(imagePositions({ templateRefId: 9 })).toEqual({ photo: undefined, reference: 1, cooling: undefined, style: undefined });
-    expect(imagePositions({ inputPhotoId: 1, templateRefId: 9, coolingRefId: 8, styleRefId: 7 })).toEqual({ photo: 1, reference: 2, cooling: 3, style: 4 });
-    expect(imagePositions({ templateRefId: 9, styleRefId: 7 })).toEqual({ photo: undefined, reference: 1, cooling: undefined, style: 2 });
+    expect(imagePositions({ templateRefId: 9 })).toEqual({ photo: undefined, reference: 1, rack: undefined, cooling: undefined, style: undefined });
+    expect(imagePositions({ inputPhotoId: 1, templateRefId: 9, rackImageKey: "k", coolingRefId: 8, styleRefId: 7 })).toEqual({ photo: 1, reference: 2, rack: 3, cooling: 4, style: 5 });
+    expect(imagePositions({ templateRefId: 9, styleRefId: 7 })).toEqual({ photo: undefined, reference: 1, rack: undefined, cooling: undefined, style: 2 });
   });
 });

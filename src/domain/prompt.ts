@@ -25,7 +25,7 @@ export const PROMPT_PLACEHOLDERS = "{base} {layout} {walls} {racks} {door} {door
 export type PromptBase = "photo" | "template";
 
 /** 1-based positions of the images sent to the model. */
-export interface PromptImages { photo?: number; reference: number; cooling?: number; style?: number }
+export interface PromptImages { photo?: number; reference: number; rack?: number; cooling?: number; style?: number }
 
 /** Rules appended to every prompt (not editable). */
 export function fixedRules(o: { type: CellarType; base: PromptBase; images?: PromptImages }): string[] {
@@ -41,6 +41,7 @@ export function fixedRules(o: { type: CellarType; base: PromptBase; images?: Pro
         ? "The front has exactly one glass door plus one fixed glass side panel on its right, with matching frames: no other doors, sidelights or transoms."
         : "The front has exactly one glass door: no side panels, no sidelights, no transoms.",
     "Racks only on the walls listed in the layout.",
+    ...(o.images?.rack ? [`The wine racks must match the rack product in image ${o.images.rack}; do not copy the rack style of image ${ref}.`] : []),
     "Wine bottles have generic, unreadable labels: no brand names, no legible text or logos.",
     "No people, no text overlays, no watermarks.",
   ];
@@ -98,8 +99,10 @@ export function buildPrompt(p: PromptInput): string {
   const bottles = rackType === "label_forward" ? "bottles lying horizontally with labels facing out"
     : rackType === "peg" ? "bottles held cork-forward, necks pointing out"
       : "bottles stored the way this rack type holds them";
+  const sameAsRef = rackType === "label_forward" && /black/i.test(rack?.attrs.finish ?? rack?.name ?? "black");
   const racks = `${d(p.selections.rackId, "black label-forward metal wine racks")}, filled with ${bottles}`
-    + (rackType === "label_forward" && /black/i.test(rack?.attrs.finish ?? rack?.name ?? "black") ? "" : `; image ${ref} shows black label-forward racks: replace them with these racks in the same positions`);
+    + (p.images.rack ? `; the racks look exactly like the rack product in image ${p.images.rack} (same frame shape, how the bottles sit, color and finish)` : "")
+    + (sameAsRef ? "" : `; image ${ref} shows black label-forward racks: replace them${p.images.rack ? ` with the image ${p.images.rack} racks` : " with these racks"} in the same wall positions`);
 
   // The catalog text describes one door ("a single clear glass door…"); use it as the style only.
   const door = d(p.selections.doorId, "glass door with a slim vertical handle").replace(/^(a|an|one)\s+(single\s+)?/i, "");

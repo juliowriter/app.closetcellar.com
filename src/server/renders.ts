@@ -14,7 +14,7 @@ import { normProject } from "./projects";
 import { newId } from "./ids";
 import { buildPrompt, type PromptImages } from "@/domain/prompt";
 import { inferCellarType } from "@/domain/pricing";
-import type { Measurements } from "@/domain/types";
+import type { Measurements, Selections } from "@/domain/types";
 import { pickCoolingRef, pickTemplate } from "./library";
 import { enqueue } from "@/worker/queue";
 
@@ -45,24 +45,25 @@ export async function renderQuota(projectId: number, rs?: RenderSettings) {
   return { used, max: render.maxPerProject, spend, cap: render.monthlyCapUsd, remaining: Math.min(byProject, byBudget), budgetLeft: byBudget };
 }
 
-/** Image ids per door state, in the order they are sent to the model (photo?, reference, cooling?, style?). */
-export interface RenderInput { inputPhotoId?: number; templateRefId: number; coolingRefId?: number; styleRefId?: number }
+/** Image ids per door state, in the order they are sent to the model (photo?, reference, rack product?, cooling?, style?). */
+export interface RenderInput { inputPhotoId?: number; templateRefId: number; rackImageKey?: string; coolingRefId?: number; styleRefId?: number }
 
 /** 1-based image positions for the prompt, matching the worker's order. */
 export function imagePositions(i: RenderInput): PromptImages {
   let n = 0;
   const photo = i.inputPhotoId ? ++n : undefined;
   const reference = ++n;
+  const rack = i.rackImageKey ? ++n : undefined;
   const cooling = i.coolingRefId ? ++n : undefined;
   const style = i.styleRefId ? ++n : undefined;
-  return { photo, reference, cooling, style };
+  return { photo, reference, rack, cooling, style };
 }
 
 /**
  * Inputs per door state: the client's matching door photo (or the other one) if any, always the
  * cellar type's reference photo for that state, the cooling unit photo on Climate, and the style reference.
  */
-export async function renderInputs(projectId: number, project: { measurements?: Measurements | null; styleRefId?: number | null }, climate: boolean) {
+export async function renderInputs(projectId: number, project: { measurements?: Measurements | null; styleRefId?: number | null; selections?: Selections | null }, climate: boolean, rackImageKey?: string) {
   const type = inferCellarType(project.measurements ?? {});
   const shots = await db.select({ id: photos.id, shotType: photos.shotType }).from(photos)
     .where(and(eq(photos.projectId, projectId), inArray(photos.shotType, ["door", "door_open"])));
@@ -74,7 +75,7 @@ export async function renderInputs(projectId: number, project: { measurements?: 
     if (!ref) return null;
     const photo = state === "closed" ? closed ?? open : open ?? closed;
     out[state] = {
-      ...(photo ? { inputPhotoId: photo } : {}), templateRefId: ref.id,
+      ...(photo ? { inputPhotoId: photo } : {}), templateRefId: ref.id, ...(rackImageKey ? { rackImageKey } : {}),
       ...(cooling ? { coolingRefId: cooling.id } : {}), ...(project.styleRefId ? { styleRefId: project.styleRefId } : {}),
     };
   }
@@ -87,7 +88,9 @@ export async function requestRenders(projectId: number, userId: number | null, o
   if (!prow) return { ok: false, error: "not_found" };
   const project = normProject(prow);
   const [items, pkg] = await Promise.all([allPriceItems(), getPackage(project.packageId)]);
-  const inputs = await renderInputs(projectId, project, !!pkg?.climate);
+  // The chosen rack's catalog photo shows the model what the racks look like.
+  const rackImageKey = project.selections?.rackId ? items.find((i) => i.id === project.selections!.rackId)?.images?.[0] : undefined;
+  const inputs = await renderInputs(projectId, project, !!pkg?.climate, rackImageKey ?? undefined);
   if (!inputs) return { ok: false, error: "no_base_image" };
   const quota = await renderQuota(projectId, render);
   if (quota.budgetLeft <= 0) return { ok: false, error: "monthly_cap" };
@@ -194,10 +197,11 @@ export async function runRenderJob(renderingId: number, attempt: number, maxAtte
       }
       if (!params.templateRefId) throw new Error("reference image missing");
       images.push(await ref(params.templateRefId));
+      if (params.rackImageKey) images.push(await dataUri(String(params.rackImageKey), 1024));
       if (params.coolingRefId) images.push(await ref(params.coolingRefId, 1024));
       if (params.styleRefId) images.push(await ref(params.styleRefId, 1024));
-      const { aspect, styleRefId: _s, doorPhotoId: _d, inputPhotoId: _i, templateRefId: _t, coolingRefId: _c, ...modelParams } = params;
-      void _s; void _d; void _i; void _t; void _c;
+      const { aspect, styleRefId: _s, doorPhotoId: _d, inputPhotoId: _i, templateRefId: _t, coolingRefId: _c, rackImageKey: _r, ...modelParams } = params;
+      void _s; void _d; void _i; void _t; void _c; void _r;
       const input = {
         ...modelParams, prompt: r.prompt, input_images: images, number_of_images: 1,
         aspect_ratio: aspect === "portrait" ? "3:4" : "1:1",
