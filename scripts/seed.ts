@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { db, pool } from "../src/server/db";
 import { catalogItems, packages, referenceImages, settings } from "../src/server/db/schema";
 import { putImage } from "../src/server/storage";
+import { REFERENCES } from "./reference-data";
 import { DEFAULT_PRICING } from "../src/domain/pricing";
 import { DEFAULT_RENDER } from "../src/server/settings";
 import { THERMOMETERS, THERMO_COPY } from "./thermometer-data";
@@ -37,9 +38,8 @@ const ITEMS: Seed[] = [
   { type: "door", name: "Glass door — black frame", price: 1650, cost: 900, render: "a single clear glass door with a slim matte black metal frame and a long matte black vertical bar handle", attrs: { doorType: "glass", frameColor: "Black", handle: "Matte black bar", sizes: "24×80, 30×80, 32×80, 36×80", climateReady: false } },
   { type: "door", name: "Insulated glass door — black frame", price: 2400, cost: 1350, render: "a single insulated double-pane glass door with a slim matte black frame, perimeter seal and a long matte black vertical bar handle", attrs: { doorType: "insulated_glass", frameColor: "Black", handle: "Matte black bar", sizes: "30×80, 32×80, 36×80", climateReady: true } },
   // Lighting
-  { type: "lighting", name: "Warm LED strips", price: 180, cost: 60, render: "warm white LED strip lighting along the ceiling edges and behind the racks, glowing softly", attrs: { lightType: "led_strip" } },
-  { type: "lighting", name: "LED puck lights", price: 220, cost: 80, render: "recessed warm LED puck lights in the ceiling casting soft pools of light", attrs: { lightType: "puck" } },
-  { type: "lighting", name: "Rechargeable motion lights", price: 90, cost: 30, render: "small rechargeable motion-sensor LED lights mounted under the top of the racks", attrs: { lightType: "motion" } },
+  // LED strips only; the client picks the light color (warm / neutral / daylight), same price.
+  { type: "lighting", name: "LED strips", price: 180, cost: 60, render: "LED strip lighting along the ceiling edges", attrs: { lightType: "led_strip" } },
   // Cooling units
   { type: "cooling", name: "Compact cooling unit (up to 100 cu ft)", price: 2200, cost: 1400, render: "compact wine cooling unit", attrs: { maxCuFt: 100, needsElectrician: false } },
   { type: "cooling", name: "Through-wall cooling unit (up to 250 cu ft)", price: 2900, cost: 1900, render: "through-wall wine cooling unit", attrs: { maxCuFt: 250, needsElectrician: true } },
@@ -116,18 +116,18 @@ async function main() {
   const PKGS: { code: keyof typeof PKG_COPY; name: string; min: number; climate: boolean; days: string; defaults: PackageDefaults }[] = [
     { code: "display", name: "Display", min: 2999, climate: false, days: "1–2", defaults: { selections: {
       woodSidesId: id("wood", "Whitewashed Oak"), woodBackId: id("wood", "Whitewashed Oak"), woodCeilingId: id("wood", "Whitewashed Oak"),
-      rackId: id("rack", "Peg rack — Matte Black"), rackLayout: "sides", doorId: id("door", "Frameless clear glass door"),
-      displayId: id("display", THERMOMETERS[0].name), lightingId: id("lighting", "Warm LED strips"), floor: "none", coolingId: null,
+      rackId: id("rack", "Peg rack — Matte Black"), doorId: id("door", "Frameless clear glass door"),
+      displayId: id("display", THERMOMETERS[0].name), lightingId: id("lighting", "LED strips"), floor: "none", coolingId: null,
     } } },
     { code: "display_plus", name: "Display Plus", min: 4499, climate: false, days: "2–3", defaults: { selections: {
       woodSidesId: id("wood", "Honey Oak"), woodBackId: id("wood", "Honey Oak"), woodCeilingId: id("wood", "Honey Oak"),
-      rackId: id("rack", "Peg rack — Matte Black"), rackLayout: "sides_back", doorId: id("door", "Glass door — black frame"),
-      displayId: id("display", THERMOMETERS[0].name), lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
+      rackId: id("rack", "Peg rack — Matte Black"), doorId: id("door", "Glass door — black frame"),
+      displayId: id("display", THERMOMETERS[0].name), lightingId: id("lighting", "LED strips"), floor: "flat", coolingId: null,
     } } },
     { code: "climate", name: "Climate Cellar", min: 7999, climate: true, days: "3–5", defaults: { includeCodes: ["insulation"], selections: {
       woodSidesId: id("wood", "Dark Walnut"), woodBackId: id("wood", "Dark Walnut"), woodCeilingId: id("wood", "Dark Walnut"),
-      rackId: id("rack", "Peg rack — Matte Black"), rackLayout: "sides_back", doorId: id("door", "Insulated glass door — black frame"),
-      displayId: null, lightingId: id("lighting", "Warm LED strips"), floor: "flat", coolingId: null,
+      rackId: id("rack", "Peg rack — Matte Black"), doorId: id("door", "Insulated glass door — black frame"),
+      displayId: null, lightingId: id("lighting", "LED strips"), floor: "flat", coolingId: null,
     } } },
   ];
   for (const [i, p] of PKGS.entries()) {
@@ -149,6 +149,13 @@ async function main() {
       tags: { location: l.location, woodId: id("wood", l.wood), rackFinish: l.finish, packageCode: l.pkg },
     });
     console.log(`library: ${l.file}`);
+  }
+  // Render references (cellar types + cooling unit)
+  for (const r of REFERENCES) {
+    if (!files.has(r.file) || have.some((h) => h.title === r.title)) continue;
+    const img = await putImage("library", await readFile(path.join(dir, r.file)), { max: 2048, quality: 88, flatten: r.flatten });
+    await db.insert(referenceImages).values({ title: r.title, fileKey: img.fileKey, thumbKey: img.thumbKey, kind: "concept", tags: r.tags });
+    console.log(`reference: ${r.file}`);
   }
   await pool.end();
 }

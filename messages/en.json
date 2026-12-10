@@ -41,6 +41,7 @@
   "lost": "Lost"
  },
  "location": {
+  "kitchen": "Kitchen",
   "hallway": "Hallway",
   "pantry": "Pantry",
   "under_stairs": "Under stairs",
@@ -183,12 +184,12 @@
    "pick_size": "Pick a size."
   },
   "mode": {
-   "measured": "I have measurements",
-   "preset": "Use a standard size"
+   "measured": "Enter measurements",
+   "preset": "Use the standard size"
   },
-  "presetTitle": "Closet size",
-  "presetHelp": "The quote is an estimate until the closet is measured on site.",
-  "doubleDoors": "Double doors (two door leaves; the door width above is per leaf)"
+  "presetHelp": "Standard size: {w} × {d} × {h} in. The quote is an estimate until the closet is measured on site.",
+  "typeTitle": "Cellar type",
+  "typeHelp": "The type sets the doors, which walls get racks and the reference images for renderings."
  },
  "package": {
   "intro": "Pick a package. It fills in sensible defaults that you can change in the next step.",
@@ -253,7 +254,14 @@
   "noPackage": "No package chosen yet.",
   "choosePackage": "Choose one",
   "next": "Next: quote",
-  "thermometerWithCooling": "A temperature and humidity monitor comes with the cooling system, so Climate cellars don't need a separate thermometer."
+  "thermometerWithCooling": "A temperature and humidity monitor comes with the cooling system, so Climate cellars don't need a separate thermometer.",
+  "layoutByType": "Rack walls follow the cellar type (Measurements step).",
+  "lightHelp": "LED strips along the ceiling. Pick the light color.",
+  "lightColor": {
+   "warm": "Warm",
+   "neutral": "Neutral",
+   "daylight": "Daylight"
+  }
  },
  "warnings": {
   "missing_measurements": "Enter width, depth and height to price wood, racks and floor.",
@@ -263,7 +271,8 @@
   "no_cooling_unit": "No cooling unit in the catalog is rated for this volume; the largest one is used.",
   "no_rack_fit": "No rack units fit with these measurements.",
   "discount_capped": "Discount reduced to the maximum allowed.",
-  "cost_missing": "Some items have no cost in the catalog, so margin is incomplete."
+  "cost_missing": "Some items have no cost in the catalog, so margin is incomplete.",
+  "side_panel_price_missing": "This door has no side panel price: the wide cellar's side panel is priced at $0. Add it in Admin → Catalog."
  },
  "quote": {
   "item": "Item",
@@ -304,7 +313,8 @@
   "accepted": "accepted",
   "editOptions": "Edit options",
   "next": "Next: renderings",
-  "doubleDoor": "Double doors (×2)"
+  "doubleDoor": "Double doors (×2)",
+  "sidePanel": "Fixed side panel"
  },
  "renders": {
   "title": "Renderings",
@@ -344,13 +354,13 @@
    "not_found": "Not found.",
    "no_consent": "The client hasn't allowed library use.",
    "not_ready": "That rendering isn't finished.",
-   "no_base_image": "No door photo and no template image in the library. Add the door photos."
+   "no_base_image": "No reference image for this cellar type. Ask the admin to add it in Admin → Library."
   },
   "generatePair": "Generate pair (door closed + open)",
   "pair": "Rendering pair",
   "usesOtherPhoto": "Uses the other door photo",
-  "usesTemplate": "No photo: uses a template image",
-  "templateNote": "No door photos yet, so renderings start from one of our template images. Add the door photos for renderings of this exact closet."
+  "usesTemplate": "No photo: uses the reference image",
+  "templateNote": "No door photos yet, so renderings use our reference image for this cellar type with surroundings created for the room. Add the door photos to see the cellar in this exact space."
  },
  "send": {
   "notLocked": "The quote is {total}. Lock it to share: the prices are saved so later catalog changes never alter it.",
@@ -547,7 +557,9 @@
    },
    "productUrl": "Product page (supplier website)",
    "caseColor": "Case color",
-   "shape": "Shape"
+   "shape": "Shape",
+   "sidePanelPrice": "Side panel price (wide cellars)",
+   "sidePanelCost": "Side panel cost"
   },
   "packages": {
    "title": "Packages",
@@ -623,16 +635,13 @@
    "save": "Save",
    "saved": "Saved.",
    "error": "Check the values",
-   "sizePresets": "Standard sizes",
-   "sizePresetsHelp": "Used when a client or seller picks a size instead of measuring. Inches. Double doors price the door ×2; the door width is per door.",
-   "sizePreset": "Size",
    "sp": {
     "widthIn": "Width",
     "depthIn": "Depth",
     "heightIn": "Height",
     "doorWidthIn": "Door W",
     "doorHeightIn": "Door H",
-    "double": "Double doors"
+    "panelWidthIn": "Panel W"
    },
    "web": {
     "title": "Web estimates",
@@ -647,7 +656,10 @@
     "saved": "Saved",
     "error": "Check the numbers and the user.",
     "save": "Save"
-   }
+   },
+   "cellarTypes": "Cellar types",
+   "cellarTypesHelp": "Standard size of each cellar type, used when the size isn't measured. Inches; door width is per door. Wide has a fixed side panel; ultra-wide has double doors (door priced ×2).",
+   "cellarType": "Type"
   },
   "rendering": {
    "title": "Rendering",
@@ -702,7 +714,10 @@
    },
    "template": "Use as render template",
    "size": "Closet size",
-   "templateHelp": "Render templates are the base image when a client has no photos of their closet. Mark a few front-facing closet photos (door visible) and set their size."
+   "templateHelp": "Reference images are the base of every rendering: one door-closed and one door-open photo per cellar type (tick \"Use as render template\", pick the type and door state). Tick \"Cooling unit photo\" on the cooling unit image. These are hidden from the sellers' style library.",
+   "doorClosed": "Door closed",
+   "doorOpen": "Door open",
+   "coolingRef": "Cooling unit photo (Climate renders)"
   },
   "users": {
    "title": "Users",
@@ -739,14 +754,17 @@
   "reload": "Reload page"
  },
  "sizes": {
-  "xs": "Very small",
-  "s": "Small",
+  "small": "Small",
   "regular": "Regular",
-  "m": "Medium",
-  "l": "Large",
-  "xl": "Very large (double doors)",
+  "wide": "Wide",
+  "ultrawide": "Ultra-wide",
   "approx": "About {w} × {d} × {h} in",
-  "doubleDoors": "Double doors"
+  "desc": {
+   "small": "1 door · racks right + back",
+   "regular": "1 door · racks on both sides",
+   "wide": "Door + side panel · racks on all walls",
+   "ultrawide": "Double doors · racks on all walls"
+  }
  },
  "common": {
   "copy": "Copy",

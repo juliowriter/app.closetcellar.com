@@ -3,11 +3,11 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Submit } from "@/components/ui/submit";
-import { SIZE_PRESETS } from "@/domain/types";
+import { CELLAR_TYPES } from "@/domain/types";
 import { uploadLibraryAction, updateLibraryAction, type AdminState } from "@/server/actions/admin";
 
 interface Opt { v: string; l: string }
-interface Item { id: number; thumb: string; title: string; kind: "real" | "concept"; active: boolean; location?: string; woodId?: number | null; rackFinish?: string; packageCode?: string; template?: boolean; size?: string; fromProject: boolean }
+interface Item { id: number; thumb: string; title: string; kind: "real" | "concept"; active: boolean; location?: string; woodId?: number | null; rackFinish?: string; packageCode?: string; template?: boolean; size?: string; doorState?: string; role?: string; fromProject: boolean }
 
 function TagFields({ locations, woods, packages, item }: { locations: Opt[]; woods: Opt[]; packages: Opt[]; item?: Partial<Item> }) {
   const t = useTranslations("admin.library");
@@ -15,7 +15,9 @@ function TagFields({ locations, woods, packages, item }: { locations: Opt[]; woo
   return (
     <>
       <label className="flex items-center gap-2 text-sm"><input key={String(!!item?.template)} type="checkbox" name="template" defaultChecked={!!item?.template} className="size-4 accent-wine-600" />{t("template")}</label>
-      <select key={`size-${item?.size ?? ""}`} name="size" defaultValue={item?.size ?? ""} className="input py-1.5 text-sm"><option value="">{t("size")}</option>{SIZE_PRESETS.map((p) => <option key={p} value={p}>{ts(p)}</option>)}</select>
+      <select key={`size-${item?.size ?? ""}`} name="size" defaultValue={item?.size ?? ""} className="input py-1.5 text-sm"><option value="">{t("size")}</option>{CELLAR_TYPES.map((p) => <option key={p} value={p}>{ts(p)}</option>)}</select>
+      <select key={`ds-${item?.doorState ?? ""}`} name="doorState" defaultValue={item?.doorState ?? "closed"} className="input py-1.5 text-sm"><option value="closed">{t("doorClosed")}</option><option value="open">{t("doorOpen")}</option></select>
+      <label className="flex items-center gap-2 text-sm"><input key={String(item?.role === "cooling")} type="checkbox" name="cooling" defaultChecked={item?.role === "cooling"} className="size-4 accent-wine-600" />{t("coolingRef")}</label>
       <select key={String(item?.kind ?? "concept")} name="kind" defaultValue={item?.kind ?? "concept"} className="input py-1.5 text-sm"><option value="concept">{t("concept")}</option><option value="real">{t("real")}</option></select>
       <select key={String(item?.location ?? "")} name="location" defaultValue={item?.location ?? ""} className="input py-1.5 text-sm"><option value="">{t("location")}</option>{locations.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
       <select key={String(item?.woodId ?? "")} name="woodId" defaultValue={item?.woodId ?? ""} className="input py-1.5 text-sm"><option value="">{t("wood")}</option>{woods.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>

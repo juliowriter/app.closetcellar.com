@@ -29,6 +29,9 @@ export interface CatalogAttrs {
   handle?: string;
   sizes?: string;
   climateReady?: boolean;
+  /** Fixed glass side panel matching this door (wide cellars). */
+  sidePanelPrice?: number;
+  sidePanelCost?: number;
   // lighting
   lightType?: "led_strip" | "puck" | "motion";
   // cooling
@@ -43,7 +46,7 @@ export interface CatalogAttrs {
 }
 
 /** Purchasing details only the admin sees; stripped before catalog data reaches sellers' or clients' browsers. */
-export const ADMIN_ONLY_ATTRS = ["supplier", "sku", "productUrl"] as const;
+export const ADMIN_ONLY_ATTRS = ["supplier", "sku", "productUrl", "sidePanelCost"] as const;
 
 export function publicAttrs(a: CatalogAttrs): CatalogAttrs {
   const out = { ...a };
@@ -75,22 +78,31 @@ export interface Measurements {
   shelvingToRemove?: boolean;
   floorType?: string;
   notes?: string;
-  /** Standard size the client or seller picked instead of measuring. */
-  sizePreset?: SizePreset;
-  /** 2 = double doors (door priced ×2). */
+  /** Cellar type (sets doors, rack walls and the reference images). Older projects have none. */
+  cellarType?: CellarType;
+  /** 2 = double doors (door priced ×2). Set from the type; older projects may store it directly. */
   doorCount?: 1 | 2;
-  /** True when the dimensions come from a size preset, not a measurement. */
+  /** Wide cellars: a fixed glass panel next to the door. */
+  sidePanel?: boolean;
+  /** Fixed side panel width (wide cellars). */
+  panelWidthIn?: number;
+  /** True when the dimensions are the type's standard size, not a measurement. */
   estimated?: boolean;
 }
 
-export const SIZE_PRESETS = ["xs", "s", "regular", "m", "l", "xl"] as const;
-export type SizePreset = (typeof SIZE_PRESETS)[number];
+/** small: 1 door · regular: 1 door · wide: 1 door + fixed side panel · ultrawide: 2 doors. */
+export const CELLAR_TYPES = ["small", "regular", "wide", "ultrawide"] as const;
+export type CellarType = (typeof CELLAR_TYPES)[number];
 
-export interface SizePresetDims { widthIn: number; depthIn: number; heightIn: number; doorWidthIn: number; doorHeightIn: number; doorCount: 1 | 2 }
+export interface CellarTypeDims { widthIn: number; depthIn: number; heightIn: number; doorWidthIn: number; doorHeightIn: number; panelWidthIn?: number }
+
+export const LIGHT_COLORS = ["warm", "neutral", "daylight"] as const;
+export type LightColor = (typeof LIGHT_COLORS)[number];
 
 export interface EstimateAck { at: string; ip: string; userAgent: string; termsVersion: string; lang: string }
 
-export type RackLayout = "sides" | "sides_back";
+/** right_back: right side wall + back wall (small cellars). */
+export type RackLayout = "sides" | "sides_back" | "right_back";
 export type FloorChoice = "none" | "flat" | "elevated";
 
 export interface Selections {
@@ -102,6 +114,8 @@ export interface Selections {
   displayId?: number | null;
   doorId?: number | null;
   lightingId?: number | null;
+  /** LED strip color (rendering only; same price). */
+  lightColor?: LightColor;
   /** null/undefined = pick automatically from closet volume. */
   coolingId?: number | null;
   floor?: FloorChoice;
@@ -136,8 +150,8 @@ export interface PricingSettings {
   rackVerticalClearanceIn: number;
   /** Space kept free at each end of a wall (door frame, corners). */
   rackWallClearanceIn: number;
-  /** Dimensions used when a size preset is picked instead of measuring. */
-  sizePresets: Record<SizePreset, SizePresetDims>;
+  /** Standard dimensions per cellar type (used when the client doesn't measure). */
+  cellarTypes: Record<CellarType, CellarTypeDims>;
 }
 
 export type LineKind = "laminate" | "rack" | "door" | "display" | "lighting" | "cooling" | "insulation" | "floor" | "addon" | "trip_fee";
@@ -206,5 +220,9 @@ export interface RefTags {
   label?: string;
   /** Can be used as the base image for renderings when a project has no photo. */
   template?: boolean;
-  size?: SizePreset;
+  size?: CellarType;
+  /** Template images: door closed or open. */
+  doorState?: "closed" | "open";
+  /** "cooling": reference photo of the cooling unit (Climate renders). */
+  role?: "cooling";
 }

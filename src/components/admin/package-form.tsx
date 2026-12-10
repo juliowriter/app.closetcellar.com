@@ -39,8 +39,6 @@ export function PackageForm({ pkg, items, action }: { pkg: Pkg; items: Opt[]; ac
         <div className="grid gap-4 sm:grid-cols-2">
           {sel("woodSidesId", "wood", d.woodSidesId)}{sel("woodBackId", "wood", d.woodBackId)}{sel("woodCeilingId", "wood", d.woodCeilingId)}
           {sel("rackId", "rack", d.rackId)}
-          <div><label className="label" htmlFor="rackLayout">{t("d.rackLayout")}</label>
-            <select key={String(d.rackLayout ?? "sides")} id="rackLayout" name="d_rackLayout" defaultValue={d.rackLayout ?? "sides"} className="input"><option value="sides">{t("layout.sides")}</option><option value="sides_back">{t("layout.sides_back")}</option></select></div>
           {sel("doorId", "door", d.doorId)}{!pkg.climate && sel("displayId", "display", d.displayId)}{sel("lightingId", "lighting", d.lightingId)}
           <div><label className="label" htmlFor="floor">{t("d.floor")}</label>
             <select key={String(d.floor ?? "none")} id="floor" name="d_floor" defaultValue={d.floor ?? "none"} className="input"><option value="none">{t("floor.none")}</option><option value="flat">{t("floor.flat")}</option><option value="elevated">{t("floor.elevated")}</option></select></div>

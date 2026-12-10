@@ -41,6 +41,7 @@
   "lost": "Perdido"
  },
  "location": {
+  "kitchen": "Cozinha",
   "hallway": "Corredor",
   "pantry": "Despensa",
   "under_stairs": "Sob a escada",
@@ -183,12 +184,12 @@
    "pick_size": "Escolha um tamanho."
   },
   "mode": {
-   "measured": "Tenho as medidas",
-   "preset": "Usar um tamanho padrão"
+   "measured": "Informar medidas",
+   "preset": "Usar o tamanho padrão"
   },
-  "presetTitle": "Tamanho do closet",
-  "presetHelp": "O orçamento é uma estimativa até o closet ser medido no local.",
-  "doubleDoors": "Porta dupla (duas folhas; a largura acima é por folha)"
+  "presetHelp": "Tamanho padrão: {w} × {d} × {h} pol. O orçamento é uma estimativa até o closet ser medido no local.",
+  "typeTitle": "Tipo de adega",
+  "typeHelp": "O tipo define as portas, as paredes com racks e as imagens de referência das renderizações."
  },
  "package": {
   "intro": "Escolha um pacote. Ele preenche opções padrão que você pode mudar no próximo passo.",
@@ -253,7 +254,14 @@
   "noPackage": "Nenhum pacote escolhido.",
   "choosePackage": "Escolher",
   "next": "Próximo: orçamento",
-  "thermometerWithCooling": "O sistema de refrigeração já vem com monitor de temperatura e umidade, então adegas Climate não precisam de termômetro separado."
+  "thermometerWithCooling": "O sistema de refrigeração já vem com monitor de temperatura e umidade, então adegas Climate não precisam de termômetro separado.",
+  "layoutByType": "As paredes com racks seguem o tipo de adega (etapa Medidas).",
+  "lightHelp": "Fitas de LED no teto. Escolha a cor da luz.",
+  "lightColor": {
+   "warm": "Quente",
+   "neutral": "Neutra",
+   "daylight": "Luz do dia"
+  }
  },
  "warnings": {
   "missing_measurements": "Informe largura, profundidade e altura para calcular madeira, racks e piso.",
@@ -263,7 +271,8 @@
   "no_cooling_unit": "Nenhum climatizador do catálogo atende este volume; foi usado o maior.",
   "no_rack_fit": "Nenhum rack cabe com estas medidas.",
   "discount_capped": "Desconto reduzido ao máximo permitido.",
-  "cost_missing": "Alguns itens estão sem custo no catálogo, então a margem está incompleta."
+  "cost_missing": "Alguns itens estão sem custo no catálogo, então a margem está incompleta.",
+  "side_panel_price_missing": "Esta porta não tem preço de painel lateral: o painel da adega larga fica a $0. Cadastre em Admin → Catálogo."
  },
  "quote": {
   "item": "Item",
@@ -304,7 +313,8 @@
   "accepted": "aceito",
   "editOptions": "Editar opções",
   "next": "Próximo: imagens",
-  "doubleDoor": "Porta dupla (×2)"
+  "doubleDoor": "Porta dupla (×2)",
+  "sidePanel": "Painel lateral fixo"
  },
  "renders": {
   "title": "Imagens",
@@ -344,13 +354,13 @@
    "not_found": "Não encontrado.",
    "no_consent": "O cliente não autorizou o uso na galeria.",
    "not_ready": "Essa imagem ainda não está pronta.",
-   "no_base_image": "Sem foto da porta e sem imagem modelo na biblioteca. Adicione as fotos da porta."
+   "no_base_image": "Não há imagem de referência para este tipo de adega. Peça ao admin para cadastrar em Admin → Biblioteca."
   },
   "generatePair": "Gerar par (porta fechada + aberta)",
   "pair": "Par de imagens",
   "usesOtherPhoto": "Usa a outra foto da porta",
-  "usesTemplate": "Sem foto: usa uma imagem modelo",
-  "templateNote": "Ainda sem fotos da porta, então as imagens partem de um dos nossos modelos. Adicione as fotos da porta para imagens deste closet."
+  "usesTemplate": "Sem foto: usa a imagem de referência",
+  "templateNote": "Ainda sem fotos da porta: as renderizações usam nossa imagem de referência deste tipo de adega, com o ambiente criado para o cômodo. Adicione as fotos da porta para ver a adega neste espaço."
  },
  "send": {
   "notLocked": "O orçamento está em {total}. Trave para compartilhar: os preços ficam salvos e mudanças futuras no catálogo não o alteram.",
@@ -547,7 +557,9 @@
    },
    "productUrl": "Página do produto (site do fornecedor)",
    "caseColor": "Cor da caixa",
-   "shape": "Formato"
+   "shape": "Formato",
+   "sidePanelPrice": "Preço do painel lateral (adega larga)",
+   "sidePanelCost": "Custo do painel lateral"
   },
   "packages": {
    "title": "Pacotes",
@@ -623,16 +635,13 @@
    "save": "Salvar",
    "saved": "Salvo.",
    "error": "Confira os valores",
-   "sizePresets": "Tamanhos padrão",
-   "sizePresetsHelp": "Usados quando o cliente ou vendedor escolhe um tamanho em vez de medir. Em polegadas. Porta dupla cobra a porta ×2; a largura é por folha.",
-   "sizePreset": "Tamanho",
    "sp": {
     "widthIn": "Largura",
     "depthIn": "Profund.",
     "heightIn": "Altura",
     "doorWidthIn": "Porta L",
     "doorHeightIn": "Porta A",
-    "double": "Porta dupla"
+    "panelWidthIn": "Painel L"
    },
    "web": {
     "title": "Estimativas pelo site",
@@ -647,7 +656,10 @@
     "saved": "Salvo",
     "error": "Confira os números e o usuário.",
     "save": "Salvar"
-   }
+   },
+   "cellarTypes": "Tipos de adega",
+   "cellarTypesHelp": "Tamanho padrão de cada tipo, usado quando o tamanho não é medido. Polegadas; a largura da porta é por folha. O largo tem painel lateral fixo; o extra largo tem porta dupla (porta ×2).",
+   "cellarType": "Tipo"
   },
   "rendering": {
    "title": "Imagens",
@@ -702,7 +714,10 @@
    },
    "template": "Usar como modelo de imagem",
    "size": "Tamanho do closet",
-   "templateHelp": "Os modelos são a imagem base quando o cliente não tem fotos do closet. Marque algumas fotos de closets de frente (porta visível) e informe o tamanho."
+   "templateHelp": "As imagens de referência são a base de toda renderização: uma foto com a porta fechada e outra aberta para cada tipo de adega (marque \"Usar como modelo\", escolha o tipo e o estado da porta). Marque \"Foto do climatizador\" na imagem do climatizador. Elas não aparecem na biblioteca de estilos dos vendedores.",
+   "doorClosed": "Porta fechada",
+   "doorOpen": "Porta aberta",
+   "coolingRef": "Foto do climatizador (renderizações Climate)"
   },
   "users": {
    "title": "Usuários",
@@ -739,14 +754,17 @@
   "reload": "Recarregar página"
  },
  "sizes": {
-  "xs": "Muito pequeno",
-  "s": "Pequeno",
+  "small": "Pequeno",
   "regular": "Padrão",
-  "m": "Médio",
-  "l": "Grande",
-  "xl": "Muito grande (porta dupla)",
+  "wide": "Largo",
+  "ultrawide": "Extra largo",
   "approx": "Cerca de {w} × {d} × {h} pol",
-  "doubleDoors": "Porta dupla"
+  "desc": {
+   "small": "1 porta · racks à direita + fundo",
+   "regular": "1 porta · racks nas duas laterais",
+   "wide": "Porta + painel lateral · racks em todas as paredes",
+   "ultrawide": "Porta dupla · racks em todas as paredes"
+  }
  },
  "common": {
   "copy": "Copiar",

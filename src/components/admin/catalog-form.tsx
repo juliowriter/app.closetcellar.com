@@ -23,6 +23,7 @@ const FIELDS: Record<CatalogType, Field[]> = {
   door: [
     { name: "doorType", kind: "select", options: ["glass", "insulated_glass", "sealed"] }, { name: "frameColor", kind: "text" }, { name: "handle", kind: "text" },
     { name: "sizes", kind: "text" }, { name: "climateReady", kind: "bool" },
+    { name: "sidePanelPrice", kind: "num" }, { name: "sidePanelCost", kind: "num" },
   ],
   lighting: [{ name: "lightType", kind: "select", options: ["led_strip", "puck", "motion"] }],
   cooling: [{ name: "maxCuFt", kind: "num" }, { name: "needsElectrician", kind: "bool" }],

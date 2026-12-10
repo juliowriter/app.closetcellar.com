@@ -215,7 +215,7 @@ describe("thermometers", () => {
   });
 });
 
-import { presetMeasurements } from "@/domain/pricing";
+import { effectiveLayout, rackLayoutFor, typeMeasurements } from "@/domain/pricing";
 
 describe("double doors and size presets", () => {
   const base = { items: ALL, settings: S, pkg: display_pkg };
@@ -227,11 +227,46 @@ describe("double doors and size presets", () => {
     expect(d2.price).toBe(2 * d1.price);
     expect(d2.detail).toBe("double");
   });
-  it("very large preset has double doors and is marked estimated", () => {
-    const m = presetMeasurements("xl", S, { notes: "x", lowSideHeightIn: 40 });
-    expect(m).toMatchObject({ sizePreset: "xl", estimated: true, doorCount: 2, notes: "x" });
+  it("cellar types set doors, rack walls and standard size", () => {
+    const m = typeMeasurements("ultrawide", S, { notes: "x", lowSideHeightIn: 40 });
+    expect(m).toMatchObject({ cellarType: "ultrawide", estimated: true, doorCount: 2, sidePanel: false, notes: "x", widthIn: 96 });
     expect(m.lowSideHeightIn).toBeUndefined();
-    expect(presetMeasurements("regular", S).doorCount).toBe(1);
+    expect(typeMeasurements("wide", S)).toMatchObject({ doorCount: 1, sidePanel: true, panelWidthIn: 30 });
+    expect(typeMeasurements("small", S).doorCount).toBe(1);
+    expect(rackLayoutFor("small")).toBe("right_back");
+    expect(rackLayoutFor("regular")).toBe("sides");
+    expect(rackLayoutFor("wide")).toBe("sides_back");
+    expect(rackLayoutFor("ultrawide")).toBe("sides_back");
+  });
+  it("measured types keep the numbers and fall back to the standard door", () => {
+    const m = typeMeasurements("regular", S, { widthIn: 50, depthIn: 28, heightIn: 90, doorWidthIn: undefined }, false);
+    expect(m).toMatchObject({ widthIn: 50, depthIn: 28, heightIn: 90, doorWidthIn: 30, doorHeightIn: 80, cellarType: "regular" });
+    expect(m.estimated).toBeUndefined();
+  });
+  it("small cellars: racks on the right wall and the back wall only", () => {
+    const m = typeMeasurements("small", S);
+    const walls = fitRacks(m, peg, effectiveLayout(m, {}), S);
+    expect(walls.map((w) => w.wall)).toEqual(["right", "back"]);
+    // Back wall: one corner loses the rack depth, the bare corner only the clearance.
+    expect(walls[1].usableLengthIn).toBe(30 - 6 - S.rackWallClearanceIn);
+  });
+  it("the type's rack walls override the stored layout", () => {
+    const q = priceQuote({ items: ALL, settings: S, pkg: display_pkg, measurements: typeMeasurements("regular", S), selections: { rackId: 10, rackLayout: "sides_back" } });
+    expect(q.racks.map((w) => w.wall)).toEqual(["left", "right"]);
+  });
+  it("wide cellars add the door's side panel; missing price warns", () => {
+    const m = typeMeasurements("wide", S);
+    const priced = item({ id: 22, type: "door", price: 900, cost: 400, attrs: { sidePanelPrice: 500, sidePanelCost: 200 } });
+    const q = priceQuote({ items: [...ALL, priced], settings: S, pkg: display_pkg, measurements: m, selections: { doorId: 22 } });
+    const doors = q.lines.filter((l) => l.kind === "door");
+    expect(doors.map((l) => [l.qty, l.price, l.cost, l.detail])).toEqual([[1, 900, 400, undefined], [1, 500, 200, "side_panel"]]);
+    expect(q.warnings).not.toContain("side_panel_price_missing");
+    const q2 = priceQuote({ items: ALL, settings: S, pkg: display_pkg, measurements: m, selections: { doorId: 20 } });
+    expect(q2.warnings).toContain("side_panel_price_missing");
+  });
+  it("insulation subtracts the side panel", () => {
+    const m = typeMeasurements("wide", S);
+    expect(closetAreas({ ...m, sidePanel: false }).insulationSqft - closetAreas(m).insulationSqft).toBeCloseTo((30 * 80) / 144, 1);
   });
   it("insulation subtracts both door openings", () => {
     const wide = { ...M, widthIn: 96 };

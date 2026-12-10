@@ -9,7 +9,7 @@ const updated = () => datetime("updated_at", { mode: "date" }).notNull().default
 
 export const LANGS = ["en", "pt", "es"] as const;
 export const ROLES = ["admin", "seller"] as const;
-export const LOCATIONS = ["hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"] as const;
+export const LOCATIONS = ["kitchen", "hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"] as const;
 export const STATUSES = ["draft", "sent", "accepted", "deposit_paid", "scheduled", "installed", "lost"] as const;
 export const PROJECT_SOURCES = ["seller", "web"] as const;
 export const CATALOG_TYPES = ["wood", "rack", "display", "door", "lighting", "cooling", "addon"] as const;

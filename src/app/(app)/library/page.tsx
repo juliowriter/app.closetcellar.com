@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { requireSession } from "@/server/auth/require";
-import { listLibrary } from "@/server/library";
+import { listStyleLibrary } from "@/server/library";
 import { listCatalog, listPackages } from "@/server/catalog";
 import { getProject } from "@/server/projects";
 import { fileUrl } from "@/server/storage";
@@ -11,7 +11,7 @@ export const metadata = { title: "Library" };
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ project?: string }> }) {
   const s = await requireSession();
   const pid = Number((await searchParams).project) || null;
-  const [rows, woods, pkgs, t] = await Promise.all([listLibrary(), listCatalog({ type: "wood" }), listPackages(), getTranslations("library")]);
+  const [rows, woods, pkgs, t] = await Promise.all([listStyleLibrary(), listCatalog({ type: "wood" }), listPackages(), getTranslations("library")]);
   const proj = pid ? await getProject(pid, s) : null;
   const items: LibItem[] = rows.map((r) => ({
     id: r.id, url: fileUrl(r.fileKey), thumb: fileUrl(r.thumbKey), kind: r.kind, title: r.title,

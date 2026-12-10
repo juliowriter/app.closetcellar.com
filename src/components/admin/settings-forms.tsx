@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Submit } from "@/components/ui/submit";
 import type { AdminState } from "@/server/actions/admin";
-import { SIZE_PRESETS, type PricingSettings } from "@/domain/types";
+import { CELLAR_TYPES, type PricingSettings } from "@/domain/types";
 import type { RenderSettings, WebSettings } from "@/server/settings";
 import { CopyLink } from "@/components/ui/copy-link";
+import { PROMPT_PLACEHOLDERS } from "@/domain/prompt";
 
 function Num({ name, label, value, suffix, hint }: { name: string; label: string; value: number; suffix?: string; hint?: string }) {
   return (
@@ -44,22 +45,24 @@ export function PricingForm({ s, action }: { s: PricingSettings; action: (st: Ad
         <Num name="rackWallClearanceIn" label={t("rackWall")} value={s.rackWallClearanceIn} suffix="in" hint={t("rackWallHelp")} />
       </div>
       <div className="card space-y-3 p-5">
-        <div><p className="font-semibold">{t("sizePresets")}</p><p className="hint">{t("sizePresetsHelp")}</p></div>
+        <div><p className="font-semibold">{t("cellarTypes")}</p><p className="hint">{t("cellarTypesHelp")}</p></div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-muted">
-              <th className="py-1 pr-2 font-medium">{t("sizePreset")}</th>
+              <th className="py-1 pr-2 font-medium">{t("cellarType")}</th>
               {(["widthIn", "depthIn", "heightIn", "doorWidthIn", "doorHeightIn"] as const).map((k) => <th key={k} className="px-1 py-1 font-medium">{t(`sp.${k}`)}</th>)}
-              <th className="px-1 py-1 font-medium">{t("sp.double")}</th>
+              <th className="px-1 py-1 font-medium">{t("sp.panelWidthIn")}</th>
             </tr></thead>
             <tbody>
-              {SIZE_PRESETS.map((p) => (
+              {CELLAR_TYPES.map((p) => (
                 <tr key={p} className="border-t border-line">
                   <td className="py-1.5 pr-2 font-medium">{ts(p)}</td>
                   {(["widthIn", "depthIn", "heightIn", "doorWidthIn", "doorHeightIn"] as const).map((k) => (
-                    <td key={k} className="px-1 py-1.5"><input name={`sp_${p}_${k}`} inputMode="decimal" defaultValue={s.sizePresets[p][k]} aria-label={`${ts(p)} ${t(`sp.${k}`)}`} className="input w-16 px-2 py-1.5 text-sm" /></td>
+                    <td key={k} className="px-1 py-1.5"><input name={`sp_${p}_${k}`} inputMode="decimal" defaultValue={s.cellarTypes[p][k]} aria-label={`${ts(p)} ${t(`sp.${k}`)}`} className="input w-16 px-2 py-1.5 text-sm" /></td>
                   ))}
-                  <td className="px-1 py-1.5 text-center"><input type="checkbox" name={`sp_${p}_double`} defaultChecked={s.sizePresets[p].doorCount === 2} aria-label={`${ts(p)} ${t("sp.double")}`} className="size-4 accent-wine-600" /></td>
+                  <td className="px-1 py-1.5">{p === "wide"
+                    ? <input name="sp_wide_panelWidthIn" inputMode="decimal" defaultValue={s.cellarTypes.wide.panelWidthIn ?? 30} aria-label={`${ts(p)} ${t("sp.panelWidthIn")}`} className="input w-16 px-2 py-1.5 text-sm" />
+                    : <span className="text-muted">—</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -91,7 +94,7 @@ export function RenderForm({ r, action }: { r: RenderSettings; action: (st: Admi
         <label className="label" htmlFor="promptTemplate">{t("template")}</label>
         <textarea key={r.promptTemplate} id="promptTemplate" name="promptTemplate" rows={16} defaultValue={r.promptTemplate} className="input font-mono text-xs leading-relaxed" />
         <p className="hint">{t("templateHelp")}</p>
-        <p className="font-mono text-[11px] text-muted">{"{base} {wood_sides} {wood_back} {wood_ceiling} {racks} {layout} {door_count} {door} {door_state} {lighting} {floor} {cooling} {style} {location}"}</p>
+        <p className="font-mono text-[11px] text-muted">{PROMPT_PLACEHOLDERS}</p>
       </div>
       {state?.error && <p className="text-sm text-red-700">{t(`errors.${state.error}`)}</p>}
       {state?.ok && <p className="text-sm text-emerald-700">{t("saved")}</p>}

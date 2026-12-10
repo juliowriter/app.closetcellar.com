@@ -41,6 +41,7 @@
   "lost": "Perdida"
  },
  "location": {
+  "kitchen": "Cocina",
   "hallway": "Pasillo",
   "pantry": "Despensa",
   "under_stairs": "Bajo la escalera",
@@ -183,12 +184,12 @@
    "pick_size": "Elige un tamaño."
   },
   "mode": {
-   "measured": "Tengo las medidas",
-   "preset": "Usar un tamaño estándar"
+   "measured": "Ingresar medidas",
+   "preset": "Usar el tamaño estándar"
   },
-  "presetTitle": "Tamaño del clóset",
-  "presetHelp": "La cotización es un estimado hasta medir el clóset en el lugar.",
-  "doubleDoors": "Puerta doble (dos hojas; el ancho de arriba es por hoja)"
+  "presetHelp": "Tamaño estándar: {w} × {d} × {h} pulg. La cotización es un estimado hasta medir el clóset en el lugar.",
+  "typeTitle": "Tipo de cava",
+  "typeHelp": "El tipo define las puertas, las paredes con racks y las imágenes de referencia de las representaciones."
  },
  "package": {
   "intro": "Elige un paquete. Llena opciones predeterminadas que puedes cambiar en el siguiente paso.",
@@ -253,7 +254,14 @@
   "noPackage": "Aún no hay paquete.",
   "choosePackage": "Elegir",
   "next": "Siguiente: cotización",
-  "thermometerWithCooling": "El sistema de enfriamiento ya incluye un monitor de temperatura y humedad, así que las cavas Climate no necesitan un termómetro aparte."
+  "thermometerWithCooling": "El sistema de enfriamiento ya incluye un monitor de temperatura y humedad, así que las cavas Climate no necesitan un termómetro aparte.",
+  "layoutByType": "Las paredes con racks siguen el tipo de cava (paso Medidas).",
+  "lightHelp": "Tiras LED en el techo. Elige el color de la luz.",
+  "lightColor": {
+   "warm": "Cálida",
+   "neutral": "Neutra",
+   "daylight": "Luz de día"
+  }
  },
  "warnings": {
   "missing_measurements": "Ingresa ancho, profundidad y alto para calcular madera, racks y piso.",
@@ -263,7 +271,8 @@
   "no_cooling_unit": "Ninguna unidad del catálogo cubre este volumen; se usó la más grande.",
   "no_rack_fit": "No cabe ningún rack con estas medidas.",
   "discount_capped": "Descuento reducido al máximo permitido.",
-  "cost_missing": "Algunos artículos no tienen costo en el catálogo, así que el margen está incompleto."
+  "cost_missing": "Algunos artículos no tienen costo en el catálogo, así que el margen está incompleto.",
+  "side_panel_price_missing": "Esta puerta no tiene precio de panel lateral: el panel de la cava ancha queda en $0. Agrégalo en Admin → Catálogo."
  },
  "quote": {
   "item": "Artículo",
@@ -304,7 +313,8 @@
   "accepted": "aceptada",
   "editOptions": "Editar opciones",
   "next": "Siguiente: imágenes",
-  "doubleDoor": "Puerta doble (×2)"
+  "doubleDoor": "Puerta doble (×2)",
+  "sidePanel": "Panel lateral fijo"
  },
  "renders": {
   "title": "Imágenes",
@@ -344,13 +354,13 @@
    "not_found": "No encontrado.",
    "no_consent": "El cliente no autorizó el uso en la galería.",
    "not_ready": "Esa imagen aún no está lista.",
-   "no_base_image": "Sin foto de la puerta ni plantilla en la biblioteca. Agrega las fotos de la puerta."
+   "no_base_image": "No hay imagen de referencia para este tipo de cava. Pide al admin que la agregue en Admin → Biblioteca."
   },
   "generatePair": "Generar par (puerta cerrada + abierta)",
   "pair": "Par de imágenes",
   "usesOtherPhoto": "Usa la otra foto de la puerta",
-  "usesTemplate": "Sin foto: usa una imagen plantilla",
-  "templateNote": "Aún no hay fotos de la puerta, así que las imágenes parten de una de nuestras plantillas. Agrega las fotos de la puerta para imágenes de este clóset."
+  "usesTemplate": "Sin foto: usa la imagen de referencia",
+  "templateNote": "Aún sin fotos de la puerta: las representaciones usan nuestra imagen de referencia de este tipo de cava, con el entorno creado para la habitación. Agrega las fotos de la puerta para ver la cava en este espacio."
  },
  "send": {
   "notLocked": "La cotización es de {total}. Fíjala para compartirla: los precios se guardan y los cambios futuros del catálogo no la alteran.",
@@ -547,7 +557,9 @@
    },
    "productUrl": "Página del producto (sitio del proveedor)",
    "caseColor": "Color de la caja",
-   "shape": "Forma"
+   "shape": "Forma",
+   "sidePanelPrice": "Precio del panel lateral (cava ancha)",
+   "sidePanelCost": "Costo del panel lateral"
   },
   "packages": {
    "title": "Paquetes",
@@ -623,16 +635,13 @@
    "save": "Guardar",
    "saved": "Guardado.",
    "error": "Revisa los valores",
-   "sizePresets": "Tamaños estándar",
-   "sizePresetsHelp": "Se usan cuando el cliente o vendedor elige un tamaño en vez de medir. En pulgadas. La puerta doble cobra la puerta ×2; el ancho es por hoja.",
-   "sizePreset": "Tamaño",
    "sp": {
     "widthIn": "Ancho",
     "depthIn": "Prof.",
     "heightIn": "Alto",
     "doorWidthIn": "Puerta An",
     "doorHeightIn": "Puerta Al",
-    "double": "Puerta doble"
+    "panelWidthIn": "Panel A"
    },
    "web": {
     "title": "Estimados web",
@@ -647,7 +656,10 @@
     "saved": "Guardado",
     "error": "Revisa los números y el usuario.",
     "save": "Guardar"
-   }
+   },
+   "cellarTypes": "Tipos de cava",
+   "cellarTypesHelp": "Tamaño estándar de cada tipo, usado cuando no se mide. Pulgadas; el ancho de puerta es por hoja. La ancha tiene panel lateral fijo; la extra ancha tiene puerta doble (puerta ×2).",
+   "cellarType": "Tipo"
   },
   "rendering": {
    "title": "Imágenes",
@@ -702,7 +714,10 @@
    },
    "template": "Usar como plantilla de imagen",
    "size": "Tamaño del clóset",
-   "templateHelp": "Las plantillas son la imagen base cuando el cliente no tiene fotos de su clóset. Marca algunas fotos de clósets de frente (puerta visible) e indica el tamaño."
+   "templateHelp": "Las imágenes de referencia son la base de cada representación: una foto con la puerta cerrada y otra abierta por tipo de cava (marca \"Usar como plantilla\", elige el tipo y el estado de la puerta). Marca \"Foto de la unidad\" en la imagen de la unidad de enfriamiento. No aparecen en la biblioteca de estilos de los vendedores.",
+   "doorClosed": "Puerta cerrada",
+   "doorOpen": "Puerta abierta",
+   "coolingRef": "Foto de la unidad de enfriamiento (cavas Climate)"
   },
   "users": {
    "title": "Usuarios",
@@ -739,14 +754,17 @@
   "reload": "Recargar página"
  },
  "sizes": {
-  "xs": "Muy pequeño",
-  "s": "Pequeño",
+  "small": "Pequeño",
   "regular": "Estándar",
-  "m": "Mediano",
-  "l": "Grande",
-  "xl": "Muy grande (puerta doble)",
+  "wide": "Ancho",
+  "ultrawide": "Extra ancho",
   "approx": "Aprox. {w} × {d} × {h} pulg",
-  "doubleDoors": "Puerta doble"
+  "desc": {
+   "small": "1 puerta · racks a la derecha + fondo",
+   "regular": "1 puerta · racks en ambos lados",
+   "wide": "Puerta + panel lateral · racks en todas las paredes",
+   "ultrawide": "Puerta doble · racks en todas las paredes"
+  }
  },
  "common": {
   "copy": "Copiar",

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { Camera, Check, ChevronLeft, Loader2, Snowflake, ShieldCheck } from "lucide-react";
 import { quoteCopy } from "@/i18n/quote-copy";
 import { submitEstimateAction } from "@/server/actions/web";
-import { SizePicker } from "@/components/ui/size-picker";
+import { CellarTypePicker } from "@/components/ui/size-picker";
 import { shrink } from "@/lib/shrink-image";
 import { cn } from "@/lib/utils";
-import type { FloorChoice, Lang, SizePreset, SizePresetDims } from "@/domain/types";
+import { LIGHT_COLORS, type FloorChoice, type Lang, type CellarType, type CellarTypeDims } from "@/domain/types";
 import type { WebState } from "@/domain/web-estimate";
 
 export interface WebItem { id: number; type: "wood" | "rack" | "door" | "display" | "lighting"; name: string; thumb: string | null; climateReady: boolean; rackType: string | null }
@@ -19,19 +19,20 @@ export interface WebPackage {
 
 const STEPS = ["room", "photo", "size", "package", "finishes", "contact"] as const;
 type Step = (typeof STEPS)[number];
-const LOCATIONS = ["hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"] as const;
-const STORE = "cc_web_estimate_v1";
+const LOCATIONS = ["kitchen", "hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"] as const;
+const STORE = "cc_web_estimate_v2";
 
 type Draft = Omit<WebState, "packageId"> & { packageId: number | null };
 
-export function WebEstimate({ lang, sellerCode, items, packages, presets }: {
-  lang: Lang; sellerCode: string | null; items: WebItem[]; packages: WebPackage[]; presets: Record<SizePreset, SizePresetDims>;
+export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }: {
+  lang: Lang; sellerCode: string | null; items: WebItem[]; packages: WebPackage[];
+  types: Record<CellarType, CellarTypeDims>; thumbs: Partial<Record<CellarType, string>>;
 }) {
   const c = quoteCopy(lang);
   const w = c.web;
   const router = useRouter();
   const [step, setStep] = useState<Step>("room");
-  const [d, setD] = useState<Draft>({ lang, location: "hallway", mode: "preset", preset: null, dims: {}, doubleDoors: false, packageId: null, floor: "none" });
+  const [d, setD] = useState<Draft>({ lang, location: "kitchen", mode: "preset", type: null, dims: {}, packageId: null, floor: "none", lightColor: "warm" });
   const [photos, setPhotos] = useState<{ door?: Blob; door_open?: Blob }>({});
   const [previews, setPreviews] = useState<{ door?: string; door_open?: string }>({});
   const [contact, setContact] = useState({ name: "", email: "", phone: "", ack: false });
@@ -60,10 +61,10 @@ export function WebEstimate({ lang, sellerCode, items, packages, presets }: {
   const set = (patch: Partial<Draft>) => { setError(null); setD((x) => ({ ...x, ...patch })); };
   const pickPackage = (p: WebPackage) => set({
     packageId: p.id, woodId: p.defaults.woodId, rackId: p.defaults.rackId, doorId: p.defaults.doorId,
-    displayId: p.climate ? null : p.defaults.displayId ?? thermometers[0]?.id ?? null, lightingId: p.defaults.lightingId, floor: p.defaults.floor,
+    displayId: p.climate ? null : p.defaults.displayId ?? thermometers[0]?.id ?? null, floor: p.defaults.floor,
   });
 
-  const sizeOk = d.mode === "preset" ? !!d.preset : !!(d.dims?.widthIn && d.dims?.depthIn && d.dims?.heightIn);
+  const sizeOk = !!d.type && (d.mode === "preset" || !!(d.dims?.widthIn && d.dims?.depthIn && d.dims?.heightIn));
   const canNext: Record<Step, boolean> = { room: true, photo: true, size: sizeOk, package: !!pkg, finishes: true, contact: true };
   const idx = STEPS.indexOf(step);
   const go = (n: number) => { setError(null); setStep(STEPS[Math.max(0, Math.min(STEPS.length - 1, n))]); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -144,16 +145,16 @@ export function WebEstimate({ lang, sellerCode, items, packages, presets }: {
 
       {step === "size" && (
         <section className="space-y-3">
-          <h2 className="h2">{w.sizeTitle}</h2>
+          <h2 className="h2">{w.typeTitle}</h2>
+          <CellarTypePicker types={types} thumbs={thumbs} value={d.type ?? null} onChange={(p) => set({ type: p })}
+            labels={{ name: (p) => w.sizeNames[p], desc: (p) => w.sizeDesc[p], approx: w.approx }} />
+          <h3 className="pt-2 font-semibold">{w.sizeTitle}</h3>
           <div className="flex gap-1.5">
             {(["preset", "measured"] as const).map((m) => (
               <button key={m} type="button" onClick={() => set({ mode: m })} className={cn("chip px-3 py-1.5 text-sm", d.mode === m && "chip-on")}>{m === "preset" ? w.sizePreset : w.sizeMeasured}</button>
             ))}
           </div>
-          {d.mode === "preset" ? (
-            <SizePicker presets={presets} value={d.preset ?? null} onChange={(p) => set({ preset: p })}
-              labels={{ name: (p) => w.sizeNames[p], approx: w.approx, doubleDoors: c.doubleDoors }} />
-          ) : (
+          {d.mode === "measured" && (
             <div className="card space-y-3 p-4">
               <div className="grid grid-cols-3 gap-2">
                 {(["widthIn", "depthIn", "heightIn"] as const).map((k) => (
@@ -164,7 +165,6 @@ export function WebEstimate({ lang, sellerCode, items, packages, presets }: {
                 <NumField label={w.doorWidth} value={d.dims?.doorWidthIn} onChange={(v) => set({ dims: { ...d.dims, doorWidthIn: v } })} unit={c.in} />
                 <NumField label={w.doorHeight} value={d.dims?.doorHeightIn} onChange={(v) => set({ dims: { ...d.dims, doorHeightIn: v } })} unit={c.in} />
               </div>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!d.doubleDoors} onChange={(e) => set({ doubleDoors: e.target.checked })} className="size-5 accent-wine-600" />{w.doubleDoors}</label>
             </div>
           )}
           <p className="text-xs text-muted">{w.sizeHelp}</p>
@@ -197,7 +197,13 @@ export function WebEstimate({ lang, sellerCode, items, packages, presets }: {
           {!pkg.climate && thermometers.length > 1 && (
             <div className="space-y-2"><h3 className="font-semibold">{c.slots.display}</h3><ItemGrid list={thermometers} value={d.displayId} onPick={(id) => set({ displayId: id })} /></div>
           )}
-          <div className="space-y-2"><h3 className="font-semibold">{c.slots.lighting}</h3><ItemGrid list={of("lighting")} value={d.lightingId} onPick={(id) => set({ lightingId: id })} /></div>
+          <div className="space-y-2">
+            <h3 className="font-semibold">{w.lightTitle}</h3>
+            <p className="text-xs text-muted">{c.lightHelp}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {LIGHT_COLORS.map((l) => <button key={l} type="button" onClick={() => set({ lightColor: l })} className={cn("chip px-3 py-1.5 text-sm", (d.lightColor ?? "warm") === l && "chip-on")}><span className={cn("size-3 rounded-full", l === "warm" ? "bg-amber-300" : l === "neutral" ? "bg-yellow-50 ring-1 ring-line" : "bg-sky-100 ring-1 ring-line")} />{c.lightColors[l]}</button>)}
+            </div>
+          </div>
           <div className="space-y-2">
             <h3 className="font-semibold">{c.slots.floor}</h3>
             <div className="flex flex-wrap gap-1.5">

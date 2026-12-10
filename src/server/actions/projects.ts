@@ -17,8 +17,8 @@ import { newSlug } from "../ids";
 import { putImage } from "../storage";
 import { sendEmail } from "../email";
 import { quoteEmail } from "../quote-email";
-import { SIZE_PRESETS, type Measurements, type Selections } from "@/domain/types";
-import { presetMeasurements } from "@/domain/pricing";
+import { CELLAR_TYPES, LIGHT_COLORS, type Measurements, type Selections } from "@/domain/types";
+import { typeMeasurements } from "@/domain/pricing";
 
 const LANGS = ["en", "pt", "es"] as const;
 
@@ -111,14 +111,13 @@ export async function saveMeasurementsAction(projectId: number, _: ActionState, 
   }).safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: "bad_number" };
   const site = { floorType: p.data.floorType, notes: p.data.notes, outletNearby: fd.get("outletNearby") === "on", shelvingToRemove: fd.get("shelvingToRemove") === "on" };
-  let m: Measurements;
-  if (fd.get("mode") === "preset") {
-    const preset = z.enum(SIZE_PRESETS).safeParse(fd.get("sizePreset"));
-    if (!preset.success) return { error: "pick_size" };
-    m = presetMeasurements(preset.data, (await getSettings()).pricing, site);
-  } else {
-    m = { ...p.data, ...site, doorCount: fd.get("doubleDoors") === "on" ? 2 : 1 };
-  }
+  // The type is always picked; measurements replace its standard size.
+  const type = z.enum(CELLAR_TYPES).safeParse(fd.get("cellarType"));
+  if (!type.success) return { error: "pick_size" };
+  const { pricing } = await getSettings();
+  const m: Measurements = fd.get("mode") === "preset"
+    ? typeMeasurements(type.data, pricing, site)
+    : typeMeasurements(type.data, pricing, { ...p.data, ...site }, false);
   await db.update(projects).set({ measurements: m }).where(eq(projects.id, projectId));
   touch(projectId);
   if (fd.get("next")) redirect(`/projects/${projectId}/package`);
@@ -142,7 +141,8 @@ const selSchema = z.object({
   woodBackId: z.number().int().nullable().optional(),
   woodCeilingId: z.number().int().nullable().optional(),
   rackId: z.number().int().nullable().optional(),
-  rackLayout: z.enum(["sides", "sides_back"]).optional(),
+  rackLayout: z.enum(["sides", "sides_back", "right_back"]).optional(),
+  lightColor: z.enum(LIGHT_COLORS).optional(),
   displayId: z.number().int().nullable().optional(),
   doorId: z.number().int().nullable().optional(),
   lightingId: z.number().int().nullable().optional(),

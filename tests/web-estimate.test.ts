@@ -5,26 +5,27 @@ import { DEFAULT_PRICING } from "@/domain/pricing";
 import { ESTIMATE_TERMS_VERSION, QUOTE_COPY } from "@/i18n/quote-copy";
 import type { PriceItem } from "@/domain/types";
 
-const base: WebState = { lang: "en", location: "hallway", mode: "preset", preset: "xl", packageId: 1 };
+const base: WebState = { lang: "en", location: "kitchen", mode: "preset", type: "ultrawide", packageId: 1 };
 const item = (id: number, type: PriceItem["type"], attrs: PriceItem["attrs"] = {}): PriceItem =>
   ({ id, type, name: `#${id}`, price: 10, cost: 5, attrs, images: [] }) as unknown as PriceItem;
 
 describe("web estimate", () => {
-  it("very large preset → standard size with double doors, flagged as estimated", () => {
+  it("ultra-wide standard size: double doors, flagged as estimated", () => {
     const m = webMeasurements(base, DEFAULT_PRICING)!;
-    expect(m).toMatchObject({ widthIn: 96, doorCount: 2, sizePreset: "xl", estimated: true });
+    expect(m).toMatchObject({ widthIn: 96, doorCount: 2, cellarType: "ultrawide", estimated: true });
   });
-  it("own measurements need width, depth and height; door defaults to 30 × 80", () => {
+  it("needs a type; own measurements need width, depth and height", () => {
+    expect(webMeasurements({ ...base, type: null }, DEFAULT_PRICING)).toBeNull();
     expect(webMeasurements({ ...base, mode: "measured", dims: { widthIn: 48, depthIn: 24 } }, DEFAULT_PRICING)).toBeNull();
-    const m = webMeasurements({ ...base, mode: "measured", dims: { widthIn: 48, depthIn: 24, heightIn: 96 }, doubleDoors: true }, DEFAULT_PRICING)!;
-    expect(m).toMatchObject({ doorWidthIn: 30, doorHeightIn: 80, doorCount: 2 });
+    const m = webMeasurements({ ...base, type: "wide", mode: "measured", dims: { widthIn: 70, depthIn: 30, heightIn: 96 } }, DEFAULT_PRICING)!;
+    expect(m).toMatchObject({ widthIn: 70, doorWidthIn: 30, doorHeightIn: 80, sidePanel: true, cellarType: "wide" });
     expect(m.estimated).toBeUndefined();
   });
   it("only accepts active items of the right type; Climate gets climate doors and no thermometer", () => {
     const active = [item(1, "wood"), item(2, "rack"), item(3, "door"), item(4, "door", { climateReady: true }), item(5, "display")];
     const defaults = { woodSidesId: 9, rackId: 8, doorId: 4, displayId: 5 };
     const s = webSelections({ ...base, woodId: 2, rackId: 2, doorId: 3, displayId: 5 }, defaults, active, true);
-    expect(s).toMatchObject({ woodSidesId: 9, rackId: 2, doorId: 4, displayId: null });
+    expect(s).toMatchObject({ woodSidesId: 9, rackId: 2, doorId: 4, displayId: null, lightColor: "warm" });
     const d = webSelections({ ...base, woodId: 1, doorId: 3 }, defaults, active, false);
     expect(d).toMatchObject({ woodSidesId: 1, woodBackId: 1, woodCeilingId: 1, doorId: 3, displayId: 5 });
   });

@@ -10,7 +10,7 @@ import { getSession } from "@/server/auth/session";
 import { fileUrl } from "@/server/storage";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema";
-import { publicQuote } from "@/domain/pricing";
+import { effectiveLayout, publicQuote } from "@/domain/pricing";
 import { quoteCopy } from "@/i18n/quote-copy";
 import { dateFmt, quoteNumber } from "@/lib/format";
 import { ClientQuote, type Opt, type SelRow } from "@/components/quote/client-quote";
@@ -65,11 +65,12 @@ export default async function ClientQuotePage({ params, searchParams }: { params
     if (sel.woodBackId) rows.push({ label: c.slots.woodBack, name: name(sel.woodBackId), thumb: thumb(sel.woodBackId) });
     if (sel.woodCeilingId) rows.push({ label: c.slots.woodCeiling, name: name(sel.woodCeilingId), thumb: thumb(sel.woodCeilingId) });
   }
-  if (sel.rackId) rows.push({ label: `${c.slots.rack} · ${c.layout[sel.rackLayout ?? "sides"]}`, name: name(sel.rackId), thumb: thumb(sel.rackId) });
+  const meas = snap.measurements ?? {};
+  if (sel.rackId) rows.push({ label: `${c.slots.rack} · ${c.layout[effectiveLayout(meas, sel)]}`, name: name(sel.rackId), thumb: thumb(sel.rackId) });
   if (sel.doorId) rows.push({ label: c.slots.door, name: name(sel.doorId), thumb: thumb(sel.doorId) });
   // Only when it is priced (Climate cellars have no separate thermometer).
   if (sel.displayId && q.lines.some((l) => l.kind === "display")) rows.push({ label: c.slots.display, name: name(sel.displayId), thumb: thumb(sel.displayId) });
-  if (sel.lightingId) rows.push({ label: c.slots.lighting, name: name(sel.lightingId), thumb: thumb(sel.lightingId) });
+  if (sel.lightingId) rows.push({ label: c.slots.lighting, name: `${c.ledStrips} · ${c.lightColors[sel.lightColor ?? "warm"]}`, thumb: thumb(sel.lightingId) });
   const cooling = q.lines.find((l) => l.kind === "cooling");
   if (cooling) rows.push({ label: c.slots.cooling, name: cooling.name, thumb: thumb(cooling.itemId) });
   if (sel.floor && sel.floor !== "none") rows.push({ label: c.slots.floor, name: c.floor[sel.floor], thumb: null });
@@ -88,7 +89,9 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   const estimate = web || !!m.estimated;
   const validityDays = quote.validUntil ? Math.max(1, Math.round((quote.validUntil.getTime() - new Date(quote.sentAt).getTime()) / 86400_000)) : 30;
   const doubleDoor = (m.doorCount ?? 1) === 2;
-  if (doubleDoor) { const r = rows.find((x) => x.label === c.slots.door); if (r) r.name = `${r.name} (${c.doubleDoors})`; }
+  const doorRow = rows.find((x) => x.label === c.slots.door);
+  if (doorRow && doubleDoor) doorRow.name = `${doorRow.name} (${c.doubleDoors})`;
+  if (doorRow && m.sidePanel) doorRow.name = `${doorRow.name} (${c.sidePanel})`;
   const stateLabel = (s: string) => (s === "open" ? c.doorOpen : c.doorClosed);
 
   return (
@@ -106,7 +109,7 @@ export default async function ClientQuotePage({ params, searchParams }: { params
         <section className="mb-6 rounded-2xl border border-gold-300 bg-gold-50 p-4 text-sm print:break-inside-avoid">
           <p className="flex items-center gap-2 font-semibold text-gold-800"><ShieldCheck className="size-5" />{c.estimateBadge}</p>
           <p className="mt-1 text-ink/80">{c.terms({ estimate: true, days: validityDays })[0]} {c.terms({ estimate: true, days: validityDays })[1]}</p>
-          {m.sizePreset && <p className="mt-1 text-ink/80">{c.presetNote(c.sizes[m.sizePreset] ?? m.sizePreset)}</p>}
+          {m.cellarType && m.estimated && <p className="mt-1 text-ink/80">{c.presetNote(c.sizes[m.cellarType] ?? m.cellarType)}</p>}
         </section>
       )}
 

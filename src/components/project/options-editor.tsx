@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Loader2, AlertTriangle, Snowflake, Ban } from "lucide-react";
 import { updateSelectionsAction } from "@/server/actions/projects";
-import type { QuoteResult, Selections, CatalogType, CatalogAttrs } from "@/domain/types";
+import { LIGHT_COLORS, type QuoteResult, type Selections, type CatalogType, type CatalogAttrs } from "@/domain/types";
 import { money } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -129,11 +129,7 @@ export function OptionsEditor({ projectId, items, initial, climate, initialQuote
       </Section>
 
       <Section title={t("racks")} aside={rackLine && <span className="text-sm text-muted">{t("rackSummary", { units: quote.rackUnits, bottles: quote.bottles })}</span>}>
-        <div className="flex flex-wrap gap-1.5">
-          {(["sides", "sides_back"] as const).map((l) => (
-            <button key={l} type="button" onClick={() => save({ rackLayout: l })} className={cn("chip", (sel.rackLayout ?? "sides") === l && "chip-on")}>{t(`layout.${l}`)}</button>
-          ))}
-        </div>
+        <p className="text-xs text-muted">{t("layoutByType")}</p>
         {rackTypes.map((rt) => (
           <div key={rt} className="space-y-2">
             <p className="text-sm font-medium text-muted">{t(`rackType.${rt}`)}</p>
@@ -170,9 +166,14 @@ export function OptionsEditor({ projectId, items, initial, climate, initialQuote
       </Section>
 
       <Section title={t("lighting")}>
-        <div className={grid}>
-          {of("lighting").map((d) => <Card key={d.id} item={d} locale={locale} on={sel.lightingId === d.id} onClick={() => save({ lightingId: d.id })} />)}
-          <NoneCard on={!sel.lightingId} onClick={() => save({ lightingId: null })} label={t("none")} />
+        <p className="text-xs text-muted">{t("lightHelp")}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {LIGHT_COLORS.map((l) => (
+            <button key={l} type="button" onClick={() => save({ lightColor: l, lightingId: sel.lightingId ?? of("lighting")[0]?.id ?? null })}
+              className={cn("chip px-3 py-1.5 text-sm", (sel.lightColor ?? "warm") === l && "chip-on")}>
+              <span className={cn("size-3 rounded-full", l === "warm" ? "bg-amber-300" : l === "neutral" ? "bg-yellow-50 ring-1 ring-line" : "bg-sky-100 ring-1 ring-line")} />{t(`lightColor.${l}`)}
+            </button>
+          ))}
         </div>
       </Section>
 

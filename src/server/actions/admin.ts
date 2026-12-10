@@ -14,7 +14,7 @@ import { removeItemFromSelections, selectionIds } from "@/domain/selections";
 import { parseJson } from "@/lib/json";
 import { getSettings, saveSetting } from "../settings";
 import { putImage } from "../storage";
-import { SIZE_PRESETS, type CatalogAttrs, type CatalogType, type PackageDefaults, type PricingSettings, type RefTags, type Selections } from "@/domain/types";
+import { CELLAR_TYPES, type CatalogAttrs, type CatalogType, type PackageDefaults, type PricingSettings, type RefTags, type Selections } from "@/domain/types";
 
 export type AdminState = { error?: string; ok?: boolean } | undefined;
 
@@ -37,7 +37,7 @@ function typeAttrsFromForm(type: CatalogType, fd: FormData): CatalogAttrs {
       bottlesPerUnit: numOrU(fd, "bottlesPerUnit"), unitWidthIn: numOrU(fd, "unitWidthIn"), unitHeightIn: numOrU(fd, "unitHeightIn"), depthIn: numOrU(fd, "depthIn"),
     };
     case "display": return { caseColor: str(fd, "caseColor"), shape: (str(fd, "shape") || "square") as CatalogAttrs["shape"] };
-    case "door": return { doorType: (str(fd, "doorType") || "glass") as CatalogAttrs["doorType"], frameColor: str(fd, "frameColor"), handle: str(fd, "handle"), sizes: str(fd, "sizes"), climateReady: bool(fd, "climateReady") };
+    case "door": return { doorType: (str(fd, "doorType") || "glass") as CatalogAttrs["doorType"], frameColor: str(fd, "frameColor"), handle: str(fd, "handle"), sizes: str(fd, "sizes"), climateReady: bool(fd, "climateReady"), sidePanelPrice: numOrU(fd, "sidePanelPrice"), sidePanelCost: numOrU(fd, "sidePanelCost") };
     case "lighting": return { lightType: (str(fd, "lightType") || "led_strip") as CatalogAttrs["lightType"] };
     case "cooling": return { maxCuFt: numOrU(fd, "maxCuFt"), needsElectrician: bool(fd, "needsElectrician") };
     case "addon": return {
@@ -147,7 +147,7 @@ export async function savePackageAction(id: number, _: AdminState, fd: FormData)
   const defaults: PackageDefaults = {
     selections: {
       woodSidesId: idOrNull(fd, "d_woodSidesId"), woodBackId: idOrNull(fd, "d_woodBackId"), woodCeilingId: idOrNull(fd, "d_woodCeilingId"),
-      rackId: idOrNull(fd, "d_rackId"), rackLayout: (str(fd, "d_rackLayout") || "sides") as "sides" | "sides_back",
+      rackId: idOrNull(fd, "d_rackId"),
       doorId: idOrNull(fd, "d_doorId"), displayId: idOrNull(fd, "d_displayId"), lightingId: idOrNull(fd, "d_lightingId"),
       floor: (str(fd, "d_floor") || "none") as "none" | "flat" | "elevated",
       addons: fd.getAll("d_addons").map((v) => ({ id: Number(v), qty: 0 })).filter((a) => a.id > 0),
@@ -175,11 +175,11 @@ export async function savePricingAction(_: AdminState, fd: FormData): Promise<Ad
       tripFee: n("tripFee"), depositPct: n("depositPct", 0, 100), maxDiscountPct: n("maxDiscountPct", 0, 100),
       quoteValidityDays: Math.round(n("quoteValidityDays", 1, 365)),
       rackVerticalClearanceIn: n("rackVerticalClearanceIn", 0, 48), rackWallClearanceIn: n("rackWallClearanceIn", 0, 24),
-      sizePresets: Object.fromEntries(SIZE_PRESETS.map((p) => [p, {
+      cellarTypes: Object.fromEntries(CELLAR_TYPES.map((p) => [p, {
         widthIn: n(`sp_${p}_widthIn`, 12, 600), depthIn: n(`sp_${p}_depthIn`, 12, 240), heightIn: n(`sp_${p}_heightIn`, 36, 240),
         doorWidthIn: n(`sp_${p}_doorWidthIn`, 12, 120), doorHeightIn: n(`sp_${p}_doorHeightIn`, 36, 120),
-        doorCount: fd.get(`sp_${p}_double`) === "on" ? 2 : 1,
-      }])) as PricingSettings["sizePresets"],
+        ...(p === "wide" ? { panelWidthIn: n("sp_wide_panelWidthIn", 6, 120) } : {}),
+      }])) as PricingSettings["cellarTypes"],
     });
   } catch (e) {
     return { error: e instanceof Error ? `bad:${e.message}` : "bad_number" };
@@ -269,7 +269,9 @@ export async function updateUserAction(userId: number, patch: { role?: "admin" |
 function tagsFromForm(fd: FormData): RefTags {
   return { location: str(fd, "location") || undefined, woodId: idOrNull(fd, "woodId"), rackFinish: str(fd, "rackFinish") || undefined, packageCode: str(fd, "packageCode") || undefined,
     template: fd.get("template") === "on" || undefined,
-    size: (SIZE_PRESETS as readonly string[]).includes(str(fd, "size")) ? (str(fd, "size") as RefTags["size"]) : undefined };
+    size: (CELLAR_TYPES as readonly string[]).includes(str(fd, "size")) ? (str(fd, "size") as RefTags["size"]) : undefined,
+    doorState: fd.get("template") === "on" ? (str(fd, "doorState") === "open" ? "open" : "closed") : undefined,
+    role: fd.get("cooling") === "on" ? "cooling" : undefined };
 }
 
 export async function uploadLibraryAction(_: AdminState, fd: FormData): Promise<AdminState> {

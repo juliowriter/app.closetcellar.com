@@ -37,8 +37,10 @@ export async function objectExists(key: string) {
  * Store an image normalized to JPEG (auto-rotated, max 2400 px) plus a 480 px thumbnail.
  * Accepts anything sharp reads (JPEG, PNG, WebP, HEIC where libvips supports it).
  */
-export async function putImage(prefix: string, input: Buffer, opts: { max?: number; quality?: number } = {}) {
-  const img = sharp(input, { failOn: "none" }).rotate();
+/** `flatten`: put transparent images (e.g. product cut-outs) on white. */
+export async function putImage(prefix: string, input: Buffer, opts: { max?: number; quality?: number; flatten?: boolean } = {}) {
+  let img = sharp(input, { failOn: "none" }).rotate();
+  if (opts.flatten) img = img.flatten({ background: "#ffffff" });
   const full = await img.clone().resize({ width: opts.max ?? 2400, height: opts.max ?? 2400, fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: opts.quality ?? 85, mozjpeg: true }).toBuffer({ resolveWithObject: true });
   const thumb = await img.clone().resize({ width: 480, height: 480, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer();

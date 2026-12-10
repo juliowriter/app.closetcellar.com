@@ -3,7 +3,7 @@ import { db } from "./db";
 import { settings } from "./db/schema";
 import { DEFAULT_PRICING } from "@/domain/pricing";
 import { DEFAULT_PROMPT_TEMPLATE } from "@/domain/prompt";
-import type { PricingSettings, SizePreset } from "@/domain/types";
+import type { PricingSettings, CellarType } from "@/domain/types";
 
 export interface RenderSettings {
   model: string;
@@ -50,7 +50,7 @@ export async function getSettings(): Promise<AppSettings> {
   };
   const pricing: PricingSettings = { ...DEFAULT_PRICING, ...val("pricing") };
   // Each size preset falls back to its default (older rows have none).
-  pricing.sizePresets = Object.fromEntries(Object.entries(DEFAULT_PRICING.sizePresets).map(([k, d]) => [k, { ...d, ...(pricing.sizePresets?.[k as SizePreset] ?? {}) }])) as PricingSettings["sizePresets"];
+  pricing.cellarTypes = Object.fromEntries(Object.entries(DEFAULT_PRICING.cellarTypes).map(([k, d]) => [k, { ...d, ...(pricing.cellarTypes?.[k as CellarType] ?? {}) }])) as PricingSettings["cellarTypes"];
   return {
     pricing,
     render: { ...DEFAULT_RENDER, ...val("render") },

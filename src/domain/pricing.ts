@@ -3,7 +3,7 @@
  * All measurements in inches; areas in sq ft; money in USD.
  */
 import type {
-  AddonCode, Measurements, SizePreset, PackageInfo, PriceItem, PricingSettings, QuoteLine, QuoteResult, RoundingRule, Selections, WallRacks,
+  AddonCode, Measurements, CellarType, PackageInfo, RackLayout, PriceItem, PricingSettings, QuoteLine, QuoteResult, RoundingRule, Selections, WallRacks,
 } from "./types";
 
 export const DEFAULT_PRICING: PricingSettings = {
@@ -17,22 +17,46 @@ export const DEFAULT_PRICING: PricingSettings = {
   rackVerticalClearanceIn: 6,
   rackWallClearanceIn: 2,
   // Placeholders; editable in Admin → Pricing.
-  sizePresets: {
-    xs: { widthIn: 24, depthIn: 24, heightIn: 84, doorWidthIn: 24, doorHeightIn: 80, doorCount: 1 },
-    s: { widthIn: 36, depthIn: 24, heightIn: 96, doorWidthIn: 28, doorHeightIn: 80, doorCount: 1 },
-    regular: { widthIn: 48, depthIn: 24, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80, doorCount: 1 },
-    m: { widthIn: 60, depthIn: 30, heightIn: 96, doorWidthIn: 32, doorHeightIn: 80, doorCount: 1 },
-    l: { widthIn: 72, depthIn: 30, heightIn: 96, doorWidthIn: 36, doorHeightIn: 80, doorCount: 1 },
-    xl: { widthIn: 96, depthIn: 30, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80, doorCount: 2 },
+  cellarTypes: {
+    small: { widthIn: 30, depthIn: 30, heightIn: 96, doorWidthIn: 24, doorHeightIn: 80 },
+    regular: { widthIn: 48, depthIn: 30, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80 },
+    wide: { widthIn: 72, depthIn: 36, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80, panelWidthIn: 30 },
+    ultrawide: { widthIn: 96, depthIn: 36, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80 },
   },
 };
 
-/** Measurements for a size preset (marked estimated); keeps notes/extra flags from `base`. */
-export function presetMeasurements(preset: SizePreset, s: PricingSettings, base: Measurements = {}): Measurements {
-  const d = (s.sizePresets ?? DEFAULT_PRICING.sizePresets)[preset] ?? DEFAULT_PRICING.sizePresets[preset];
-  const { lowSideHeightIn: _low, ...rest } = base;
-  void _low;
-  return { ...rest, ...d, sizePreset: preset, estimated: true };
+/** Doors per cellar type: ultra-wide has 2 doors, wide has 1 door + a fixed side panel. */
+export function doorSetup(type: CellarType): { doors: 1 | 2; sidePanel: boolean } {
+  return { doors: type === "ultrawide" ? 2 : 1, sidePanel: type === "wide" };
+}
+
+/** Rack walls per cellar type. */
+export function rackLayoutFor(type: CellarType): RackLayout {
+  return type === "small" ? "right_back" : type === "regular" ? "sides" : "sides_back";
+}
+
+/** Fill in the door setup for a type; `standard` = use the type's standard size (marked estimated). */
+export function typeMeasurements(type: CellarType, s: PricingSettings, base: Measurements = {}, standard = true): Measurements {
+  const d = (s.cellarTypes ?? DEFAULT_PRICING.cellarTypes)[type] ?? DEFAULT_PRICING.cellarTypes[type];
+  const { lowSideHeightIn: _low, estimated: _e, panelWidthIn: _p, ...rest } = base;
+  void _low; void _e; void _p;
+  const { doors, sidePanel } = doorSetup(type);
+  const door = { cellarType: type, doorCount: doors, sidePanel, ...(sidePanel ? { panelWidthIn: d.panelWidthIn ?? 30 } : {}) };
+  if (standard) return { ...rest, ...d, ...door, estimated: true };
+  // Measured: missing door sizes fall back to the type's standard door.
+  const given = Object.fromEntries(Object.entries(base).filter(([, v]) => v !== undefined && v !== null)) as Measurements;
+  return { doorWidthIn: d.doorWidthIn, doorHeightIn: d.doorHeightIn, ...given, ...door, estimated: undefined };
+}
+
+/** Rack layout for a project: from its type; older projects keep the stored choice. */
+export const effectiveLayout = (m: Measurements, sel: Selections): RackLayout => (m.cellarType ? rackLayoutFor(m.cellarType) : sel.rackLayout ?? "sides");
+
+/** Cellar type for older projects without one (render references only). */
+export function inferCellarType(m: Measurements): CellarType {
+  if (m.cellarType) return m.cellarType;
+  if (m.doorCount === 2) return "ultrawide";
+  const w = pos(m.widthIn);
+  return w && w < 40 ? "small" : w && w < 64 ? "regular" : w ? "wide" : "regular";
 }
 
 /** Number of doors (1 unless double doors). */
@@ -74,8 +98,9 @@ export function closetAreas(m: Measurements) {
   const sidesSqft = 2 * sqft(d, h);
   const backSqft = sqft(w, h);
   const ceilingSqft = sqft(w, d);
-  // Each door leaf is doorWidthIn wide; double doors open twice that.
-  const doorWall = Math.max(0, sqft(w, h) - doorCount(m) * sqft(pos(m.doorWidthIn), pos(m.doorHeightIn)));
+  // Each door leaf is doorWidthIn wide; double doors open twice that; a fixed side panel is glass too.
+  const panel = m.sidePanel ? sqft(pos(m.panelWidthIn), pos(m.doorHeightIn)) : 0;
+  const doorWall = Math.max(0, sqft(w, h) - doorCount(m) * sqft(pos(m.doorWidthIn), pos(m.doorHeightIn)) - panel);
   return {
     sidesSqft: r2(sidesSqft),
     backSqft: r2(backSqft),
@@ -92,21 +117,23 @@ export function closetVolumeCuFt(m: Measurements): number {
 }
 
 /** How many rack units fit on each racked wall. */
-export function fitRacks(m: Measurements, rack: PriceItem, layout: "sides" | "sides_back", s: PricingSettings): WallRacks[] {
+export function fitRacks(m: Measurements, rack: PriceItem, layout: RackLayout, s: PricingSettings): WallRacks[] {
   const w = pos(m.widthIn), d = pos(m.depthIn), h = effectiveHeight(m);
   const uw = pos(rack.attrs.unitWidthIn), uh = pos(rack.attrs.unitHeightIn), rd = pos(rack.attrs.depthIn);
   if (!w || !d || !h || !uw) return [];
   const clear = pos(s.rackWallClearanceIn);
   const usableH = Math.max(0, h - pos(s.rackVerticalClearanceIn));
   const high = uh ? Math.floor(usableH / uh) : usableH > 0 ? 1 : 0;
-  const withBack = layout === "sides_back";
+  const withBack = layout !== "sides";
   const sideLen = Math.max(0, d - clear - (withBack ? Math.max(rd, clear) : clear));
-  const walls: WallRacks[] = (["left", "right"] as const).map((wall) => {
+  const sides = layout === "right_back" ? (["right"] as const) : (["left", "right"] as const);
+  const walls: WallRacks[] = sides.map((wall) => {
     const across = Math.floor(sideLen / uw);
     return { wall, usableLengthIn: r2(sideLen), usableHeightIn: r2(usableH), across, high, units: across * high };
   });
   if (withBack) {
-    const backLen = Math.max(0, w - 2 * Math.max(rd, clear));
+    // Corners with a side rack lose the rack depth; a bare corner only the clearance.
+    const backLen = Math.max(0, w - Math.max(rd, clear) - (layout === "right_back" ? clear : Math.max(rd, clear)));
     const across = Math.floor(backLen / uw);
     walls.push({ wall: "back", usableLengthIn: r2(backLen), usableHeightIn: r2(usableH), across, high, units: across * high });
   }
@@ -165,11 +192,11 @@ export function priceQuote(input: PricingInput): QuoteResult {
   let rackUnits = 0, bottles = 0;
   const rack = get(sel.rackId);
   if (rack && hasDims) {
-    racks = fitRacks(m, rack, sel.rackLayout ?? "sides", s);
+    racks = fitRacks(m, rack, effectiveLayout(m, sel), s);
     rackUnits = racks.reduce((n, w) => n + w.units, 0);
     bottles = rackUnits * pos(rack.attrs.bottlesPerUnit);
     if (rackUnits === 0) warnings.push("no_rack_fit");
-    const walkway = pos(m.widthIn) - 2 * pos(rack.attrs.depthIn);
+    const walkway = pos(m.widthIn) - (effectiveLayout(m, sel) === "right_back" ? 1 : 2) * pos(rack.attrs.depthIn);
     if (walkway < 0) warnings.push("too_narrow");
     add("rack", rack, rackUnits, "unit", racks.map((w) => `${w.wall}: ${w.across}×${w.high}`).join(" · "));
   }
@@ -179,6 +206,15 @@ export function priceQuote(input: PricingInput): QuoteResult {
   if (door) {
     const n = doorCount(m);
     add("door", door, n, "unit", n === 2 ? "double" : undefined);
+    if (m.sidePanel) {
+      // Wide cellars: fixed glass panel matching the door, priced per door in the catalog.
+      const pp = pos(door.attrs.sidePanelPrice), pc = door.attrs.sidePanelCost;
+      if (!pp) warnings.push("side_panel_price_missing");
+      lines.push({
+        kind: "door", itemId: door.id, name: door.name, qty: 1, unit: "unit", unitPrice: pp, price: r2(pp * markup),
+        cost: typeof pc === "number" && pc >= 0 ? r2(pc) : null, detail: "side_panel",
+      });
+    }
     if (pkg?.climate && !door.attrs.climateReady) warnings.push("door_not_climate");
   }
   // Climate cellars get a thermometer with the cooling system: no separate one.

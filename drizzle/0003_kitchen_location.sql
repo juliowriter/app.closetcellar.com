@@ -1,0 +1,1 @@
+ALTER TABLE `projects` MODIFY COLUMN `location` enum('kitchen','hallway','pantry','under_stairs','foyer','dining','game_room','other') NOT NULL DEFAULT 'hallway';
