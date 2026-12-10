@@ -219,7 +219,8 @@
    "peg": "Peg",
    "wire": "Wire",
    "label_forward": "Label-forward",
-   "back_shelf": "Back-wall shelf"
+   "back_shelf": "Back-wall shelf",
+   "cork_forward": "Cork-forward"
   },
   "wall": {
    "left": "Left",
@@ -553,7 +554,8 @@
     "trip_fee": "Trip fee",
     "square": "Square",
     "rectangular": "Rectangular",
-    "round": "Round"
+    "round": "Round",
+    "cork_forward": "Cork-forward"
    },
    "productUrl": "Product page (supplier website)",
    "caseColor": "Case color",

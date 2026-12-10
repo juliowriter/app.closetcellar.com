@@ -1,7 +1,7 @@
 export type Lang = "en" | "pt" | "es";
 export type CatalogType = "wood" | "rack" | "display" | "door" | "lighting" | "cooling" | "addon";
 
-export type RackType = "peg" | "wire" | "label_forward" | "back_shelf";
+export type RackType = "peg" | "wire" | "label_forward" | "back_shelf" | "cork_forward";
 export type AddonBasis = "flat" | "sqft" | "hour";
 /** Add-ons the engine treats specially. Anything else is a plain add-on. */
 export type AddonCode = "floor_flat" | "floor_elevated" | "insulation" | "electrician" | "shelf_removal" | "trip_fee" | "";

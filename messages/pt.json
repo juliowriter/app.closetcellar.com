@@ -219,7 +219,8 @@
    "peg": "Pinos",
    "wire": "Arame",
    "label_forward": "Rótulo à frente",
-   "back_shelf": "Prateleira no fundo"
+   "back_shelf": "Prateleira no fundo",
+   "cork_forward": "Gargalo à frente"
   },
   "wall": {
    "left": "Esquerda",
@@ -553,7 +554,8 @@
     "trip_fee": "Taxa de deslocamento",
     "square": "Quadrado",
     "rectangular": "Retangular",
-    "round": "Redondo"
+    "round": "Redondo",
+    "cork_forward": "Gargalo à frente"
    },
    "productUrl": "Página do produto (site do fornecedor)",
    "caseColor": "Cor da caixa",

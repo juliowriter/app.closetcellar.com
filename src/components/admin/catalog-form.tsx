@@ -16,7 +16,7 @@ const PURCHASE_FIELDS: Field[] = [{ name: "supplier", kind: "text" }, { name: "s
 const FIELDS: Record<CatalogType, Field[]> = {
   wood: [{ name: "colorFamily", kind: "text" }],
   rack: [
-    { name: "rackType", kind: "select", options: ["peg", "wire", "label_forward", "back_shelf"] }, { name: "finish", kind: "text" },
+    { name: "rackType", kind: "select", options: ["cork_forward", "label_forward", "peg", "wire", "back_shelf"] }, { name: "finish", kind: "text" },
     { name: "bottlesPerUnit", kind: "num" }, { name: "unitWidthIn", kind: "num" }, { name: "unitHeightIn", kind: "num" }, { name: "depthIn", kind: "num" },
   ],
   display: [{ name: "caseColor", kind: "text" }, { name: "shape", kind: "select", options: ["square", "rectangular", "round"] }],

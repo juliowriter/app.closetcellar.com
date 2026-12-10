@@ -219,7 +219,8 @@
    "peg": "Clavijas",
    "wire": "Alambre",
    "label_forward": "Etiqueta al frente",
-   "back_shelf": "Repisa al fondo"
+   "back_shelf": "Repisa al fondo",
+   "cork_forward": "Corcho al frente"
   },
   "wall": {
    "left": "Izquierda",
@@ -553,7 +554,8 @@
     "trip_fee": "Cargo por visita",
     "square": "Cuadrado",
     "rectangular": "Rectangular",
-    "round": "Redondo"
+    "round": "Redondo",
+    "cork_forward": "Corcho al frente"
    },
    "productUrl": "Página del producto (sitio del proveedor)",
    "caseColor": "Color de la caja",

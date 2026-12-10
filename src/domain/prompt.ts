@@ -97,6 +97,7 @@ export function buildPrompt(p: PromptInput): string {
   const rack = item(p.selections.rackId);
   const rackType = rack?.attrs.rackType;
   const bottles = rackType === "label_forward" ? "bottles lying horizontally with labels facing out"
+    : rackType === "cork_forward" ? "bottles lying horizontally stacked in rows, necks and corks pointing out toward the room"
     : rackType === "peg" ? "bottles held cork-forward, necks pointing out"
       : "bottles stored the way this rack type holds them";
   const sameAsRef = rackType === "label_forward" && /black/i.test(rack?.attrs.finish ?? rack?.name ?? "black");
