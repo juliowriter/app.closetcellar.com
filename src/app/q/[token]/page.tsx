@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { Check, Snowflake } from "lucide-react";
+import { Check, Loader2, ShieldCheck, Snowflake } from "lucide-react";
+import { RendersRefresher } from "@/components/quote/renders-refresher";
 import { getProjectByToken, projectPhotos, projectRenderings } from "@/server/projects";
 import { clientCatalog, clientOptions, latestQuote, recordView } from "@/server/quotes";
 import { getPackage } from "@/server/catalog";
@@ -38,9 +39,16 @@ export default async function ClientQuotePage({ params, searchParams }: { params
     projectPhotos(project.id), projectRenderings(project.id), getPackage(project.packageId), clientCatalog(),
     db.select({ name: users.name, email: users.email, phone: users.phone }).from(users).where(eq(users.id, project.sellerId)),
   ]);
-  const door = photos.find((p) => p.shotType === "door");
+  const closedPhoto = photos.find((p) => p.shotType === "door");
+  const openPhoto = photos.find((p) => p.shotType === "door_open");
   const done = renders.filter((r) => r.status === "done" && r.fileKey);
-  const shown = done.some((r) => r.favorite) ? done.filter((r) => r.favorite) : done;
+  const pending = renders.some((r) => r.status === "queued" || r.status === "running");
+  // Renders come in pairs (door closed + door open). Favourites pick pairs; newest pairs first.
+  const batches = new Map<string, typeof done>();
+  for (const r of done) batches.set(r.batchId, [...(batches.get(r.batchId) ?? []), r]);
+  const allPairs = [...batches.values()].map((b) => [...b].sort((a, z) => (a.doorState === "closed" ? -1 : 1) - (z.doorState === "closed" ? -1 : 1)));
+  const pairs = (allPairs.some((b) => b.some((r) => r.favorite)) ? allPairs.filter((b) => b.some((r) => r.favorite)) : allPairs).slice(0, print ? 1 : 3);
+  const fromTemplate = pairs.some((b) => b.some((r) => r.params?.templateRefId));
 
   const snap = quote.snapshot;
   const sel = snap.selections ?? {};
@@ -76,6 +84,12 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   const expired = !!quote.validUntil && quote.validUntil < new Date() && project.status === "sent";
   const acceptedQuote = project.status !== "sent" && project.status !== "draft" && project.status !== "lost";
   const m = snap.measurements ?? {};
+  const web = project.source === "web";
+  const estimate = web || !!m.estimated;
+  const validityDays = quote.validUntil ? Math.max(1, Math.round((quote.validUntil.getTime() - new Date(quote.sentAt).getTime()) / 86400_000)) : 30;
+  const doubleDoor = (m.doorCount ?? 1) === 2;
+  if (doubleDoor) { const r = rows.find((x) => x.label === c.slots.door); if (r) r.name = `${r.name} (${c.doubleDoors})`; }
+  const stateLabel = (s: string) => (s === "open" ? c.doorOpen : c.doorClosed);
 
   return (
     <main lang={lang} className="mx-auto max-w-5xl px-4 pb-16 pt-6 print:max-w-none print:px-0 print:pt-0">
@@ -88,22 +102,46 @@ export default async function ClientQuotePage({ params, searchParams }: { params
         </div>
       </header>
 
-      <section className="mb-8 grid gap-3 sm:grid-cols-2 print:grid-cols-2">
-        {door && (
-          <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={fileUrl(door.fileKey)} alt="" className="aspect-[4/3] w-full rounded-2xl object-cover" />
-            <figcaption className="mt-1.5 text-sm text-muted">{c.today}</figcaption>
-          </figure>
-        )}
-        {shown.slice(0, print ? 3 : 5).map((r, i) => (
-          <figure key={r.id} className={i > 0 ? "print:break-inside-avoid" : ""}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={fileUrl(r.fileKey)} alt="" className={`w-full rounded-2xl object-cover ${r.aspect === "portrait" ? "aspect-[4/5]" : "aspect-square"} sm:aspect-[4/3]`} />
-            <figcaption className="mt-1.5 text-sm text-muted">{c.after} · {c.concept}</figcaption>
-          </figure>
-        ))}
-      </section>
+      {estimate && (
+        <section className="mb-6 rounded-2xl border border-gold-300 bg-gold-50 p-4 text-sm print:break-inside-avoid">
+          <p className="flex items-center gap-2 font-semibold text-gold-800"><ShieldCheck className="size-5" />{c.estimateBadge}</p>
+          <p className="mt-1 text-ink/80">{c.terms({ estimate: true, days: validityDays })[0]} {c.terms({ estimate: true, days: validityDays })[1]}</p>
+          {m.sizePreset && <p className="mt-1 text-ink/80">{c.presetNote(c.sizes[m.sizePreset] ?? m.sizePreset)}</p>}
+        </section>
+      )}
+
+      {(closedPhoto || openPhoto) && (
+        <section className="mb-4 grid grid-cols-2 gap-3 print:break-inside-avoid">
+          {([["closed", closedPhoto], ["open", openPhoto]] as const).map(([st, ph]) => ph ? (
+            <figure key={st}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={fileUrl(ph.fileKey)} alt="" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+              <figcaption className="mt-1.5 text-sm text-muted">{c.today} · {stateLabel(st)}</figcaption>
+            </figure>
+          ) : <div key={st} />)}
+        </section>
+      )}
+
+      {pairs.length > 0 && (
+        <section className="mb-8 space-y-4">
+          {pairs.map((pair, pi) => (
+            <div key={pair[0].batchId} className={`grid grid-cols-2 gap-3 ${pi > 0 ? "print:break-inside-avoid" : ""}`}>
+              {pair.map((r) => (
+                <figure key={r.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={fileUrl(r.fileKey!)} alt="" className={`w-full rounded-2xl object-cover ${r.aspect === "portrait" ? "aspect-[4/5]" : "aspect-square"} sm:aspect-[4/3]`} />
+                  <figcaption className="mt-1.5 text-sm text-muted">{c.after} · {stateLabel(r.doorState)} · {c.concept}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ))}
+          {fromTemplate && !(closedPhoto || openPhoto) && <p className="text-xs text-muted">{c.templateNote}</p>}
+        </section>
+      )}
+      {!print && pending && (
+        <p className="mb-8 flex items-center gap-2 rounded-xl bg-cream p-4 text-sm"><Loader2 className="size-5 animate-spin text-wine-600" />{c.rendersPending}<RendersRefresher /></p>
+      )}
+      {web && !pending && pairs.length === 0 && <p className="mb-8 rounded-xl bg-cream p-4 text-sm">{c.rendersLater}</p>}
 
       <section className="mb-8 grid gap-4 md:grid-cols-2 print:break-inside-avoid">
         {pkg && (
@@ -118,21 +156,27 @@ export default async function ClientQuotePage({ params, searchParams }: { params
               </>
             ) : null}
             <p className="mt-4 text-sm"><b>{c.installTime}:</b> {pkg.installDays} {c.days}</p>
-            {m.widthIn && m.depthIn && m.heightIn ? <p className="text-sm text-muted">{c.measurements}: {m.widthIn} × {m.depthIn} × {m.heightIn} {c.in}</p> : null}
+            {m.widthIn && m.depthIn && m.heightIn ? <p className="text-sm text-muted">{c.measurements}: {m.widthIn} × {m.depthIn} × {m.heightIn} {c.in}{m.estimated ? ` (≈)` : ""}{doubleDoor ? ` · ${c.doubleDoors}` : ""}</p> : null}
           </div>
         )}
         <div className="card bg-wine-50/50 p-5">
           <h3 className="mb-1.5 font-serif text-xl font-semibold text-wine-900">{c.displayVsClimateTitle}</h3>
           <p className="text-sm leading-relaxed">{c.displayVsClimate}</p>
-          {quote.validUntil && <p className="mt-4 text-xs text-muted">{c.validity(Math.max(1, Math.round((quote.validUntil.getTime() - new Date(quote.sentAt).getTime()) / 86400_000)))}</p>}
+          {quote.validUntil && <p className="mt-4 text-xs text-muted">{c.validity(validityDays)}</p>}
         </div>
       </section>
 
       <ClientQuote token={token} lang={lang} quote={q} selections={sel} rows={rows} options={options}
-        canChange={project.status === "sent"} accepted={acceptedQuote ? { at: (quote.acceptedAt ?? quote.sentAt).toISOString() } : null}
+        canChange={project.status === "sent" && !web} estimate={estimate} visit={web ? { requested: !!project.visitRequestedAt } : null} validityDays={validityDays}
+        accepted={acceptedQuote ? { at: (quote.acceptedAt ?? quote.sentAt).toISOString() } : null}
         expired={expired} validUntil={quote.validUntil?.toISOString() ?? null} print={print} />
 
-      <footer className="mt-10 border-t border-line pt-5 text-sm text-muted">
+      <section className="mt-10 rounded-2xl border border-line p-5 text-sm print:break-inside-avoid">
+        <h2 className="mb-2 flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-wine-600" />{c.termsTitle}</h2>
+        <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted">{c.terms({ estimate, days: validityDays }).map((t, i) => <li key={i}>{t}</li>)}</ul>
+      </section>
+
+      <footer className="mt-6 border-t border-line pt-5 text-sm text-muted">
         {seller && <p>{c.contact} <b className="text-ink">{seller.name}</b>{seller.phone ? ` · ${seller.phone}` : ""} · {seller.email}</p>}
         {!print && <p className="no-print mt-3"><a href={`/q/${token}/pdf`} className="text-wine-600 underline">{c.downloadPdf}</a></p>}
       </footer>

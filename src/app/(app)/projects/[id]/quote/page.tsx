@@ -35,7 +35,7 @@ export default async function QuoteStep({ params }: { params: Promise<{ id: stri
             <tbody className="divide-y divide-line">
               {q.lines.map((l, i) => (
                 <tr key={i}>
-                  <td className="px-4 py-2.5"><p className="font-medium">{l.name}</p><p className="text-xs text-muted">{t(`kind.${l.kind}`)}{l.detail ? ` · ${l.detail}` : ""}</p></td>
+                  <td className="px-4 py-2.5"><p className="font-medium">{l.name}</p><p className="text-xs text-muted">{t(`kind.${l.kind}`)}{l.detail ? ` · ${l.detail === "double" ? t("doubleDoor") : l.detail}` : ""}</p></td>
                   <td className="whitespace-nowrap px-2 py-2.5 text-right text-muted">{num(l.qty, locale)} {unit(l.unit)}</td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right">{money(l.price, locale)}</td>
                   {s.isAdmin && <td className="whitespace-nowrap px-4 py-2.5 text-right text-muted">{l.cost == null ? "—" : money(l.cost, locale)}</td>}

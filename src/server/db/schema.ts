@@ -2,7 +2,7 @@ import {
   mysqlTable, int, bigint, varchar, text, mediumtext, json, boolean, datetime, decimal, mysqlEnum, index, uniqueIndex, char,
 } from "drizzle-orm/mysql-core";
 import { sql } from "drizzle-orm";
-import type { CatalogAttrs, Measurements, Selections, QuoteResult, PriceSnapshot, RefTags, PackageDefaults } from "@/domain/types";
+import type { EstimateAck, CatalogAttrs, Measurements, Selections, QuoteResult, PriceSnapshot, RefTags, PackageDefaults } from "@/domain/types";
 
 const now = () => datetime("created_at", { mode: "date" }).notNull().default(sql`CURRENT_TIMESTAMP`);
 const updated = () => datetime("updated_at", { mode: "date" }).notNull().default(sql`CURRENT_TIMESTAMP`).$onUpdate(() => new Date());
@@ -11,8 +11,10 @@ export const LANGS = ["en", "pt", "es"] as const;
 export const ROLES = ["admin", "seller"] as const;
 export const LOCATIONS = ["hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"] as const;
 export const STATUSES = ["draft", "sent", "accepted", "deposit_paid", "scheduled", "installed", "lost"] as const;
+export const PROJECT_SOURCES = ["seller", "web"] as const;
 export const CATALOG_TYPES = ["wood", "rack", "display", "door", "lighting", "cooling", "addon"] as const;
-export const SHOT_TYPES = ["door", "inside", "left", "right", "ceiling", "other"] as const;
+/** "door" = closet door closed; "door_open" = same view with the door open. */
+export const SHOT_TYPES = ["door", "door_open", "inside", "left", "right", "ceiling", "other"] as const;
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -25,9 +27,11 @@ export const users = mysqlTable("users", {
   active: boolean("active").notNull().default(true),
   tokenVersion: int("token_version").notNull().default(0),
   lastLoginAt: datetime("last_login_at", { mode: "date" }),
+  /** Code in the seller's self-service link (/start?s=<code>). */
+  webCode: varchar("web_code", { length: 16 }),
   createdAt: now(),
   updatedAt: updated(),
-}, (t) => [uniqueIndex("users_email").on(t.email)]);
+}, (t) => [uniqueIndex("users_email").on(t.email), uniqueIndex("users_web_code").on(t.webCode)]);
 
 export const sessions = mysqlTable("sessions", {
   id: char("id", { length: 32 }).primaryKey(),
@@ -76,6 +80,11 @@ export const projects = mysqlTable("projects", {
   discountPct: decimal("discount_pct", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
   styleRefId: int("style_ref_id"),
   publicToken: varchar("public_token", { length: 32 }).notNull(),
+  /** "web" = created by the client through the self-service estimate. */
+  source: mysqlEnum("source", PROJECT_SOURCES).notNull().default("seller"),
+  visitRequestedAt: datetime("visit_requested_at", { mode: "date" }),
+  /** Evidence the client acknowledged the estimate terms: { at, ip, userAgent, termsVersion, lang }. */
+  estimateAck: json("estimate_ack").$type<EstimateAck>(),
   createdAt: now(),
   updatedAt: updated(),
 }, (t) => [uniqueIndex("projects_token").on(t.publicToken), index("projects_seller").on(t.sellerId), index("projects_status").on(t.status)]);
@@ -230,4 +239,12 @@ export const rateLimits = mysqlTable("rate_limits", {
   key: varchar("rl_key", { length: 191 }).primaryKey(),
   count: int("count").notNull().default(0),
   expiresAt: datetime("expires_at", { mode: "date" }).notNull(),
+});
+
+/** Cache of hard email checks (self-service estimates). */
+export const emailChecks = mysqlTable("email_checks", {
+  email: varchar("email", { length: 254 }).primaryKey(),
+  ok: boolean("ok").notNull(),
+  reason: varchar("reason", { length: 120 }).notNull().default(""),
+  checkedAt: datetime("checked_at", { mode: "date" }).notNull().default(sql`CURRENT_TIMESTAMP`),
 });

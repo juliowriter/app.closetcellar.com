@@ -10,9 +10,9 @@ registerHandler("render", async (p) => {
 });
 
 const KIND = {
-  en: { wood: "wood", rack: "rack finish", display: "thermometer", door: "door" },
-  pt: { wood: "madeira", rack: "acabamento do rack", display: "termômetro", door: "porta" },
-  es: { wood: "madera", rack: "acabado del rack", display: "termómetro", door: "puerta" },
+  en: { wood: "wood", rack: "rack finish", display: "thermometer + hygrometer", door: "door" },
+  pt: { wood: "madeira", rack: "acabamento do rack", display: "termômetro + higrômetro", door: "porta" },
+  es: { wood: "madera", rack: "acabado del rack", display: "termómetro + higrómetro", door: "puerta" },
 } as const;
 
 /** One email summarizing a client's finish changes in a 15-minute window. */

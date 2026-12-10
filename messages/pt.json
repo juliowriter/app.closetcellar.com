@@ -52,7 +52,7 @@
  "catalogType": {
   "wood": "Madeiras",
   "rack": "Racks",
-  "display": "Termômetros",
+  "display": "Termômetros + Higrômetros",
   "door": "Portas",
   "lighting": "Iluminação",
   "cooling": "Climatizadores",
@@ -75,7 +75,12 @@
   "empty": "Nenhum projeto ainda. Comece um na casa do cliente.",
   "noQuote": "Sem orçamento",
   "newTitle": "Novo projeto",
-  "newHelp": "Primeiro os dados do cliente. Fotos e medidas vêm depois."
+  "newHelp": "Primeiro os dados do cliente. Fotos e medidas vêm depois.",
+  "badges": {
+   "web": "Site",
+   "visit": "Visita pedida",
+   "estimated": "Tamanho padrão"
+  }
  },
  "project": {
   "bottles": "{n} garrafas",
@@ -104,10 +109,19 @@
   "errors": {
    "missing_name": "Digite o nome do cliente.",
    "bad_email": "Esse e-mail não parece válido."
+  },
+  "emailWarn": {
+   "typo": "Confira este e-mail: parece ter um erro de digitação.",
+   "disposable": "Parece ser um e-mail temporário.",
+   "syntax": "Este e-mail não é válido.",
+   "no_mx": "Este domínio não recebe e-mails.",
+   "suspicious_mx": "Este e-mail pode não receber mensagens.",
+   "undeliverable": "Esta caixa de e-mail parece não existir.",
+   "didYouMean": "Você quis dizer {email}?"
   }
  },
  "photos": {
-  "intro": "Tire de 2 a 6 fotos. A foto de frente da porta é a base das imagens: afaste-se, segure o celular reto e mostre o batente inteiro.",
+  "intro": "Tire as duas fotos da porta do mesmo lugar: uma com a porta fechada e outra aberta. Elas são a base das imagens com porta fechada e aberta, e o cliente as vê lado a lado. Afaste-se, segure o celular reto e mostre o batente inteiro. Sem fotos? As imagens usam nossos modelos.",
   "required": "obrigatória",
   "take": "Tirar foto",
   "retake": "Tirar de novo",
@@ -116,7 +130,8 @@
   "confirmDelete": "Apagar esta foto?",
   "next": "Próximo: medidas",
   "shots": {
-   "door": "Porta, de frente",
+   "door": "Porta fechada, de frente",
+   "door_open": "Porta aberta, mesmo lugar",
    "inside": "Interior, da porta",
    "left": "Parede esquerda",
    "right": "Parede direita",
@@ -124,7 +139,8 @@
    "other": "Outros detalhes"
   },
   "help": {
-   "door": "Do cômodo, centralizada na porta do closet, com o batente inteiro. Porta aberta ou fechada.",
+   "door": "Do cômodo, centralizado na porta do closet, batente inteiro visível, porta fechada.",
+   "door_open": "Mesmo lugar e enquadramento da foto fechada, com a porta aberta.",
    "inside": "Fique na porta e fotografe a parede do fundo.",
    "left": "A parede lateral esquerda inteira.",
    "right": "A parede lateral direita inteira.",
@@ -136,7 +152,8 @@
    "too_big": "Arquivo grande demais (máx. 25 MB).",
    "too_many": "Até 8 fotos por projeto.",
    "bad_image": "Formato de imagem não suportado. Tente JPEG ou PNG."
-  }
+  },
+  "recommended": "recomendado"
  },
  "measure": {
   "closet": "Closet (polegadas)",
@@ -162,8 +179,16 @@
   "floorArea": "Piso",
   "volume": "Volume",
   "errors": {
-   "bad_number": "Use só números, ex.: 36 ou 36.5."
-  }
+   "bad_number": "Use só números, ex.: 36 ou 36.5.",
+   "pick_size": "Escolha um tamanho."
+  },
+  "mode": {
+   "measured": "Tenho as medidas",
+   "preset": "Usar um tamanho padrão"
+  },
+  "presetTitle": "Tamanho do closet",
+  "presetHelp": "O orçamento é uma estimativa até o closet ser medido no local.",
+  "doubleDoors": "Porta dupla (duas folhas; a largura acima é por folha)"
  },
  "package": {
   "intro": "Escolha um pacote. Ele preenche opções padrão que você pode mudar no próximo passo.",
@@ -203,7 +228,7 @@
   "door": "Porta",
   "climateReady": "Pronta para climatização",
   "notClimate": "Não serve para climatização",
-  "display": "Termômetro",
+  "display": "Termômetro + Higrômetro",
   "lighting": "Iluminação",
   "none": "Nenhum",
   "floor": "Piso",
@@ -252,7 +277,7 @@
    "laminate": "Laminado de madeira",
    "rack": "Racks",
    "door": "Porta",
-   "display": "Termômetro",
+   "display": "Termômetro + Higrômetro",
    "lighting": "Iluminação",
    "cooling": "Climatização",
    "insulation": "Isolamento e barreira de vapor",
@@ -278,14 +303,13 @@
   },
   "accepted": "aceito",
   "editOptions": "Editar opções",
-  "next": "Próximo: imagens"
+  "next": "Próximo: imagens",
+  "doubleDoor": "Porta dupla (×2)"
  },
  "renders": {
   "title": "Imagens",
-  "help": "A foto da porta e as opções escolhidas viram imagens deste closet como adega pronta.",
-  "quota": "{used} de {max} usadas neste projeto",
-  "count": "Quantas imagens",
-  "door": "Porta",
+  "help": "Cada par mostra a adega pronta com a porta fechada e com a porta aberta, feita a partir da foto correspondente.",
+  "quota": "{used} de {max} pares usados neste projeto",
   "format": "Formato",
   "doorState": {
    "closed": "Porta fechada",
@@ -300,31 +324,33 @@
   "styleOff": "Sem referência de estilo",
   "change": "Trocar",
   "pickStyle": "Escolher",
-  "generate": "{n, plural, one {Gerar 1 imagem} other {Gerar # imagens}}",
   "queued": "Na fila…",
   "running": "Gerando… cerca de um minuto",
   "failed": "Falha ao gerar",
   "favorite": "Favorita",
   "download": "Baixar",
-  "regenerate": "Gerar de novo",
+  "regenerate": "Gerar par de novo",
   "delete": "Apagar",
-  "confirmDelete": "Apagar esta imagem?",
+  "confirmDelete": "Excluir este par de imagens?",
   "saveToLibrary": "Salvar na galeria",
   "savedToLibrary": "Salva na galeria de referência.",
   "needConsent": "Precisa da autorização do cliente (passo Cliente)",
-  "noDoor": "Sem foto da porta",
-  "needDoor": "As imagens precisam da foto de frente da porta.",
   "addPhoto": "Adicionar",
   "favoritesNote": "O orçamento do cliente mostra suas favoritas. Sem favoritas, mostra todas as imagens prontas.",
   "next": "Próximo: enviar",
   "errors": {
-   "no_door_photo": "Adicione primeiro a foto de frente da porta.",
    "monthly_cap": "Limite mensal de imagens atingido. Peça ao admin para aumentar.",
    "project_max": "Este projeto atingiu o limite de imagens. Apague uma para liberar espaço.",
    "not_found": "Não encontrado.",
    "no_consent": "O cliente não autorizou o uso na galeria.",
-   "not_ready": "Essa imagem ainda não está pronta."
-  }
+   "not_ready": "Essa imagem ainda não está pronta.",
+   "no_base_image": "Sem foto da porta e sem imagem modelo na biblioteca. Adicione as fotos da porta."
+  },
+  "generatePair": "Gerar par (porta fechada + aberta)",
+  "pair": "Par de imagens",
+  "usesOtherPhoto": "Usa a outra foto da porta",
+  "usesTemplate": "Sem foto: usa uma imagem modelo",
+  "templateNote": "Ainda sem fotos da porta, então as imagens partem de um dos nossos modelos. Adicione as fotos da porta para imagens deste closet."
  },
  "send": {
   "notLocked": "O orçamento está em {total}. Trave para compartilhar: os preços ficam salvos e mudanças futuras no catálogo não o alteram.",
@@ -379,7 +405,9 @@
   "client_accept": "{client} aceitou o orçamento ({total}).",
   "client_view": "{client} abriu o orçamento.",
   "render_done": "Imagens prontas.",
-  "render_failed": "Uma imagem falhou."
+  "render_failed": "Uma imagem falhou.",
+  "web_lead": "Nova estimativa pelo site: {client}, {total}.",
+  "visit_request": "{client} pediu uma visita para medição."
  },
  "account": {
   "title": "Conta",
@@ -400,7 +428,11 @@
   "role": {
    "admin": "Admin",
    "seller": "Vendedor"
-  }
+  },
+  "webLink": "Seu link de estimativa online",
+  "webLinkHelp": "Clientes que usarem este link viram seus leads.",
+  "webLinkCreate": "Criar meu link",
+  "webShare": "Monte sua adega e veja o preço:"
  },
  "admin": {
   "title": "Admin",
@@ -537,7 +569,7 @@
     "rackId": "Rack",
     "rackLayout": "Disposição dos racks",
     "doorId": "Porta",
-    "displayId": "Termômetro",
+    "displayId": "Termômetro + Higrômetro",
     "lightingId": "Iluminação",
     "floor": "Piso",
     "addons": "Adicionais"
@@ -590,7 +622,32 @@
    "minimumsNote": "Os mínimos ficam em cada pacote. Imposto sobre vendas não é cobrado na v1.",
    "save": "Salvar",
    "saved": "Salvo.",
-   "error": "Confira os valores"
+   "error": "Confira os valores",
+   "sizePresets": "Tamanhos padrão",
+   "sizePresetsHelp": "Usados quando o cliente ou vendedor escolhe um tamanho em vez de medir. Em polegadas. Porta dupla cobra a porta ×2; a largura é por folha.",
+   "sizePreset": "Tamanho",
+   "sp": {
+    "widthIn": "Largura",
+    "depthIn": "Profund.",
+    "heightIn": "Altura",
+    "doorWidthIn": "Porta L",
+    "doorHeightIn": "Porta A",
+    "double": "Porta dupla"
+   },
+   "web": {
+    "title": "Estimativas pelo site",
+    "help": "Página pública onde o cliente monta a própria estimativa. As imagens só são geradas depois que ele informa e-mail e telefone verificados.",
+    "enabled": "Aceitar estimativas pelo site",
+    "leadOwner": "Novos leads vão para",
+    "firstAdmin": "Primeiro admin",
+    "leadOwnerHelp": "O link próprio de cada vendedor (página Conta) envia os leads para ele.",
+    "perIp": "Estimativas por conexão por dia",
+    "perEmail": "Pares de imagens por e-mail a cada 30 dias",
+    "perEmailHelp": "0 = nunca gerar imagens automaticamente; o vendedor gera.",
+    "saved": "Salvo",
+    "error": "Confira os números e o usuário.",
+    "save": "Salvar"
+   }
   },
   "rendering": {
    "title": "Imagens",
@@ -601,7 +658,7 @@
    "costPerImage": "Custo por imagem",
    "costHelp": "Registrado em cada imagem e usado no limite mensal.",
    "monthlyCap": "Limite mensal",
-   "maxPerProject": "Máx. por projeto",
+   "maxPerProject": "Máx. de pares de imagens por projeto",
    "labelText": "Texto do selo",
    "template": "Modelo do prompt",
    "templateHelp": "Os campos são preenchidos com as opções escolhidas. As regras fixas sempre são adicionadas.",
@@ -642,7 +699,10 @@
    "saved": "Salvo ✓",
    "errors": {
     "no_files": "Escolha pelo menos uma imagem."
-   }
+   },
+   "template": "Usar como modelo de imagem",
+   "size": "Tamanho do closet",
+   "templateHelp": "Os modelos são a imagem base quando o cliente não tem fotos do closet. Marque algumas fotos de closets de frente (porta visível) e informe o tamanho."
   },
   "users": {
    "title": "Usuários",
@@ -677,5 +737,20 @@
   "title": "Algo deu errado",
   "body": "Recarregue a página e tente de novo. Se continuar, avise o admin.",
   "reload": "Recarregar página"
+ },
+ "sizes": {
+  "xs": "Muito pequeno",
+  "s": "Pequeno",
+  "regular": "Padrão",
+  "m": "Médio",
+  "l": "Grande",
+  "xl": "Muito grande (porta dupla)",
+  "approx": "Cerca de {w} × {d} × {h} pol",
+  "doubleDoors": "Porta dupla"
+ },
+ "common": {
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "open": "Abrir"
  }
 }

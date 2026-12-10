@@ -10,7 +10,7 @@ import { money, dateFmt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Projects" };
-const FILTERS = ["all", "draft", "sent", "accepted", "deposit_paid", "scheduled", "installed", "lost"] as const;
+const FILTERS = ["all", "web", "visit", "draft", "sent", "accepted", "deposit_paid", "scheduled", "installed", "lost"] as const;
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const s = await requireSession();
@@ -25,7 +25,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {FILTERS.map((f) => (
           <Link key={f} href={f === "all" ? "/projects" : `/projects?status=${f}`} className={cn("chip shrink-0", status === f && "chip-on")}>
-            {f === "all" ? t("all") : ts(f)}
+            {f === "all" ? t("all") : f === "web" || f === "visit" ? t(`badges.${f}`) : ts(f)}
           </Link>
         ))}
       </div>
@@ -49,6 +49,13 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                   </div>
                   <p className="mt-0.5 flex items-center gap-1 text-xs text-muted"><MapPin className="size-3" />{tl(project.location)} · {dateFmt(project.updatedAt, locale)}</p>
                   <p className="mt-1.5 font-serif text-lg font-semibold text-wine-700">{lastTotal != null ? money(Number(lastTotal), locale) : <span className="font-sans text-xs font-normal text-muted">{t("noQuote")}</span>}</p>
+                  {(project.source === "web" || project.visitRequestedAt || project.measurements?.estimated) && (
+                    <p className="mt-1 flex flex-wrap gap-1">
+                      {project.source === "web" && <span className="chip border-gold-300 bg-gold-50 py-0.5 text-[11px] text-gold-800">{t("badges.web")}</span>}
+                      {project.visitRequestedAt && <span className="chip border-wine-200 bg-wine-50 py-0.5 text-[11px] text-wine-700">{t("badges.visit")}</span>}
+                      {project.measurements?.estimated && <span className="chip py-0.5 text-[11px] text-muted">{t("badges.estimated")}</span>}
+                    </p>
+                  )}
                   {s.isAdmin && seller !== s.user.name && <p className="text-xs text-muted">{seller}</p>}
                 </div>
               </Link>

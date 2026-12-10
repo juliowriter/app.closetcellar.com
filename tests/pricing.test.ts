@@ -214,3 +214,28 @@ describe("thermometers", () => {
     expect(clientOptions(items, items, {}, { ...snap, package: display_pkg }).display.length).toBeGreaterThan(0);
   });
 });
+
+import { presetMeasurements } from "@/domain/pricing";
+
+describe("double doors and size presets", () => {
+  const base = { items: ALL, settings: S, pkg: display_pkg };
+  it("prices double doors ×2", () => {
+    const one = priceQuote({ ...base, measurements: M, selections: { doorId: 20 } });
+    const two = priceQuote({ ...base, measurements: { ...M, doorCount: 2 }, selections: { doorId: 20 } });
+    const d1 = one.lines.find((l) => l.kind === "door")!, d2 = two.lines.find((l) => l.kind === "door")!;
+    expect(d2.qty).toBe(2);
+    expect(d2.price).toBe(2 * d1.price);
+    expect(d2.detail).toBe("double");
+  });
+  it("very large preset has double doors and is marked estimated", () => {
+    const m = presetMeasurements("xl", S, { notes: "x", lowSideHeightIn: 40 });
+    expect(m).toMatchObject({ sizePreset: "xl", estimated: true, doorCount: 2, notes: "x" });
+    expect(m.lowSideHeightIn).toBeUndefined();
+    expect(presetMeasurements("regular", S).doorCount).toBe(1);
+  });
+  it("insulation subtracts both door openings", () => {
+    const wide = { ...M, widthIn: 96 };
+    const a1 = closetAreas(wide), a2 = closetAreas({ ...wide, doorCount: 2 });
+    expect(a1.insulationSqft - a2.insulationSqft).toBeCloseTo((30 * 80) / 144, 1);
+  });
+});

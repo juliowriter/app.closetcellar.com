@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql, isNotNull } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "./db";
 import { clients, photos, projects, quotes, renderings, users } from "./db/schema";
@@ -31,7 +31,9 @@ export function normRendering(r: RenderingRow): RenderingRow {
 export async function listProjects(s: Session, status?: string) {
   const where = and(
     s.isAdmin ? undefined : eq(projects.sellerId, s.user.id),
-    status && status !== "all" ? eq(projects.status, status as ProjectRow["status"]) : undefined,
+    status === "visit" ? isNotNull(projects.visitRequestedAt)
+      : status === "web" ? eq(projects.source, "web")
+      : status && status !== "all" ? eq(projects.status, status as ProjectRow["status"]) : undefined,
   );
   const rows = await db.select({ p: projects, c: clients, seller: users.name }).from(projects)
     .innerJoin(clients, eq(clients.id, projects.clientId))
@@ -39,14 +41,14 @@ export async function listProjects(s: Session, status?: string) {
     .where(where).orderBy(desc(projects.updatedAt)).limit(300);
   const ids = rows.map((r) => r.p.id);
   const doorPhotos = ids.length
-    ? await db.select({ projectId: photos.projectId, thumbKey: photos.thumbKey }).from(photos).where(and(inArray(photos.projectId, ids), eq(photos.shotType, "door")))
+    ? await db.select({ projectId: photos.projectId, thumbKey: photos.thumbKey, shotType: photos.shotType }).from(photos).where(and(inArray(photos.projectId, ids), inArray(photos.shotType, ["door", "door_open"])))
     : [];
   const totals = ids.length
     ? await db.select({ projectId: quotes.projectId, total: quotes.total, version: quotes.version }).from(quotes).where(inArray(quotes.projectId, ids))
     : [];
   return rows.map((r) => ({
     project: normProject(r.p), client: r.c, seller: r.seller,
-    thumbKey: doorPhotos.find((d) => d.projectId === r.p.id)?.thumbKey ?? null,
+    thumbKey: (doorPhotos.find((d) => d.projectId === r.p.id && d.shotType === "door") ?? doorPhotos.find((d) => d.projectId === r.p.id))?.thumbKey ?? null,
     lastTotal: totals.filter((t) => t.projectId === r.p.id).sort((a, b) => b.version - a.version)[0]?.total ?? null,
   }));
 }

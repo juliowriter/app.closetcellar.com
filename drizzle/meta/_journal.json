@@ -15,6 +15,13 @@
       "when": 1796853741804,
       "tag": "0001_catalog_deleted_at",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796861153016,
+      "tag": "0002_web_estimates",
+      "breakpoints": true
     }
   ]
 }

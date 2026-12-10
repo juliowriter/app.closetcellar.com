@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Wine, CheckCircle2 } from "lucide-react";
+import { Check, Loader2, Wine, CheckCircle2, CalendarCheck } from "lucide-react";
 import { clientChangeAction, clientAcceptAction } from "@/server/actions/public";
+import { requestVisitAction } from "@/server/actions/web";
 import { quoteCopy } from "@/i18n/quote-copy";
 import { money, dateFmt } from "@/lib/format";
 import type { QuoteResult, Selections, Lang } from "@/domain/types";
@@ -24,9 +25,14 @@ interface Props {
   expired: boolean;
   validUntil: string | null;
   print: boolean;
+  /** Price is an estimate (self-service, or a standard size instead of measurements). */
+  estimate: boolean;
+  /** Self-service estimate: "Request a measurement visit" instead of Accept. */
+  visit: { requested: boolean } | null;
+  validityDays: number;
 }
 
-export function ClientQuote({ token, lang, quote: initialQuote, selections: initialSel, rows, options, canChange, accepted, expired, validUntil, print }: Props) {
+export function ClientQuote({ token, lang, quote: initialQuote, selections: initialSel, rows, options, canChange, accepted, expired, validUntil, print, estimate, visit, validityDays }: Props) {
   const c = quoteCopy(lang);
   const router = useRouter();
   const [quote, setQuote] = useState(initialQuote);
@@ -52,8 +58,18 @@ export function ClientQuote({ token, lang, quote: initialQuote, selections: init
     });
   }
 
+  const [visitSent, setVisitSent] = useState(!!visit?.requested);
+  function requestVisit() {
+    start(async () => {
+      const r = await requestVisitAction(token);
+      if (r.ok) setVisitSent(true); else setError(c.web.errors.generic);
+    });
+  }
+
   function accept() {
-    if (!confirm(c.acceptConfirm)) return;
+    // The terms are part of what the client accepts.
+    const terms = c.terms({ estimate, days: validityDays }).map((t) => `• ${t}`).join("\n");
+    if (!confirm(`${c.acceptConfirm}\n\n${c.termsTitle}:\n${terms}`)) return;
     start(async () => {
       const r = await clientAcceptAction(token);
       if (!r.ok) setError(r.error);
@@ -81,6 +97,7 @@ export function ClientQuote({ token, lang, quote: initialQuote, selections: init
 
         <aside className={cn("card order-first h-fit space-y-3 p-5 md:order-none", !print && "md:sticky md:top-4")}>
           <p className="flex items-center gap-2 text-sm text-muted"><Wine className="size-4 text-gold-500" />{c.capacity}: <b className="text-ink">{quote.bottles} {c.bottles}</b></p>
+          {estimate && <p className="rounded-lg bg-gold-50 px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-gold-700">{c.estimateBadge}</p>}
           <div>
             <p className="text-sm text-muted">{c.price}</p>
             <p className="flex items-center gap-2 font-serif text-4xl font-semibold text-wine-700">{money(quote.total, lang)}{pending && <Loader2 className="size-5 animate-spin text-muted" />}</p>
@@ -90,7 +107,16 @@ export function ClientQuote({ token, lang, quote: initialQuote, selections: init
             <div className="flex justify-between text-muted"><span>{c.balance}</span><span>{money(quote.total - quote.deposit, lang)}</span></div>
             {validUntil && <div className="flex justify-between text-muted"><span>{c.validUntil}</span><span>{dateFmt(validUntil, lang)}</span></div>}
           </div>
-          {accepted ? (
+          {visit ? (
+            visitSent ? (
+              <p className="flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900"><CalendarCheck className="mt-0.5 size-5 shrink-0" />{c.visitSent}</p>
+            ) : !print ? (
+              <div className="space-y-1.5 no-print">
+                <button type="button" onClick={requestVisit} disabled={pending} className="btn-primary w-full py-3.5 text-base"><CalendarCheck className="size-5" />{c.visit}</button>
+                <p className="text-xs text-muted">{c.visitHelp}</p>
+              </div>
+            ) : null
+          ) : accepted ? (
             <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
               <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-5" />{c.accepted}</p>
               <p className="mt-1">{c.acceptedOn} {dateFmt(accepted.at, lang)}. {c.acceptedThanks}</p>

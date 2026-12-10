@@ -10,6 +10,7 @@ import { createSession, getSession, logout, logoutEverywhere } from "../auth/ses
 import { hashPassword, verifyPassword, PASSWORD_MIN } from "../auth/password";
 import { findPasswordToken, sendPasswordEmail } from "../auth/tokens";
 import { hit } from "../rate-limit";
+import { newId } from "../ids";
 import { requestMeta } from "../request";
 import { LOCALE_COOKIE, LOCALES, type Locale } from "@/i18n/locales";
 
@@ -92,4 +93,17 @@ export async function changePasswordAction(_: FormState, fd: FormData): Promise<
 /** Language switch for screens before login. */
 export async function setLocaleAction(locale: Locale) {
   if ((LOCALES as readonly string[]).includes(locale)) await setLocaleCookie(locale);
+}
+
+/** Gives the signed-in user a code for their own self-service link (/start?s=<code>); keeps an existing one. */
+export async function createWebCodeAction(): Promise<void> {
+  const s = await getSession();
+  if (!s) redirect("/login");
+  const [u] = await db.select({ webCode: users.webCode }).from(users).where(eq(users.id, s.user.id));
+  if (!u?.webCode) {
+    for (let i = 0; i < 5; i++) {
+      try { await db.update(users).set({ webCode: newId(4).slice(0, 7) }).where(eq(users.id, s.user.id)); break; } catch { /* duplicate code: retry */ }
+    }
+  }
+  redirect("/account");
 }

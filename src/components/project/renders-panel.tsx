@@ -9,7 +9,7 @@ import { requestRendersAction, regenerateAction, toggleFavoriteAction, deleteRen
 import { cn } from "@/lib/utils";
 
 export interface RenderView {
-  id: number; status: "queued" | "running" | "done" | "failed"; url: string; thumb: string; favorite: boolean;
+  id: number; batchId: string; status: "queued" | "running" | "done" | "failed"; url: string; thumb: string; favorite: boolean;
   doorState: "open" | "closed"; aspect: "square" | "portrait"; error: string | null; inLibrary: boolean;
 }
 
@@ -17,17 +17,16 @@ interface Props {
   projectId: number;
   renders: RenderView[];
   quota: { used: number; max: number; remaining: number; budgetLeft: number };
-  hasDoor: boolean;
-  doorUrl: string | null;
+  /** Thumbnails of the door-closed / door-open photos (null = missing; with neither, a template is used). */
+  closedUrl: string | null;
+  openUrl: string | null;
   styleRef: { id: number; thumb: string } | null;
   consent: boolean;
 }
 
-export function RendersPanel({ projectId, renders, quota, hasDoor, doorUrl, styleRef, consent }: Props) {
+export function RendersPanel({ projectId, renders, quota, closedUrl, openUrl, styleRef, consent }: Props) {
   const t = useTranslations("renders");
   const router = useRouter();
-  const [count, setCount] = useState(Math.min(2, Math.max(1, quota.remaining)));
-  const [doorState, setDoorState] = useState<"open" | "closed">("closed");
   const [aspect, setAspect] = useState<"square" | "portrait">("square");
   const [labeled, setLabeled] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -44,44 +43,39 @@ export function RendersPanel({ projectId, renders, quota, hasDoor, doorUrl, styl
 
   const generate = () => start(async () => {
     setError(null);
-    const r = await requestRendersAction(projectId, { count, doorState, aspect, labeled });
+    const r = await requestRendersAction(projectId, { aspect, labeled });
     if (!r.ok) setError(t(`errors.${r.error}`));
     router.refresh();
   });
 
   const act = (fn: () => Promise<unknown>) => start(async () => { await fn(); router.refresh(); });
-  const maxPick = Math.max(0, Math.min(5, quota.remaining));
+  const maxPick = Math.max(0, quota.remaining);
+  // Pairs, newest first; closed before open inside a pair.
+  const pairs = Object.values(renders.reduce<Record<string, RenderView[]>>((acc, r) => { (acc[r.batchId] ??= []).push(r); return acc; }, {}))
+    .map((p) => p.sort((a, b) => (a.doorState === b.doorState ? 0 : a.doorState === "closed" ? -1 : 1)));
 
   return (
     <div className="space-y-5">
       <div className="card space-y-4 p-4">
-        <div className="flex gap-4">
-          {doorUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={doorUrl} alt="" className="size-24 shrink-0 rounded-xl object-cover" />
-          ) : <div className="grid size-24 shrink-0 place-items-center rounded-xl bg-cream text-center text-xs text-muted">{t("noDoor")}</div>}
-          <div className="min-w-0 flex-1 space-y-2 text-sm">
-            <p className="font-semibold">{t("title")}</p>
-            <p className="text-muted">{t("help")}</p>
-            <p className="text-xs text-muted">{t("quota", { used: quota.used, max: quota.max })}</p>
-          </div>
+        <div className="space-y-1 text-sm">
+          <p className="font-semibold">{t("title")}</p>
+          <p className="text-muted">{t("help")}</p>
+          <p className="text-xs text-muted">{t("quota", { used: quota.used, max: quota.max })}</p>
         </div>
-
-        <div>
-          <span className="label">{t("count")}</span>
-          <div className="flex gap-1.5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" disabled={n > maxPick} onClick={() => setCount(n)} className={cn("chip size-10 justify-center text-sm disabled:opacity-30", count === n && "chip-on")}>{n}</button>
-            ))}
-          </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <span className="label">{t("door")}</span>
-            <div className="flex gap-1.5">
-              {(["closed", "open"] as const).map((d) => <button key={d} type="button" onClick={() => setDoorState(d)} className={cn("chip px-3 py-1.5 text-sm", doorState === d && "chip-on")}>{t(`doorState.${d}`)}</button>)}
+        <div className="grid grid-cols-2 gap-2">
+          {([["closed", closedUrl], ["open", openUrl]] as const).map(([d, url]) => (
+            <div key={d}>
+              {url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={url} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+              ) : <div className="grid aspect-[4/3] w-full place-items-center rounded-xl bg-cream p-2 text-center text-xs text-muted">{closedUrl || openUrl ? t("usesOtherPhoto") : t("usesTemplate")}</div>}
+              <p className="mt-1 text-xs text-muted">{t(`doorState.${d}`)}</p>
             </div>
-          </div>
+          ))}
+        </div>
+        {!closedUrl && !openUrl && <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">{t("templateNote")} <Link className="underline" href={`/projects/${projectId}/photos`}>{t("addPhoto")}</Link></p>}
+
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <span className="label">{t("format")}</span>
             <div className="flex gap-1.5">
@@ -109,17 +103,27 @@ export function RendersPanel({ projectId, renders, quota, hasDoor, doorUrl, styl
         </div>
 
         {error && <p className="flex items-center gap-2 text-sm text-red-700"><AlertCircle className="size-4" />{error}</p>}
-        <button type="button" onClick={generate} disabled={pending || !hasDoor || maxPick === 0} className="btn-gold w-full py-3 text-base">
+        <button type="button" onClick={generate} disabled={pending || maxPick === 0} className="btn-gold w-full py-3 text-base">
           {pending ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
-          {maxPick === 0 ? t(quota.budgetLeft <= 0 ? "errors.monthly_cap" : "errors.project_max") : t("generate", { n: count })}
+          {maxPick === 0 ? t(quota.budgetLeft <= 0 ? "errors.monthly_cap" : "errors.project_max") : t("generatePair")}
         </button>
       </div>
 
       {notice && <p className="text-sm text-emerald-700">{notice}</p>}
 
-      {renders.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {renders.map((r) => (
+      {pairs.map((pair) => (
+        <div key={pair[0].batchId} className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold">{t("pair")}</p>
+            <div className="flex gap-1">
+              {pair.every((r) => r.status === "done" || r.status === "failed") && (
+                <IconBtn label={t("regenerate")} onClick={() => act(() => regenerateAction(pair[0].id))}><RefreshCw className="size-4" /></IconBtn>
+              )}
+              <IconBtn label={t("delete")} onClick={() => { if (confirm(t("confirmDelete"))) act(() => deleteRenderingAction(pair[0].id)); }}><Trash2 className="size-4" /></IconBtn>
+            </div>
+          </div>
+        <div className="grid grid-cols-2 gap-3">
+          {pair.map((r) => (
             <div key={r.id} className="card overflow-hidden">
               <div className={cn("relative w-full bg-cream", r.aspect === "portrait" ? "aspect-[4/5]" : "aspect-square")}>
                 {r.status === "done" ? (
@@ -142,10 +146,6 @@ export function RendersPanel({ projectId, renders, quota, hasDoor, doorUrl, styl
                     <a href={`${r.url}&dl=closet-cellar-${r.id}.jpg`} className="grid size-9 place-items-center rounded-lg hover:bg-wine-50" aria-label={t("download")}><Download className="size-4" /></a>
                   </>
                 )}
-                {(r.status === "done" || r.status === "failed") && (
-                  <IconBtn label={t("regenerate")} onClick={() => act(() => regenerateAction(r.id))}><RefreshCw className="size-4" /></IconBtn>
-                )}
-                <IconBtn label={t("delete")} onClick={() => { if (confirm(t("confirmDelete"))) act(() => deleteRenderingAction(r.id)); }}><Trash2 className="size-4" /></IconBtn>
               </div>
               {r.status === "done" && r.favorite && !r.inLibrary && (
                 <button type="button" disabled={!consent} title={consent ? "" : t("needConsent")}
@@ -157,7 +157,8 @@ export function RendersPanel({ projectId, renders, quota, hasDoor, doorUrl, styl
             </div>
           ))}
         </div>
-      )}
+        </div>
+      ))}
 
       {view && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3" onClick={() => setView(null)}>

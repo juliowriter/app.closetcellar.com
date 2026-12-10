@@ -75,7 +75,20 @@ export interface Measurements {
   shelvingToRemove?: boolean;
   floorType?: string;
   notes?: string;
+  /** Standard size the client or seller picked instead of measuring. */
+  sizePreset?: SizePreset;
+  /** 2 = double doors (door priced ×2). */
+  doorCount?: 1 | 2;
+  /** True when the dimensions come from a size preset, not a measurement. */
+  estimated?: boolean;
 }
+
+export const SIZE_PRESETS = ["xs", "s", "regular", "m", "l", "xl"] as const;
+export type SizePreset = (typeof SIZE_PRESETS)[number];
+
+export interface SizePresetDims { widthIn: number; depthIn: number; heightIn: number; doorWidthIn: number; doorHeightIn: number; doorCount: 1 | 2 }
+
+export interface EstimateAck { at: string; ip: string; userAgent: string; termsVersion: string; lang: string }
 
 export type RackLayout = "sides" | "sides_back";
 export type FloorChoice = "none" | "flat" | "elevated";
@@ -123,6 +136,8 @@ export interface PricingSettings {
   rackVerticalClearanceIn: number;
   /** Space kept free at each end of a wall (door frame, corners). */
   rackWallClearanceIn: number;
+  /** Dimensions used when a size preset is picked instead of measuring. */
+  sizePresets: Record<SizePreset, SizePresetDims>;
 }
 
 export type LineKind = "laminate" | "rack" | "door" | "display" | "lighting" | "cooling" | "insulation" | "floor" | "addon" | "trip_fee";
@@ -189,4 +204,7 @@ export interface RefTags {
   rackFinish?: string;
   packageCode?: string;
   label?: string;
+  /** Can be used as the base image for renderings when a project has no photo. */
+  template?: boolean;
+  size?: SizePreset;
 }

@@ -3,15 +3,19 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Submit } from "@/components/ui/submit";
+import { SIZE_PRESETS } from "@/domain/types";
 import { uploadLibraryAction, updateLibraryAction, type AdminState } from "@/server/actions/admin";
 
 interface Opt { v: string; l: string }
-interface Item { id: number; thumb: string; title: string; kind: "real" | "concept"; active: boolean; location?: string; woodId?: number | null; rackFinish?: string; packageCode?: string; fromProject: boolean }
+interface Item { id: number; thumb: string; title: string; kind: "real" | "concept"; active: boolean; location?: string; woodId?: number | null; rackFinish?: string; packageCode?: string; template?: boolean; size?: string; fromProject: boolean }
 
 function TagFields({ locations, woods, packages, item }: { locations: Opt[]; woods: Opt[]; packages: Opt[]; item?: Partial<Item> }) {
   const t = useTranslations("admin.library");
+  const ts = useTranslations("sizes");
   return (
     <>
+      <label className="flex items-center gap-2 text-sm"><input key={String(!!item?.template)} type="checkbox" name="template" defaultChecked={!!item?.template} className="size-4 accent-wine-600" />{t("template")}</label>
+      <select key={`size-${item?.size ?? ""}`} name="size" defaultValue={item?.size ?? ""} className="input py-1.5 text-sm"><option value="">{t("size")}</option>{SIZE_PRESETS.map((p) => <option key={p} value={p}>{ts(p)}</option>)}</select>
       <select key={String(item?.kind ?? "concept")} name="kind" defaultValue={item?.kind ?? "concept"} className="input py-1.5 text-sm"><option value="concept">{t("concept")}</option><option value="real">{t("real")}</option></select>
       <select key={String(item?.location ?? "")} name="location" defaultValue={item?.location ?? ""} className="input py-1.5 text-sm"><option value="">{t("location")}</option>{locations.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
       <select key={String(item?.woodId ?? "")} name="woodId" defaultValue={item?.woodId ?? ""} className="input py-1.5 text-sm"><option value="">{t("wood")}</option>{woods.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
@@ -31,7 +35,7 @@ function ItemForm({ item, ...opts }: { item: Item; locations: Opt[]; woods: Opt[
       <div className="grid gap-2 p-3">
         <input name="title" defaultValue={item.title} placeholder={t("titleField")} className="input py-1.5 text-sm" />
         <TagFields {...opts} item={item} />
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={item.active} className="size-4 accent-wine-600" />{t("visible")}</label>
+        <label className="flex items-center gap-2 text-sm"><input key={String(item.active)} type="checkbox" name="active" defaultChecked={item.active} className="size-4 accent-wine-600" />{t("visible")}</label>
         {item.fromProject && <p className="text-[11px] text-muted">{t("fromProject")}</p>}
         <Submit variant="ghost" className="py-1.5 text-xs">{state?.ok ? t("saved") : t("save")}</Submit>
       </div>
@@ -44,6 +48,7 @@ export function LibraryAdmin({ items, locations, woods, packages }: { items: Ite
   const [state, action] = useActionState(uploadLibraryAction, undefined);
   return (
     <div className="space-y-5">
+      <p className="rounded-xl bg-cream p-3 text-sm text-muted">{t("templateHelp")}</p>
       <form action={action} className="card grid gap-2 p-5 sm:grid-cols-3">
         <p className="font-semibold sm:col-span-3">{t("upload")}</p>
         <input type="file" name="files" accept="image/*" multiple required className="text-sm sm:col-span-3" />

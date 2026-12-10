@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
 import { catalogItems, packages, projects, referenceImages, users, CATALOG_TYPES, LANGS, ROLES } from "../db/schema";
@@ -14,7 +14,7 @@ import { removeItemFromSelections, selectionIds } from "@/domain/selections";
 import { parseJson } from "@/lib/json";
 import { getSettings, saveSetting } from "../settings";
 import { putImage } from "../storage";
-import type { CatalogAttrs, CatalogType, PackageDefaults, RefTags, Selections } from "@/domain/types";
+import { SIZE_PRESETS, type CatalogAttrs, type CatalogType, type PackageDefaults, type PricingSettings, type RefTags, type Selections } from "@/domain/types";
 
 export type AdminState = { error?: string; ok?: boolean } | undefined;
 
@@ -175,6 +175,11 @@ export async function savePricingAction(_: AdminState, fd: FormData): Promise<Ad
       tripFee: n("tripFee"), depositPct: n("depositPct", 0, 100), maxDiscountPct: n("maxDiscountPct", 0, 100),
       quoteValidityDays: Math.round(n("quoteValidityDays", 1, 365)),
       rackVerticalClearanceIn: n("rackVerticalClearanceIn", 0, 48), rackWallClearanceIn: n("rackWallClearanceIn", 0, 24),
+      sizePresets: Object.fromEntries(SIZE_PRESETS.map((p) => [p, {
+        widthIn: n(`sp_${p}_widthIn`, 12, 600), depthIn: n(`sp_${p}_depthIn`, 12, 240), heightIn: n(`sp_${p}_heightIn`, 36, 240),
+        doorWidthIn: n(`sp_${p}_doorWidthIn`, 12, 120), doorHeightIn: n(`sp_${p}_doorHeightIn`, 36, 120),
+        doorCount: fd.get(`sp_${p}_double`) === "on" ? 2 : 1,
+      }])) as PricingSettings["sizePresets"],
     });
   } catch (e) {
     return { error: e instanceof Error ? `bad:${e.message}` : "bad_number" };
@@ -200,6 +205,24 @@ export async function saveRenderSettingsAction(_: AdminState, fd: FormData): Pro
     promptTemplate: tpl || render.promptTemplate, labelText: str(fd, "labelText").slice(0, 60) || "Concept rendering",
   });
   revalidatePath("/admin/rendering");
+  return { ok: true };
+}
+
+export async function saveWebSettingsAction(_: AdminState, fd: FormData): Promise<AdminState> {
+  await adminOrThrow();
+  const { web } = await getSettings();
+  const int = (k: string, max: number) => { const v = numOrU(fd, k); return v != null && Number.isFinite(v) && v >= 0 && v <= max ? Math.round(v) : null; };
+  const perIp = int("maxEstimatesPerIpPerDay", 100), perEmail = int("maxRenderPairsPerEmail30d", 10);
+  if (perIp == null || perEmail == null) return { error: "bad_number" };
+  const ownerRaw = str(fd, "leadOwnerUserId");
+  let owner: number | null = null;
+  if (ownerRaw) {
+    const [u] = await db.select({ id: users.id }).from(users).where(and(eq(users.id, Number(ownerRaw)), eq(users.active, true)));
+    if (!u) return { error: "bad_user" };
+    owner = u.id;
+  }
+  await saveSetting("web", { ...web, enabled: fd.get("enabled") === "on", leadOwnerUserId: owner, maxEstimatesPerIpPerDay: perIp, maxRenderPairsPerEmail30d: perEmail });
+  revalidatePath("/admin/settings");
   return { ok: true };
 }
 
@@ -244,7 +267,9 @@ export async function updateUserAction(userId: number, patch: { role?: "admin" |
 // ---------- Reference library ----------
 
 function tagsFromForm(fd: FormData): RefTags {
-  return { location: str(fd, "location") || undefined, woodId: idOrNull(fd, "woodId"), rackFinish: str(fd, "rackFinish") || undefined, packageCode: str(fd, "packageCode") || undefined };
+  return { location: str(fd, "location") || undefined, woodId: idOrNull(fd, "woodId"), rackFinish: str(fd, "rackFinish") || undefined, packageCode: str(fd, "packageCode") || undefined,
+    template: fd.get("template") === "on" || undefined,
+    size: (SIZE_PRESETS as readonly string[]).includes(str(fd, "size")) ? (str(fd, "size") as RefTags["size"]) : undefined };
 }
 
 export async function uploadLibraryAction(_: AdminState, fd: FormData): Promise<AdminState> {

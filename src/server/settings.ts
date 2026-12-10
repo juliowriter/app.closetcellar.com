@@ -3,7 +3,7 @@ import { db } from "./db";
 import { settings } from "./db/schema";
 import { DEFAULT_PRICING } from "@/domain/pricing";
 import { DEFAULT_PROMPT_TEMPLATE } from "@/domain/prompt";
-import type { PricingSettings } from "@/domain/types";
+import type { PricingSettings, SizePreset } from "@/domain/types";
 
 export interface RenderSettings {
   model: string;
@@ -12,6 +12,7 @@ export interface RenderSettings {
   /** Estimated cost per image in USD, used when Replicate doesn't report one. */
   costPerImageUsd: number;
   monthlyCapUsd: number;
+  /** Rendering pairs (door closed + door open) per project. */
   maxPerProject: number;
   promptTemplate: string;
   labelText: string;
@@ -22,22 +23,38 @@ export const DEFAULT_RENDER: RenderSettings = {
   params: { quality: "high", output_format: "jpeg", moderation: "low" },
   costPerImageUsd: 0.25,
   monthlyCapUsd: 100,
-  maxPerProject: 5,
+  maxPerProject: 2,
   promptTemplate: DEFAULT_PROMPT_TEMPLATE,
   labelText: "Concept rendering",
 };
 
-export interface AppSettings { pricing: PricingSettings; render: RenderSettings }
+/** Self-service estimates (/start). */
+export interface WebSettings {
+  enabled: boolean;
+  /** Owner of web leads when the link has no seller code. */
+  leadOwnerUserId: number | null;
+  maxEstimatesPerIpPerDay: number;
+  /** Rendering pairs one email address can trigger in 30 days. */
+  maxRenderPairsPerEmail30d: number;
+}
+
+export const DEFAULT_WEB: WebSettings = { enabled: true, leadOwnerUserId: null, maxEstimatesPerIpPerDay: 3, maxRenderPairsPerEmail30d: 1 };
+
+export interface AppSettings { pricing: PricingSettings; render: RenderSettings; web: WebSettings }
 
 export async function getSettings(): Promise<AppSettings> {
-  const rows = await db.select().from(settings).where(inArray(settings.key, ["pricing", "render"]));
+  const rows = await db.select().from(settings).where(inArray(settings.key, ["pricing", "render", "web"]));
   const val = (k: string) => {
     const v = rows.find((r) => r.key === k)?.value;
     return (typeof v === "string" ? JSON.parse(v) : v) ?? {};
   };
+  const pricing: PricingSettings = { ...DEFAULT_PRICING, ...val("pricing") };
+  // Each size preset falls back to its default (older rows have none).
+  pricing.sizePresets = Object.fromEntries(Object.entries(DEFAULT_PRICING.sizePresets).map(([k, d]) => [k, { ...d, ...(pricing.sizePresets?.[k as SizePreset] ?? {}) }])) as PricingSettings["sizePresets"];
   return {
-    pricing: { ...DEFAULT_PRICING, ...val("pricing") },
+    pricing,
     render: { ...DEFAULT_RENDER, ...val("render") },
+    web: { ...DEFAULT_WEB, ...val("web") },
   };
 }
 

@@ -20,8 +20,6 @@ async function ownRendering(renderingId: number) {
 }
 
 const optsSchema = z.object({
-  count: z.number().int().min(1).max(5),
-  doorState: z.enum(["open", "closed"]),
   aspect: z.enum(["square", "portrait"]),
   labeled: z.boolean(),
 });
@@ -47,9 +45,10 @@ export async function toggleFavoriteAction(renderingId: number) {
   revalidatePath(`/projects/${r.projectId}/renders`);
 }
 
+/** Deletes the whole pair (frees its slot). */
 export async function deleteRenderingAction(renderingId: number) {
   const { r } = await ownRendering(renderingId);
-  await db.update(renderings).set({ deletedAt: new Date(), favorite: false }).where(eq(renderings.id, renderingId));
+  await db.update(renderings).set({ deletedAt: new Date(), favorite: false }).where(and(eq(renderings.projectId, r.projectId), eq(renderings.batchId, r.batchId)));
   revalidatePath(`/projects/${r.projectId}/renders`);
 }
 

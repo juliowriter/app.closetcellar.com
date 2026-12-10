@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Submit } from "@/components/ui/submit";
 import type { AdminState } from "@/server/actions/admin";
-import type { PricingSettings } from "@/domain/types";
-import type { RenderSettings } from "@/server/settings";
+import { SIZE_PRESETS, type PricingSettings } from "@/domain/types";
+import type { RenderSettings, WebSettings } from "@/server/settings";
+import { CopyLink } from "@/components/ui/copy-link";
 
 function Num({ name, label, value, suffix, hint }: { name: string; label: string; value: number; suffix?: string; hint?: string }) {
   return (
@@ -19,6 +20,7 @@ function Num({ name, label, value, suffix, hint }: { name: string; label: string
 
 export function PricingForm({ s, action }: { s: PricingSettings; action: (st: AdminState, fd: FormData) => Promise<AdminState> }) {
   const t = useTranslations("admin.settings");
+  const ts = useTranslations("sizes");
   const [state, formAction] = useActionState(action, undefined);
   return (
     <form action={formAction} className="space-y-4">
@@ -40,6 +42,29 @@ export function PricingForm({ s, action }: { s: PricingSettings; action: (st: Ad
         <p className="font-semibold sm:col-span-2">{t("rackFit")}</p>
         <Num name="rackVerticalClearanceIn" label={t("rackVertical")} value={s.rackVerticalClearanceIn} suffix="in" hint={t("rackVerticalHelp")} />
         <Num name="rackWallClearanceIn" label={t("rackWall")} value={s.rackWallClearanceIn} suffix="in" hint={t("rackWallHelp")} />
+      </div>
+      <div className="card space-y-3 p-5">
+        <div><p className="font-semibold">{t("sizePresets")}</p><p className="hint">{t("sizePresetsHelp")}</p></div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-xs text-muted">
+              <th className="py-1 pr-2 font-medium">{t("sizePreset")}</th>
+              {(["widthIn", "depthIn", "heightIn", "doorWidthIn", "doorHeightIn"] as const).map((k) => <th key={k} className="px-1 py-1 font-medium">{t(`sp.${k}`)}</th>)}
+              <th className="px-1 py-1 font-medium">{t("sp.double")}</th>
+            </tr></thead>
+            <tbody>
+              {SIZE_PRESETS.map((p) => (
+                <tr key={p} className="border-t border-line">
+                  <td className="py-1.5 pr-2 font-medium">{ts(p)}</td>
+                  {(["widthIn", "depthIn", "heightIn", "doorWidthIn", "doorHeightIn"] as const).map((k) => (
+                    <td key={k} className="px-1 py-1.5"><input name={`sp_${p}_${k}`} inputMode="decimal" defaultValue={s.sizePresets[p][k]} aria-label={`${ts(p)} ${t(`sp.${k}`)}`} className="input w-16 px-2 py-1.5 text-sm" /></td>
+                  ))}
+                  <td className="px-1 py-1.5 text-center"><input type="checkbox" name={`sp_${p}_double`} defaultChecked={s.sizePresets[p].doorCount === 2} aria-label={`${ts(p)} ${t("sp.double")}`} className="size-4 accent-wine-600" /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <p className="hint">{t("minimumsNote")}</p>
       {state?.error && <p className="text-sm text-red-700">{t("error")} ({state.error})</p>}
@@ -66,9 +91,44 @@ export function RenderForm({ r, action }: { r: RenderSettings; action: (st: Admi
         <label className="label" htmlFor="promptTemplate">{t("template")}</label>
         <textarea key={r.promptTemplate} id="promptTemplate" name="promptTemplate" rows={16} defaultValue={r.promptTemplate} className="input font-mono text-xs leading-relaxed" />
         <p className="hint">{t("templateHelp")}</p>
-        <p className="font-mono text-[11px] text-muted">{"{wood_sides} {wood_back} {wood_ceiling} {racks} {layout} {door} {door_state} {lighting} {floor} {cooling} {style} {location}"}</p>
+        <p className="font-mono text-[11px] text-muted">{"{base} {wood_sides} {wood_back} {wood_ceiling} {racks} {layout} {door_count} {door} {door_state} {lighting} {floor} {cooling} {style} {location}"}</p>
       </div>
       {state?.error && <p className="text-sm text-red-700">{t(`errors.${state.error}`)}</p>}
+      {state?.ok && <p className="text-sm text-emerald-700">{t("saved")}</p>}
+      <Submit>{t("save")}</Submit>
+    </form>
+  );
+}
+
+export function WebForm({ w, users, link, action }: {
+  w: WebSettings; users: { id: number; name: string; email: string }[]; link: string;
+  action: (st: AdminState, fd: FormData) => Promise<AdminState>;
+}) {
+  const t = useTranslations("admin.settings.web");
+  const [state, formAction] = useActionState(action, undefined);
+  return (
+    <form action={formAction} className="card space-y-4 p-5">
+      <div>
+        <h2 className="h2">{t("title")}</h2>
+        <p className="text-sm text-muted">{t("help")}</p>
+      </div>
+      <CopyLink url={link} />
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input key={String(w.enabled)} type="checkbox" name="enabled" defaultChecked={w.enabled} className="size-5 accent-wine-600" />{t("enabled")}
+      </label>
+      <div>
+        <label className="label" htmlFor="leadOwnerUserId">{t("leadOwner")}</label>
+        <select key={String(w.leadOwnerUserId)} id="leadOwnerUserId" name="leadOwnerUserId" defaultValue={w.leadOwnerUserId ?? ""} className="input">
+          <option value="">{t("firstAdmin")}</option>
+          {users.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.email}</option>)}
+        </select>
+        <p className="hint">{t("leadOwnerHelp")}</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Num name="maxEstimatesPerIpPerDay" label={t("perIp")} value={w.maxEstimatesPerIpPerDay} />
+        <Num name="maxRenderPairsPerEmail30d" label={t("perEmail")} value={w.maxRenderPairsPerEmail30d} hint={t("perEmailHelp")} />
+      </div>
+      {state?.error && <p className="text-sm text-red-700">{t("error")}</p>}
       {state?.ok && <p className="text-sm text-emerald-700">{t("saved")}</p>}
       <Submit>{t("save")}</Submit>
     </form>

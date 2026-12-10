@@ -3,7 +3,7 @@
  * All measurements in inches; areas in sq ft; money in USD.
  */
 import type {
-  AddonCode, Measurements, PackageInfo, PriceItem, PricingSettings, QuoteLine, QuoteResult, RoundingRule, Selections, WallRacks,
+  AddonCode, Measurements, SizePreset, PackageInfo, PriceItem, PricingSettings, QuoteLine, QuoteResult, RoundingRule, Selections, WallRacks,
 } from "./types";
 
 export const DEFAULT_PRICING: PricingSettings = {
@@ -16,7 +16,27 @@ export const DEFAULT_PRICING: PricingSettings = {
   quoteValidityDays: 30,
   rackVerticalClearanceIn: 6,
   rackWallClearanceIn: 2,
+  // Placeholders; editable in Admin → Pricing.
+  sizePresets: {
+    xs: { widthIn: 24, depthIn: 24, heightIn: 84, doorWidthIn: 24, doorHeightIn: 80, doorCount: 1 },
+    s: { widthIn: 36, depthIn: 24, heightIn: 96, doorWidthIn: 28, doorHeightIn: 80, doorCount: 1 },
+    regular: { widthIn: 48, depthIn: 24, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80, doorCount: 1 },
+    m: { widthIn: 60, depthIn: 30, heightIn: 96, doorWidthIn: 32, doorHeightIn: 80, doorCount: 1 },
+    l: { widthIn: 72, depthIn: 30, heightIn: 96, doorWidthIn: 36, doorHeightIn: 80, doorCount: 1 },
+    xl: { widthIn: 96, depthIn: 30, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80, doorCount: 2 },
+  },
 };
+
+/** Measurements for a size preset (marked estimated); keeps notes/extra flags from `base`. */
+export function presetMeasurements(preset: SizePreset, s: PricingSettings, base: Measurements = {}): Measurements {
+  const d = (s.sizePresets ?? DEFAULT_PRICING.sizePresets)[preset] ?? DEFAULT_PRICING.sizePresets[preset];
+  const { lowSideHeightIn: _low, ...rest } = base;
+  void _low;
+  return { ...rest, ...d, sizePreset: preset, estimated: true };
+}
+
+/** Number of doors (1 unless double doors). */
+export const doorCount = (m: Measurements): 1 | 2 => (m.doorCount === 2 ? 2 : 1);
 
 export interface PricingInput {
   measurements: Measurements;
@@ -54,7 +74,8 @@ export function closetAreas(m: Measurements) {
   const sidesSqft = 2 * sqft(d, h);
   const backSqft = sqft(w, h);
   const ceilingSqft = sqft(w, d);
-  const doorWall = Math.max(0, sqft(w, h) - sqft(pos(m.doorWidthIn), pos(m.doorHeightIn)));
+  // Each door leaf is doorWidthIn wide; double doors open twice that.
+  const doorWall = Math.max(0, sqft(w, h) - doorCount(m) * sqft(pos(m.doorWidthIn), pos(m.doorHeightIn)));
   return {
     sidesSqft: r2(sidesSqft),
     backSqft: r2(backSqft),
@@ -156,7 +177,8 @@ export function priceQuote(input: PricingInput): QuoteResult {
   // 3. Fixed items
   const door = get(sel.doorId);
   if (door) {
-    add("door", door, 1, "unit");
+    const n = doorCount(m);
+    add("door", door, n, "unit", n === 2 ? "double" : undefined);
     if (pkg?.climate && !door.attrs.climateReady) warnings.push("door_not_climate");
   }
   // Climate cellars get a thermometer with the cooling system: no separate one.

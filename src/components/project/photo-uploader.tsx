@@ -6,26 +6,13 @@ import { useTranslations } from "next-intl";
 import { Camera, Loader2, Trash2, Star, ImagePlus } from "lucide-react";
 import { uploadPhotoAction, deletePhotoAction } from "@/server/actions/projects";
 import { cn } from "@/lib/utils";
+import { shrink } from "@/lib/shrink-image";
 
-const SHOTS = ["door", "inside", "left", "right", "ceiling", "other"] as const;
+const SHOTS = ["door", "door_open", "inside", "left", "right", "ceiling", "other"] as const;
+/** One photo each, same spot: the base of the closed / open renderings. */
+const SINGLE: readonly string[] = ["door", "door_open"];
 type Shot = (typeof SHOTS)[number];
 export interface PhotoView { id: number; shotType: Shot; url: string; thumb: string }
-
-/** Downscale on the phone before upload (big savings on mobile data). Falls back to the original file. */
-async function shrink(file: File, max = 2400): Promise<Blob> {
-  try {
-    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
-    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.type === "image/jpeg" && file.size < 3_000_000) return file;
-    const c = document.createElement("canvas");
-    c.width = Math.round(bmp.width * scale);
-    c.height = Math.round(bmp.height * scale);
-    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/jpeg", 0.88));
-  } catch {
-    return file;
-  }
-}
 
 export function PhotoUploader({ projectId, photos }: { projectId: number; photos: PhotoView[] }) {
   const t = useTranslations("photos");
@@ -45,7 +32,7 @@ export function PhotoUploader({ projectId, photos }: { projectId: number; photos
       fd.set("file", new File([blob], "photo.jpg", { type: blob.type || "image/jpeg" }));
       const r = await uploadPhotoAction(projectId, fd);
       if (!r.ok) { setError(t(`errors.${r.error ?? "bad_upload"}`)); break; }
-      if (shot === "door") break;
+      if (SINGLE.includes(shot)) break;
     }
     setBusy(null);
     start(() => router.refresh());
@@ -55,12 +42,12 @@ export function PhotoUploader({ projectId, photos }: { projectId: number; photos
     <div className="space-y-3">
       {SHOTS.map((shot) => {
         const list = photos.filter((p) => p.shotType === shot);
-        const required = shot === "door";
+        const required = SINGLE.includes(shot);
         return (
           <div key={shot} className={cn("card p-4", required && "border-gold-300")}>
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
-                <p className="flex items-center gap-1.5 font-semibold">{required && <Star className="size-4 fill-gold-500 text-gold-500" />}{t(`shots.${shot}`)}{required && <span className="text-xs font-normal text-gold-600">· {t("required")}</span>}</p>
+                <p className="flex items-center gap-1.5 font-semibold">{required && <Star className="size-4 fill-gold-500 text-gold-500" />}{t(`shots.${shot}`)}{required && <span className="text-xs font-normal text-gold-600">· {t("recommended")}</span>}</p>
                 <p className="text-xs text-muted">{t(`help.${shot}`)}</p>
               </div>
               <div className="flex shrink-0 gap-1.5">

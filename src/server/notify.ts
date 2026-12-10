@@ -3,7 +3,7 @@ import { db } from "./db";
 import { notifications, users } from "./db/schema";
 import { emailLayout, esc, sendEmail } from "./email";
 
-export type NotifyType = "client_change" | "client_accept" | "client_view" | "render_done" | "render_failed";
+export type NotifyType = "client_change" | "client_accept" | "client_view" | "render_done" | "render_failed" | "web_lead" | "visit_request";
 
 export async function notify(userId: number, projectId: number | null, type: NotifyType, data: Record<string, unknown> = {}) {
   await db.insert(notifications).values({ userId, projectId, type, data });
@@ -24,3 +24,9 @@ export async function emailSeller(userId: number, subject: Record<string, string
 }
 
 export { esc };
+
+/** Active admins (fallback owners for web leads). */
+export async function activeAdminIds(): Promise<number[]> {
+  const rows = await db.select({ id: users.id }).from(users).where(and(eq(users.role, "admin"), eq(users.active, true)));
+  return rows.map((r) => r.id);
+}

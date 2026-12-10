@@ -52,7 +52,7 @@
  "catalogType": {
   "wood": "Wood",
   "rack": "Racks",
-  "display": "Thermometers",
+  "display": "Thermometers + Hygrometers",
   "door": "Doors",
   "lighting": "Lighting",
   "cooling": "Cooling units",
@@ -75,7 +75,12 @@
   "empty": "No projects yet. Start one at the client's home.",
   "noQuote": "No quote yet",
   "newTitle": "New project",
-  "newHelp": "Client details first. Photos and measurements come next."
+  "newHelp": "Client details first. Photos and measurements come next.",
+  "badges": {
+   "web": "Web",
+   "visit": "Visit requested",
+   "estimated": "Standard size"
+  }
  },
  "project": {
   "bottles": "{n} bottles",
@@ -104,10 +109,19 @@
   "errors": {
    "missing_name": "Enter the client's name.",
    "bad_email": "That email doesn't look right."
+  },
+  "emailWarn": {
+   "typo": "Check this email: it looks like a typo.",
+   "disposable": "This looks like a temporary email address.",
+   "syntax": "This email address isn't valid.",
+   "no_mx": "This email domain can't receive mail.",
+   "suspicious_mx": "This email address may not receive mail.",
+   "undeliverable": "This mailbox doesn't seem to exist.",
+   "didYouMean": "Did you mean {email}?"
   }
  },
  "photos": {
-  "intro": "Take 2–6 photos. The straight-on door photo is the base for the renderings: stand back, hold the phone level and include the whole door frame.",
+  "intro": "Take the two door photos from the same spot: one with the door closed, one with it open. They are the base for the closed and open renderings, and the client sees them side by side. Stand back, hold the phone level, include the whole door frame. No photos? Renderings use our template images.",
   "required": "required",
   "take": "Take photo",
   "retake": "Retake",
@@ -116,7 +130,8 @@
   "confirmDelete": "Delete this photo?",
   "next": "Next: measurements",
   "shots": {
-   "door": "Door, straight on",
+   "door": "Door closed, straight on",
+   "door_open": "Door open, same spot",
    "inside": "Inside, from the doorway",
    "left": "Left wall",
    "right": "Right wall",
@@ -124,7 +139,8 @@
    "other": "Other details"
   },
   "help": {
-   "door": "From the room, centered on the closet door, whole frame visible. Door open or closed.",
+   "door": "From the room, centered on the closet door, whole frame visible, door closed.",
+   "door_open": "Same spot and framing as the closed photo, with the door open.",
    "inside": "Stand in the doorway and capture the back wall.",
    "left": "The full left side wall.",
    "right": "The full right side wall.",
@@ -136,7 +152,8 @@
    "too_big": "That file is too large (max 25 MB).",
    "too_many": "Up to 8 photos per project.",
    "bad_image": "That file isn't a supported image. Try a JPEG or PNG."
-  }
+  },
+  "recommended": "recommended"
  },
  "measure": {
   "closet": "Closet (inches)",
@@ -162,8 +179,16 @@
   "floorArea": "Floor",
   "volume": "Volume",
   "errors": {
-   "bad_number": "Use numbers only, e.g. 36 or 36.5."
-  }
+   "bad_number": "Use numbers only, e.g. 36 or 36.5.",
+   "pick_size": "Pick a size."
+  },
+  "mode": {
+   "measured": "I have measurements",
+   "preset": "Use a standard size"
+  },
+  "presetTitle": "Closet size",
+  "presetHelp": "The quote is an estimate until the closet is measured on site.",
+  "doubleDoors": "Double doors (two door leaves; the door width above is per leaf)"
  },
  "package": {
   "intro": "Pick a package. It fills in sensible defaults that you can change in the next step.",
@@ -203,7 +228,7 @@
   "door": "Door",
   "climateReady": "Climate-ready",
   "notClimate": "Not climate-rated",
-  "display": "Thermometer",
+  "display": "Thermometer + Hygrometer",
   "lighting": "Lighting",
   "none": "None",
   "floor": "Floor",
@@ -252,7 +277,7 @@
    "laminate": "Wood laminate",
    "rack": "Racks",
    "door": "Door",
-   "display": "Thermometer",
+   "display": "Thermometer + Hygrometer",
    "lighting": "Lighting",
    "cooling": "Cooling",
    "insulation": "Insulation and vapor barrier",
@@ -278,14 +303,13 @@
   },
   "accepted": "accepted",
   "editOptions": "Edit options",
-  "next": "Next: renderings"
+  "next": "Next: renderings",
+  "doubleDoor": "Double doors (×2)"
  },
  "renders": {
   "title": "Renderings",
-  "help": "Your door photo plus the chosen options become images of this closet as a finished cellar.",
-  "quota": "{used} of {max} used on this project",
-  "count": "How many images",
-  "door": "Door",
+  "help": "Each pair shows the finished cellar with the door closed and with the door open, made from the matching door photo.",
+  "quota": "{used} of {max} pairs used on this project",
   "format": "Format",
   "doorState": {
    "closed": "Door closed",
@@ -300,31 +324,33 @@
   "styleOff": "No style reference",
   "change": "Change",
   "pickStyle": "Pick one",
-  "generate": "{n, plural, one {Generate 1 image} other {Generate # images}}",
   "queued": "Waiting…",
   "running": "Rendering… about a minute",
   "failed": "Rendering failed",
   "favorite": "Favorite",
   "download": "Download",
-  "regenerate": "Regenerate",
+  "regenerate": "Regenerate pair",
   "delete": "Delete",
-  "confirmDelete": "Delete this rendering?",
+  "confirmDelete": "Delete this pair of renderings?",
   "saveToLibrary": "Save to library",
   "savedToLibrary": "Saved to the reference library.",
   "needConsent": "Needs the client's permission (Client step)",
-  "noDoor": "No door photo",
-  "needDoor": "Renderings need the straight-on door photo.",
   "addPhoto": "Add it",
   "favoritesNote": "The client's quote shows your favorites. With no favorites, it shows every finished rendering.",
   "next": "Next: send",
   "errors": {
-   "no_door_photo": "Add the straight-on door photo first.",
    "monthly_cap": "Monthly rendering budget reached. Ask the admin to raise it.",
    "project_max": "This project has reached its rendering limit. Delete one to make room.",
    "not_found": "Not found.",
    "no_consent": "The client hasn't allowed library use.",
-   "not_ready": "That rendering isn't finished."
-  }
+   "not_ready": "That rendering isn't finished.",
+   "no_base_image": "No door photo and no template image in the library. Add the door photos."
+  },
+  "generatePair": "Generate pair (door closed + open)",
+  "pair": "Rendering pair",
+  "usesOtherPhoto": "Uses the other door photo",
+  "usesTemplate": "No photo: uses a template image",
+  "templateNote": "No door photos yet, so renderings start from one of our template images. Add the door photos for renderings of this exact closet."
  },
  "send": {
   "notLocked": "The quote is {total}. Lock it to share: the prices are saved so later catalog changes never alter it.",
@@ -379,7 +405,9 @@
   "client_accept": "{client} accepted the quote ({total}).",
   "client_view": "{client} opened the quote.",
   "render_done": "Renderings ready.",
-  "render_failed": "A rendering failed."
+  "render_failed": "A rendering failed.",
+  "web_lead": "New web estimate: {client}, {total}.",
+  "visit_request": "{client} asked for a measurement visit."
  },
  "account": {
   "title": "Account",
@@ -400,7 +428,11 @@
   "role": {
    "admin": "Admin",
    "seller": "Seller"
-  }
+  },
+  "webLink": "Your self-service estimate link",
+  "webLinkHelp": "Clients who use this link become your leads.",
+  "webLinkCreate": "Create my link",
+  "webShare": "Design your wine cellar and see the price:"
  },
  "admin": {
   "title": "Admin",
@@ -537,7 +569,7 @@
     "rackId": "Rack",
     "rackLayout": "Rack layout",
     "doorId": "Door",
-    "displayId": "Thermometer",
+    "displayId": "Thermometer + Hygrometer",
     "lightingId": "Lighting",
     "floor": "Floor",
     "addons": "Add-ons"
@@ -590,7 +622,32 @@
    "minimumsNote": "Package minimums are set on each package. Sales tax is not charged in v1.",
    "save": "Save",
    "saved": "Saved.",
-   "error": "Check the values"
+   "error": "Check the values",
+   "sizePresets": "Standard sizes",
+   "sizePresetsHelp": "Used when a client or seller picks a size instead of measuring. Inches. Double doors price the door ×2; the door width is per door.",
+   "sizePreset": "Size",
+   "sp": {
+    "widthIn": "Width",
+    "depthIn": "Depth",
+    "heightIn": "Height",
+    "doorWidthIn": "Door W",
+    "doorHeightIn": "Door H",
+    "double": "Double doors"
+   },
+   "web": {
+    "title": "Web estimates",
+    "help": "Public page where clients build their own estimate. Images are made only after they give a verified email and phone.",
+    "enabled": "Accept web estimates",
+    "leadOwner": "New leads go to",
+    "firstAdmin": "First admin",
+    "leadOwnerHelp": "Sellers' own links (Account page) send leads to that seller instead.",
+    "perIp": "Estimates per connection per day",
+    "perEmail": "Image pairs per email per 30 days",
+    "perEmailHelp": "0 = never make images automatically; the seller makes them.",
+    "saved": "Saved",
+    "error": "Check the numbers and the user.",
+    "save": "Save"
+   }
   },
   "rendering": {
    "title": "Rendering",
@@ -601,7 +658,7 @@
    "costPerImage": "Cost per image",
    "costHelp": "Logged for each image and used for the monthly cap.",
    "monthlyCap": "Monthly cap",
-   "maxPerProject": "Max per project",
+   "maxPerProject": "Max image pairs per project",
    "labelText": "Label text",
    "template": "Prompt template",
    "templateHelp": "Placeholders are filled from the chosen options. The fixed rules are always added.",
@@ -642,7 +699,10 @@
    "saved": "Saved ✓",
    "errors": {
     "no_files": "Choose at least one image."
-   }
+   },
+   "template": "Use as render template",
+   "size": "Closet size",
+   "templateHelp": "Render templates are the base image when a client has no photos of their closet. Mark a few front-facing closet photos (door visible) and set their size."
   },
   "users": {
    "title": "Users",
@@ -677,5 +737,20 @@
   "title": "Something went wrong",
   "body": "Reload the page and try again. If it keeps happening, tell your admin.",
   "reload": "Reload page"
+ },
+ "sizes": {
+  "xs": "Very small",
+  "s": "Small",
+  "regular": "Regular",
+  "m": "Medium",
+  "l": "Large",
+  "xl": "Very large (double doors)",
+  "approx": "About {w} × {d} × {h} in",
+  "doubleDoors": "Double doors"
+ },
+ "common": {
+  "copy": "Copy",
+  "copied": "Copied",
+  "open": "Open"
  }
 }

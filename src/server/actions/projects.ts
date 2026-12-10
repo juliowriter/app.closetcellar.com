@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
+import { checkEmail } from "../email-check";
 import { clients, photos, projects, quoteEvents, STATUSES, LOCATIONS, SHOT_TYPES } from "../db/schema";
 import { sessionOrThrow } from "../auth/require";
 import type { Session } from "../auth/session";
@@ -16,7 +17,8 @@ import { newSlug } from "../ids";
 import { putImage } from "../storage";
 import { sendEmail } from "../email";
 import { quoteEmail } from "../quote-email";
-import type { Measurements, Selections } from "@/domain/types";
+import { SIZE_PRESETS, type Measurements, type Selections } from "@/domain/types";
+import { presetMeasurements } from "@/domain/pricing";
 
 const LANGS = ["en", "pt", "es"] as const;
 
@@ -82,8 +84,8 @@ export async function uploadPhotoAction(projectId: number, fd: FormData): Promis
   if (existing.length >= 8) return { ok: false, error: "too_many" };
   try {
     const img = await putImage(`photos/${projectId}`, Buffer.from(await file.arrayBuffer()));
-    // Only one straight-on door photo: replacing it keeps renderings consistent.
-    if (shot.data === "door") await db.delete(photos).where(and(eq(photos.projectId, projectId), eq(photos.shotType, "door")));
+    // One door-closed and one door-open photo: replacing keeps renderings consistent.
+    if (shot.data === "door" || shot.data === "door_open") await db.delete(photos).where(and(eq(photos.projectId, projectId), eq(photos.shotType, shot.data)));
     await db.insert(photos).values({ projectId, shotType: shot.data, fileKey: img.fileKey, thumbKey: img.thumbKey, width: img.width, height: img.height });
   } catch (e) {
     console.error("[photo] upload failed", e);
@@ -108,7 +110,15 @@ export async function saveMeasurementsAction(projectId: number, _: ActionState, 
     floorType: z.string().trim().max(80).optional(), notes: z.string().trim().max(2000).optional(),
   }).safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: "bad_number" };
-  const m: Measurements = { ...p.data, outletNearby: fd.get("outletNearby") === "on", shelvingToRemove: fd.get("shelvingToRemove") === "on" };
+  const site = { floorType: p.data.floorType, notes: p.data.notes, outletNearby: fd.get("outletNearby") === "on", shelvingToRemove: fd.get("shelvingToRemove") === "on" };
+  let m: Measurements;
+  if (fd.get("mode") === "preset") {
+    const preset = z.enum(SIZE_PRESETS).safeParse(fd.get("sizePreset"));
+    if (!preset.success) return { error: "pick_size" };
+    m = presetMeasurements(preset.data, (await getSettings()).pricing, site);
+  } else {
+    m = { ...p.data, ...site, doorCount: fd.get("doubleDoors") === "on" ? 2 : 1 };
+  }
   await db.update(projects).set({ measurements: m }).where(eq(projects.id, projectId));
   touch(projectId);
   if (fd.get("next")) redirect(`/projects/${projectId}/package`);
@@ -215,3 +225,12 @@ export async function deleteProjectAction(projectId: number) {
   redirect("/projects");
 }
 
+
+/** Seller-side email check for a client (warning only; the seller can still save). */
+export async function checkClientEmailAction(email: string): Promise<{ ok: boolean; reason?: string; suggestion?: string }> {
+  await sessionOrThrow();
+  const e = String(email ?? "").trim();
+  if (!e) return { ok: true };
+  const r = await checkEmail(e);
+  return r.ok ? { ok: true } : { ok: false, reason: r.reason, suggestion: r.suggestion };
+}

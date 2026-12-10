@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Submit } from "@/components/ui/submit";
+import { EmailField } from "./email-field";
 import type { ActionState } from "@/server/actions/projects";
 
 const LOCATIONS = ["hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"] as const;
@@ -23,7 +24,7 @@ export function ClientForm({ action, initial = {}, isNew }: Props) {
         <div><label className="label" htmlFor="name">{t("name")} *</label><input id="name" name="name" required defaultValue={initial.name} className="input" autoComplete="off" /></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="label" htmlFor="phone">{t("phone")}</label><input id="phone" name="phone" type="tel" defaultValue={initial.phone ?? ""} className="input" placeholder="+1 407 555 0100" /></div>
-          <div><label className="label" htmlFor="email">{t("email")}</label><input id="email" name="email" type="email" defaultValue={initial.email ?? ""} className="input" /></div>
+          <EmailField label={t("email")} defaultValue={initial.email ?? ""} />
         </div>
         <div><label className="label" htmlFor="address">{t("address")}</label><input id="address" name="address" defaultValue={initial.address ?? ""} className="input" /></div>
         <div>

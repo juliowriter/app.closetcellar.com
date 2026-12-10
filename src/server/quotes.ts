@@ -6,6 +6,7 @@ import { getProject, liveQuote, normQuote, type ClientRow, type ProjectRow } fro
 import { listCatalog, toPriceItem } from "./catalog";
 import { notify, emailSeller } from "./notify";
 import { enqueue } from "@/worker/queue";
+import { ESTIMATE_TERMS_VERSION } from "@/i18n/quote-copy";
 import { applyChangeToSelections, clientOptions, repriceForClient, type ClientChange } from "@/domain/client-change";
 
 export { clientOptions, type ClientChange };
@@ -15,7 +16,16 @@ export { clientOptions, type ClientChange };
  * version already matches it. Returns the version that the client link shows.
  */
 export async function finalizeQuote(projectId: number, s: Session) {
-  const { project } = await getProject(projectId, s);
+  const { project } = await getProject(projectId, s); // access check
+  return lockQuote(project);
+}
+
+/**
+ * Snapshots the live price as the next quote version (no-op if nothing changed) and marks the project sent.
+ * No access check: callers must have checked (seller session) or created the project (self-service estimate).
+ */
+export async function lockQuote(project: ProjectRow) {
+  const projectId = project.id;
   const { fullResult, snapshot, pricing } = await liveQuote(project, { admin: true });
   const last = await latestQuote(projectId);
   const same = last && last.sentAt && Number(last.total) === fullResult.total &&
@@ -47,7 +57,7 @@ export async function clientCatalog() {
 export async function applyClientChange(project: ProjectRow, client: ClientRow, change: ClientChange) {
   const last = await latestQuote(project.id);
   if (!last?.sentAt) throw new Error("not_sent");
-  if (project.status !== "sent") throw new Error("locked");
+  if (project.status !== "sent" || project.source === "web") throw new Error("locked");
   const { all, active } = await clientCatalog();
   const opts = clientOptions(active, all, last.snapshot.selections, last.snapshot);
   if (!opts[change.kind].some((i) => i.id === change.itemId)) throw new Error("not_allowed");
@@ -70,12 +80,13 @@ export async function applyClientChange(project: ProjectRow, client: ClientRow, 
 export async function acceptQuote(project: ProjectRow, client: ClientRow) {
   const last = await latestQuote(project.id);
   if (!last?.sentAt) throw new Error("not_sent");
+  if (project.source === "web") throw new Error("estimate_only"); // self-service estimates ask for a visit instead
   if (project.status !== "sent") return last;
   if (last.validUntil && last.validUntil < new Date()) throw new Error("expired");
   await db.update(quotes).set({ acceptedAt: new Date() }).where(eq(quotes.id, last.id));
   await db.update(projects).set({ status: "accepted" }).where(eq(projects.id, project.id));
   const data = { version: last.version, total: Number(last.total), client: client.name };
-  await db.insert(quoteEvents).values({ projectId: project.id, type: "accepted", data });
+  await db.insert(quoteEvents).values({ projectId: project.id, type: "accepted", data: { ...data, termsVersion: ESTIMATE_TERMS_VERSION } });
   await notify(project.sellerId, project.id, "client_accept", data);
   const total = `$${Number(last.total).toLocaleString("en-US")}`;
   await emailSeller(project.sellerId,
@@ -93,5 +104,6 @@ export async function recordView(project: ProjectRow, client: ClientRow) {
   if (recent) return;
   const [any] = await db.select({ id: quoteEvents.id }).from(quoteEvents).where(and(eq(quoteEvents.projectId, project.id), eq(quoteEvents.type, "viewed"))).limit(1);
   await db.insert(quoteEvents).values({ projectId: project.id, type: "viewed", data: {} });
-  if (!any) await notify(project.sellerId, project.id, "client_view", { client: client.name });
+  // Web estimates: the client opens it right after creating it; the seller already got a "web_lead" alert.
+  if (!any && project.source !== "web") await notify(project.sellerId, project.id, "client_view", { client: client.name });
 }

@@ -52,7 +52,7 @@
  "catalogType": {
   "wood": "Maderas",
   "rack": "Racks",
-  "display": "Termómetros",
+  "display": "Termómetros + Higrómetros",
   "door": "Puertas",
   "lighting": "Iluminación",
   "cooling": "Enfriamiento",
@@ -75,7 +75,12 @@
   "empty": "Aún no hay proyectos. Empieza uno en casa del cliente.",
   "noQuote": "Sin cotización",
   "newTitle": "Nuevo proyecto",
-  "newHelp": "Primero los datos del cliente. Fotos y medidas vienen después."
+  "newHelp": "Primero los datos del cliente. Fotos y medidas vienen después.",
+  "badges": {
+   "web": "Web",
+   "visit": "Visita solicitada",
+   "estimated": "Tamaño estándar"
+  }
  },
  "project": {
   "bottles": "{n} botellas",
@@ -104,10 +109,19 @@
   "errors": {
    "missing_name": "Escribe el nombre del cliente.",
    "bad_email": "Ese correo no parece válido."
+  },
+  "emailWarn": {
+   "typo": "Revisa este correo: parece tener un error.",
+   "disposable": "Parece un correo temporal.",
+   "syntax": "Este correo no es válido.",
+   "no_mx": "Este dominio no recibe correos.",
+   "suspicious_mx": "Este correo puede no recibir mensajes.",
+   "undeliverable": "Este buzón parece no existir.",
+   "didYouMean": "¿Quisiste decir {email}?"
   }
  },
  "photos": {
-  "intro": "Toma de 2 a 6 fotos. La foto de frente de la puerta es la base de las imágenes: aléjate, sostén el teléfono derecho e incluye todo el marco.",
+  "intro": "Toma las dos fotos de la puerta desde el mismo lugar: una con la puerta cerrada y otra abierta. Son la base de las imágenes con puerta cerrada y abierta, y el cliente las ve lado a lado. Aléjate, sostén el teléfono derecho e incluye todo el marco. ¿Sin fotos? Las imágenes usan nuestras plantillas.",
   "required": "obligatoria",
   "take": "Tomar foto",
   "retake": "Repetir",
@@ -116,7 +130,8 @@
   "confirmDelete": "¿Borrar esta foto?",
   "next": "Siguiente: medidas",
   "shots": {
-   "door": "Puerta, de frente",
+   "door": "Puerta cerrada, de frente",
+   "door_open": "Puerta abierta, mismo lugar",
    "inside": "Interior, desde la puerta",
    "left": "Pared izquierda",
    "right": "Pared derecha",
@@ -124,7 +139,8 @@
    "other": "Otros detalles"
   },
   "help": {
-   "door": "Desde la habitación, centrada en la puerta del clóset, con todo el marco. Puerta abierta o cerrada.",
+   "door": "Desde la habitación, centrado en la puerta del clóset, marco completo visible, puerta cerrada.",
+   "door_open": "Mismo lugar y encuadre que la foto cerrada, con la puerta abierta.",
    "inside": "Párate en la puerta y fotografía la pared del fondo.",
    "left": "Toda la pared lateral izquierda.",
    "right": "Toda la pared lateral derecha.",
@@ -136,7 +152,8 @@
    "too_big": "Archivo demasiado grande (máx. 25 MB).",
    "too_many": "Hasta 8 fotos por proyecto.",
    "bad_image": "Formato de imagen no compatible. Prueba JPEG o PNG."
-  }
+  },
+  "recommended": "recomendado"
  },
  "measure": {
   "closet": "Clóset (pulgadas)",
@@ -162,8 +179,16 @@
   "floorArea": "Piso",
   "volume": "Volumen",
   "errors": {
-   "bad_number": "Usa solo números, p. ej. 36 o 36.5."
-  }
+   "bad_number": "Usa solo números, p. ej. 36 o 36.5.",
+   "pick_size": "Elige un tamaño."
+  },
+  "mode": {
+   "measured": "Tengo las medidas",
+   "preset": "Usar un tamaño estándar"
+  },
+  "presetTitle": "Tamaño del clóset",
+  "presetHelp": "La cotización es un estimado hasta medir el clóset en el lugar.",
+  "doubleDoors": "Puerta doble (dos hojas; el ancho de arriba es por hoja)"
  },
  "package": {
   "intro": "Elige un paquete. Llena opciones predeterminadas que puedes cambiar en el siguiente paso.",
@@ -203,7 +228,7 @@
   "door": "Puerta",
   "climateReady": "Apta para climatización",
   "notClimate": "No apta para climatización",
-  "display": "Termómetro",
+  "display": "Termómetro + Higrómetro",
   "lighting": "Iluminación",
   "none": "Ninguno",
   "floor": "Piso",
@@ -252,7 +277,7 @@
    "laminate": "Laminado de madera",
    "rack": "Racks",
    "door": "Puerta",
-   "display": "Termómetro",
+   "display": "Termómetro + Higrómetro",
    "lighting": "Iluminación",
    "cooling": "Enfriamiento",
    "insulation": "Aislamiento y barrera de vapor",
@@ -278,14 +303,13 @@
   },
   "accepted": "aceptada",
   "editOptions": "Editar opciones",
-  "next": "Siguiente: imágenes"
+  "next": "Siguiente: imágenes",
+  "doubleDoor": "Puerta doble (×2)"
  },
  "renders": {
   "title": "Imágenes",
-  "help": "La foto de la puerta y las opciones elegidas se convierten en imágenes de este clóset como cava terminada.",
-  "quota": "{used} de {max} usadas en este proyecto",
-  "count": "Cuántas imágenes",
-  "door": "Puerta",
+  "help": "Cada par muestra la cava terminada con la puerta cerrada y con la puerta abierta, hecha a partir de la foto correspondiente.",
+  "quota": "{used} de {max} pares usados en este proyecto",
   "format": "Formato",
   "doorState": {
    "closed": "Puerta cerrada",
@@ -300,31 +324,33 @@
   "styleOff": "Sin referencia de estilo",
   "change": "Cambiar",
   "pickStyle": "Elegir",
-  "generate": "{n, plural, one {Generar 1 imagen} other {Generar # imágenes}}",
   "queued": "En cola…",
   "running": "Generando… cerca de un minuto",
   "failed": "Falló la imagen",
   "favorite": "Favorita",
   "download": "Descargar",
-  "regenerate": "Generar de nuevo",
+  "regenerate": "Generar par de nuevo",
   "delete": "Borrar",
-  "confirmDelete": "¿Borrar esta imagen?",
+  "confirmDelete": "¿Eliminar este par de imágenes?",
   "saveToLibrary": "Guardar en la galería",
   "savedToLibrary": "Guardada en la galería de referencia.",
   "needConsent": "Requiere el permiso del cliente (paso Cliente)",
-  "noDoor": "Sin foto de la puerta",
-  "needDoor": "Las imágenes necesitan la foto de frente de la puerta.",
   "addPhoto": "Agregarla",
   "favoritesNote": "La cotización del cliente muestra tus favoritas. Sin favoritas, muestra todas las imágenes terminadas.",
   "next": "Siguiente: enviar",
   "errors": {
-   "no_door_photo": "Agrega primero la foto de frente de la puerta.",
    "monthly_cap": "Se alcanzó el presupuesto mensual de imágenes. Pide al admin que lo aumente.",
    "project_max": "Este proyecto alcanzó su límite de imágenes. Borra una para liberar espacio.",
    "not_found": "No encontrado.",
    "no_consent": "El cliente no autorizó el uso en la galería.",
-   "not_ready": "Esa imagen aún no está lista."
-  }
+   "not_ready": "Esa imagen aún no está lista.",
+   "no_base_image": "Sin foto de la puerta ni plantilla en la biblioteca. Agrega las fotos de la puerta."
+  },
+  "generatePair": "Generar par (puerta cerrada + abierta)",
+  "pair": "Par de imágenes",
+  "usesOtherPhoto": "Usa la otra foto de la puerta",
+  "usesTemplate": "Sin foto: usa una imagen plantilla",
+  "templateNote": "Aún no hay fotos de la puerta, así que las imágenes parten de una de nuestras plantillas. Agrega las fotos de la puerta para imágenes de este clóset."
  },
  "send": {
   "notLocked": "La cotización es de {total}. Fíjala para compartirla: los precios se guardan y los cambios futuros del catálogo no la alteran.",
@@ -379,7 +405,9 @@
   "client_accept": "{client} aceptó la cotización ({total}).",
   "client_view": "{client} abrió la cotización.",
   "render_done": "Imágenes listas.",
-  "render_failed": "Falló una imagen."
+  "render_failed": "Falló una imagen.",
+  "web_lead": "Nuevo estimado web: {client}, {total}.",
+  "visit_request": "{client} pidió una visita de medición."
  },
  "account": {
   "title": "Cuenta",
@@ -400,7 +428,11 @@
   "role": {
    "admin": "Admin",
    "seller": "Vendedor"
-  }
+  },
+  "webLink": "Tu enlace de estimado en línea",
+  "webLinkHelp": "Los clientes que usen este enlace serán tus leads.",
+  "webLinkCreate": "Crear mi enlace",
+  "webShare": "Diseña tu cava y ve el precio:"
  },
  "admin": {
   "title": "Admin",
@@ -537,7 +569,7 @@
     "rackId": "Rack",
     "rackLayout": "Distribución de racks",
     "doorId": "Puerta",
-    "displayId": "Termómetro",
+    "displayId": "Termómetro + Higrómetro",
     "lightingId": "Iluminación",
     "floor": "Piso",
     "addons": "Adicionales"
@@ -590,7 +622,32 @@
    "minimumsNote": "Los mínimos se definen en cada paquete. En la v1 no se cobra impuesto sobre ventas.",
    "save": "Guardar",
    "saved": "Guardado.",
-   "error": "Revisa los valores"
+   "error": "Revisa los valores",
+   "sizePresets": "Tamaños estándar",
+   "sizePresetsHelp": "Se usan cuando el cliente o vendedor elige un tamaño en vez de medir. En pulgadas. La puerta doble cobra la puerta ×2; el ancho es por hoja.",
+   "sizePreset": "Tamaño",
+   "sp": {
+    "widthIn": "Ancho",
+    "depthIn": "Prof.",
+    "heightIn": "Alto",
+    "doorWidthIn": "Puerta An",
+    "doorHeightIn": "Puerta Al",
+    "double": "Puerta doble"
+   },
+   "web": {
+    "title": "Estimados web",
+    "help": "Página pública donde el cliente arma su propio estimado. Las imágenes se generan solo después de que da un correo y teléfono verificados.",
+    "enabled": "Aceptar estimados web",
+    "leadOwner": "Los nuevos leads van a",
+    "firstAdmin": "Primer admin",
+    "leadOwnerHelp": "El enlace propio de cada vendedor (página Cuenta) le envía los leads a él.",
+    "perIp": "Estimados por conexión por día",
+    "perEmail": "Pares de imágenes por correo cada 30 días",
+    "perEmailHelp": "0 = nunca generar imágenes automáticamente; el vendedor las genera.",
+    "saved": "Guardado",
+    "error": "Revisa los números y el usuario.",
+    "save": "Guardar"
+   }
   },
   "rendering": {
    "title": "Imágenes",
@@ -601,7 +658,7 @@
    "costPerImage": "Costo por imagen",
    "costHelp": "Se registra en cada imagen y se usa para el límite mensual.",
    "monthlyCap": "Límite mensual",
-   "maxPerProject": "Máx. por proyecto",
+   "maxPerProject": "Máx. de pares de imágenes por proyecto",
    "labelText": "Texto de la etiqueta",
    "template": "Plantilla del prompt",
    "templateHelp": "Los campos se llenan con las opciones elegidas. Las reglas fijas siempre se agregan.",
@@ -642,7 +699,10 @@
    "saved": "Guardado ✓",
    "errors": {
     "no_files": "Elige al menos una imagen."
-   }
+   },
+   "template": "Usar como plantilla de imagen",
+   "size": "Tamaño del clóset",
+   "templateHelp": "Las plantillas son la imagen base cuando el cliente no tiene fotos de su clóset. Marca algunas fotos de clósets de frente (puerta visible) e indica el tamaño."
   },
   "users": {
    "title": "Usuarios",
@@ -677,5 +737,20 @@
   "title": "Algo salió mal",
   "body": "Recarga la página e inténtalo de nuevo. Si sigue pasando, avisa al admin.",
   "reload": "Recargar página"
+ },
+ "sizes": {
+  "xs": "Muy pequeño",
+  "s": "Pequeño",
+  "regular": "Estándar",
+  "m": "Mediano",
+  "l": "Grande",
+  "xl": "Muy grande (puerta doble)",
+  "approx": "Aprox. {w} × {d} × {h} pulg",
+  "doubleDoors": "Puerta doble"
+ },
+ "common": {
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "open": "Abrir"
  }
 }

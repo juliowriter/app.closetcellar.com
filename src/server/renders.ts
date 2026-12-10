@@ -1,8 +1,8 @@
 /**
- * Renderings: the client's straight-on door photo + chosen options → Replicate image model.
+ * Renderings, always in pairs (door closed + door open): the matching closet photo (or a library template) + chosen options → Replicate image model.
  * Requests are queued as `render` jobs; the worker calls Replicate, stores the image, logs cost.
  */
-import { and, eq, gte, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
 import sharp from "sharp";
 import { db } from "./db";
 import { photos, projects, referenceImages, renderings } from "./db/schema";
@@ -12,9 +12,13 @@ import { allPriceItems, getPackage } from "./catalog";
 import { normProject } from "./projects";
 import { newId } from "./ids";
 import { buildPrompt } from "@/domain/prompt";
+import { doorCount } from "@/domain/pricing";
+import { pickTemplate } from "./library";
 import { enqueue } from "@/worker/queue";
 
-export type RenderOptions = { count: number; doorState: "open" | "closed"; aspect: "square" | "portrait"; labeled: boolean };
+/** Every request makes a pair: one image with the door closed and one with it open. */
+export type RenderOptions = { aspect: "square" | "portrait"; labeled: boolean };
+export const DOOR_STATES = ["closed", "open"] as const;
 
 export async function monthSpendUsd() {
   const start = new Date(); start.setUTCDate(1); start.setUTCHours(0, 0, 0, 0);
@@ -23,65 +27,84 @@ export async function monthSpendUsd() {
   return Number(r?.total ?? 0);
 }
 
-/** Active renderings (not deleted, not failed) count toward the per-project maximum. */
-export async function projectRenderCount(projectId: number) {
-  const [r] = await db.select({ n: sql<number>`COUNT(*)` }).from(renderings)
+/** Pairs (batches) with at least one active rendering (not deleted, not failed) count toward the per-project maximum. */
+export async function projectPairCount(projectId: number) {
+  const [r] = await db.select({ n: sql<number>`COUNT(DISTINCT ${renderings.batchId})` }).from(renderings)
     .where(and(eq(renderings.projectId, projectId), isNull(renderings.deletedAt), ne(renderings.status, "failed")));
   return Number(r?.n ?? 0);
 }
 
+/** Quota in pairs. A pair costs 2 × the per-image estimate. */
 export async function renderQuota(projectId: number, rs?: RenderSettings) {
   const render = rs ?? (await getSettings()).render;
-  const [used, spend] = await Promise.all([projectRenderCount(projectId), monthSpendUsd()]);
+  const [used, spend] = await Promise.all([projectPairCount(projectId), monthSpendUsd()]);
   const byProject = Math.max(0, render.maxPerProject - used);
-  const byBudget = Math.max(0, Math.floor((render.monthlyCapUsd - spend) / Math.max(render.costPerImageUsd, 0.0001)));
+  const byBudget = Math.max(0, Math.floor((render.monthlyCapUsd - spend) / Math.max(2 * render.costPerImageUsd, 0.0001)));
   return { used, max: render.maxPerProject, spend, cap: render.monthlyCapUsd, remaining: Math.min(byProject, byBudget), budgetLeft: byBudget };
 }
 
-export async function requestRenders(projectId: number, userId: number, opts: RenderOptions): Promise<{ ok: true; queued: number } | { ok: false; error: string }> {
+type Input = { inputPhotoId: number } | { templateRefId: number };
+
+/** What each door state starts from: its own photo, the other door photo, or a library template. */
+export async function renderInputs(projectId: number, project: { location?: string | null; measurements?: { sizePreset?: string } | null }) {
+  const shots = await db.select({ id: photos.id, shotType: photos.shotType }).from(photos)
+    .where(and(eq(photos.projectId, projectId), inArray(photos.shotType, ["door", "door_open"])));
+  const closed = shots.find((p) => p.shotType === "door")?.id, open = shots.find((p) => p.shotType === "door_open")?.id;
+  if (closed || open) {
+    return { base: "photo" as const, closed: { inputPhotoId: (closed ?? open)! } as Input, open: { inputPhotoId: (open ?? closed)! } as Input };
+  }
+  const t = await pickTemplate({ size: project.measurements?.sizePreset, location: project.location ?? undefined });
+  if (!t) return null;
+  return { base: "template" as const, closed: { templateRefId: t.id } as Input, open: { templateRefId: t.id } as Input };
+}
+
+export async function requestRenders(projectId: number, userId: number | null, opts: RenderOptions): Promise<{ ok: true; queued: number } | { ok: false; error: string }> {
   const { render } = await getSettings();
   const [prow] = await db.select().from(projects).where(eq(projects.id, projectId));
   if (!prow) return { ok: false, error: "not_found" };
   const project = normProject(prow);
-  const [door] = await db.select().from(photos).where(and(eq(photos.projectId, projectId), eq(photos.shotType, "door"))).limit(1);
-  if (!door) return { ok: false, error: "no_door_photo" };
+  const inputs = await renderInputs(projectId, project);
+  if (!inputs) return { ok: false, error: "no_base_image" };
   const quota = await renderQuota(projectId, render);
   if (quota.budgetLeft <= 0) return { ok: false, error: "monthly_cap" };
   if (quota.remaining <= 0) return { ok: false, error: "project_max" };
-  const count = Math.max(1, Math.min(5, Math.floor(opts.count), quota.remaining));
 
   const [items, pkg] = await Promise.all([allPriceItems(), getPackage(project.packageId)]);
-  const prompt = buildPrompt({
-    template: render.promptTemplate, items: new Map(items.map((i) => [i.id, i])), selections: project.selections ?? {},
-    location: project.location, doorState: opts.doorState, climate: !!pkg?.climate, hasStyleReference: !!project.styleRefId,
-  });
+  const itemMap = new Map(items.map((i) => [i.id, i]));
   const batchId = newId(8);
-  const params = { ...render.params, aspect: opts.aspect, styleRefId: project.styleRefId ?? null, doorPhotoId: door.id };
-  for (let i = 0; i < count; i++) {
+  for (const doorState of DOOR_STATES) {
+    const prompt = buildPrompt({
+      template: render.promptTemplate, items: itemMap, selections: project.selections ?? {}, location: project.location,
+      doorState, climate: !!pkg?.climate, hasStyleReference: !!project.styleRefId, base: inputs.base, doorCount: doorCount(project.measurements ?? {}),
+    });
+    const params = { ...render.params, aspect: opts.aspect, styleRefId: project.styleRefId ?? null, ...inputs[doorState] };
     const [r] = await db.insert(renderings).values({
-      projectId, batchId, status: "queued", prompt, model: render.model, params, doorState: opts.doorState, aspect: opts.aspect,
+      projectId, batchId, status: "queued", prompt, model: render.model, params, doorState, aspect: opts.aspect,
       labeled: opts.labeled, createdBy: userId, costUsd: 0,
     }).$returningId();
     await enqueue("render", { renderingId: r.id });
   }
-  return { ok: true, queued: count };
+  return { ok: true, queued: 2 };
 }
 
-/** Same prompt and settings, new image. */
+/** New images for the whole pair (same prompts and inputs). Replaces the old pair, so it doesn't use another slot. */
 export async function regenerate(renderingId: number, userId: number) {
   const [r] = await db.select().from(renderings).where(eq(renderings.id, renderingId));
   if (!r) return { ok: false as const, error: "not_found" };
   const { render } = await getSettings();
   const quota = await renderQuota(r.projectId, render);
   if (quota.budgetLeft <= 0) return { ok: false as const, error: "monthly_cap" };
-  // Regenerate replaces the old image, so it doesn't use another slot.
-  await db.update(renderings).set({ deletedAt: new Date() }).where(eq(renderings.id, renderingId));
-  const params = typeof r.params === "string" ? JSON.parse(r.params) : r.params;
-  const [n] = await db.insert(renderings).values({
-    projectId: r.projectId, batchId: r.batchId, status: "queued", prompt: r.prompt, model: render.model, params,
-    doorState: r.doorState, aspect: r.aspect, labeled: r.labeled, createdBy: userId, costUsd: 0,
-  }).$returningId();
-  await enqueue("render", { renderingId: n.id });
+  const pair = await db.select().from(renderings).where(and(eq(renderings.projectId, r.projectId), eq(renderings.batchId, r.batchId), isNull(renderings.deletedAt)));
+  const batchId = newId(8);
+  for (const old of pair) {
+    await db.update(renderings).set({ deletedAt: new Date(), favorite: false }).where(eq(renderings.id, old.id));
+    const params = typeof old.params === "string" ? JSON.parse(old.params) : old.params;
+    const [n] = await db.insert(renderings).values({
+      projectId: old.projectId, batchId, status: "queued", prompt: old.prompt, model: render.model, params,
+      doorState: old.doorState, aspect: old.aspect, labeled: old.labeled, createdBy: userId, costUsd: 0,
+    }).$returningId();
+    await enqueue("render", { renderingId: n.id });
+  }
   return { ok: true as const };
 }
 
@@ -133,15 +156,19 @@ export async function runRenderJob(renderingId: number, attempt: number, maxAtte
   try {
     let predictionId = r.predictionId;
     if (!predictionId) {
-      const [door] = await db.select().from(photos).where(eq(photos.id, Number(params.doorPhotoId)));
-      if (!door) throw new Error("door photo missing");
-      const images = [await dataUri(door.fileKey)];
+      // Base image: the matching closet photo (older rows: doorPhotoId) or a library template.
+      const photoId = Number(params.inputPhotoId ?? params.doorPhotoId ?? 0);
+      let baseKey: string | undefined;
+      if (photoId) baseKey = (await db.select({ k: photos.fileKey }).from(photos).where(eq(photos.id, photoId)))[0]?.k;
+      else if (params.templateRefId) baseKey = (await db.select({ k: referenceImages.fileKey }).from(referenceImages).where(eq(referenceImages.id, Number(params.templateRefId))))[0]?.k;
+      if (!baseKey) throw new Error("base image missing");
+      const images = [await dataUri(baseKey)];
       if (params.styleRefId) {
         const [ref] = await db.select().from(referenceImages).where(eq(referenceImages.id, Number(params.styleRefId)));
         if (ref) images.push(await dataUri(ref.fileKey, 1024));
       }
-      const { aspect, styleRefId: _s, doorPhotoId: _d, ...modelParams } = params;
-      void _s; void _d;
+      const { aspect, styleRefId: _s, doorPhotoId: _d, inputPhotoId: _i, templateRefId: _t, ...modelParams } = params;
+      void _s; void _d; void _i; void _t;
       const input = {
         ...modelParams, prompt: r.prompt, input_images: images, number_of_images: 1,
         aspect_ratio: aspect === "portrait" ? "3:4" : "1:1",
