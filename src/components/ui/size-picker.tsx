@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { CELLAR_TYPES, type CellarType, type CellarTypeDims } from "@/domain/types";
 import { cn } from "@/lib/utils";
 
-export interface TypeLabels { name: (p: CellarType) => string; desc: (p: CellarType) => string; approx: (w: number, d: number, h: number) => string }
+export interface TypeLabels { name: (p: CellarType) => string; desc: (p: CellarType) => string; approx: (w: number, d: number) => string }
 
 /**
  * The four cellar types (small, regular, wide, ultra-wide), each with its door-closed reference photo.
@@ -15,7 +15,7 @@ export function CellarTypePicker({ types, thumbs, value, onChange, name, labels 
   onChange: (p: CellarType) => void; name?: string; labels?: TypeLabels;
 }) {
   const t = useTranslations("sizes");
-  const L: TypeLabels = labels ?? { name: (p) => t(p), desc: (p) => t(`desc.${p}`), approx: (w, d, h) => t("approx", { w, d, h }) };
+  const L: TypeLabels = labels ?? { name: (p) => t(p), desc: (p) => t(`desc.${p}`), approx: (w, d) => t("approx", { w, d }) };
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {name && <input type="hidden" name={name} value={value ?? ""} />}
@@ -32,7 +32,7 @@ export function CellarTypePicker({ types, thumbs, value, onChange, name, labels 
             <span className="space-y-0.5 p-2.5">
               <span className="block text-sm font-semibold">{L.name(p)}</span>
               <span className="block text-xs text-muted">{L.desc(p)}</span>
-              <span className="block text-[11px] text-muted">{L.approx(d.widthIn, d.depthIn, d.heightIn)}</span>
+              <span className="block text-[11px] text-muted">{L.approx(d.widthIn, d.depthIn)}</span>
             </span>
           </button>
         );

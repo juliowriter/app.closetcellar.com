@@ -161,7 +161,7 @@
   "width": "Width",
   "depth": "Depth",
   "height": "Height",
-  "closetHelp": "Width = side to side, depth = door to back wall, height = floor to ceiling.",
+  "closetHelp": "Width = side to side, depth = door to back wall. The height comes from the door height.",
   "doorWidth": "Door opening width",
   "doorHeight": "Door opening height",
   "sloped": "Sloped ceiling (under stairs)?",
@@ -189,7 +189,13 @@
   },
   "presetHelp": "Standard size: {w} × {d} × {h} in. The quote is an estimate until the closet is measured on site.",
   "typeTitle": "Cellar type",
-  "typeHelp": "The type sets the doors, which walls get racks and the reference images for renderings."
+  "typeHelp": "The type sets the doors, which walls get racks and the reference images for renderings.",
+  "doorHeightTitle": "Door height",
+  "doorHeights": {
+   "80": "80 in · standard door",
+   "96": "96 in · tall door (high ceiling)"
+  },
+  "doorHeightHelp": "The ceiling is about {above} in above the door, so the cellar is {h} in tall."
  },
  "package": {
   "intro": "Pick a package. It fills in sensible defaults that you can change in the next step.",
@@ -319,8 +325,8 @@
  },
  "renders": {
   "title": "Renderings",
-  "help": "Each pair shows the finished cellar with the door closed and with the door open, made from the matching door photo.",
-  "quota": "{used} of {max} pairs used on this project",
+  "help": "The door-closed image is made first; the door-open image is made from it, so both show the same scene.",
+  "quota": "{used} of {max} renderings used on this project",
   "format": "Format",
   "doorState": {
    "closed": "Door closed",
@@ -340,9 +346,9 @@
   "failed": "Rendering failed",
   "favorite": "Favorite",
   "download": "Download",
-  "regenerate": "Regenerate pair",
+  "regenerate": "Regenerate",
   "delete": "Delete",
-  "confirmDelete": "Delete this pair of renderings?",
+  "confirmDelete": "Delete this rendering?",
   "saveToLibrary": "Save to library",
   "savedToLibrary": "Saved to the reference library.",
   "needConsent": "Needs the client's permission (Client step)",
@@ -361,7 +367,10 @@
   "pair": "Rendering pair",
   "usesOtherPhoto": "Uses the other door photo",
   "usesTemplate": "No photo: uses the reference image",
-  "templateNote": "No door photos yet, so renderings use our reference image for this cellar type with surroundings created for the room. Add the door photos to see the cellar in this exact space."
+  "templateNote": "No door photos yet, so renderings use our reference image for this cellar type with surroundings created for the room. Add the door photos to see the cellar in this exact space.",
+  "generateClosed": "Generate rendering (door closed)",
+  "single": "Rendering",
+  "afterClosed": "Made after the door-closed image"
  },
  "send": {
   "notLocked": "The quote is {total}. Lock it to share: the prices are saved so later catalog changes never alter it.",
@@ -661,7 +670,9 @@
    },
    "cellarTypes": "Cellar types",
    "cellarTypesHelp": "Standard size of each cellar type, used when the size isn't measured. Inches; door width is per door. Wide has a fixed side panel; ultra-wide has double doors (door priced ×2).",
-   "cellarType": "Type"
+   "cellarType": "Type",
+   "ceilingAboveDoor": "Ceiling above the door",
+   "ceilingAboveDoorHelp": "Cellar height = door height (80 or 96 in) + this."
   },
   "rendering": {
    "title": "Rendering",
@@ -672,7 +683,7 @@
    "costPerImage": "Cost per image",
    "costHelp": "Logged for each image and used for the monthly cap.",
    "monthlyCap": "Monthly cap",
-   "maxPerProject": "Max image pairs per project",
+   "maxPerProject": "Max renderings per project",
    "labelText": "Label text",
    "template": "Prompt template",
    "templateHelp": "Placeholders are filled from the chosen options. The fixed rules are always added.",
@@ -692,6 +703,14 @@
     "bad_json": "Model settings must be a JSON object.",
     "bad_model": "Model must look like owner/name.",
     "bad_number": "Check the numbers."
+   },
+   "imagesTitle": "Images per rendering",
+   "imagesHelp": "The door-open image is made from the finished door-closed image, so both show the same scene. Each image costs the estimate above.",
+   "sellerImages": "Seller quotes",
+   "webImages": "Public estimates (/start)",
+   "images": {
+    "closed": "Door closed only",
+    "pair": "Door closed + door open"
    }
   },
   "library": {
@@ -760,7 +779,7 @@
   "regular": "Regular",
   "wide": "Wide",
   "ultrawide": "Ultra-wide",
-  "approx": "About {w} × {d} × {h} in",
+  "approx": "About {w} × {d} in",
   "desc": {
    "small": "1 door · racks right + back",
    "regular": "1 door · racks on both sides",

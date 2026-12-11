@@ -94,7 +94,11 @@ export interface Measurements {
 export const CELLAR_TYPES = ["small", "regular", "wide", "ultrawide"] as const;
 export type CellarType = (typeof CELLAR_TYPES)[number];
 
-export interface CellarTypeDims { widthIn: number; depthIn: number; heightIn: number; doorWidthIn: number; doorHeightIn: number; panelWidthIn?: number }
+/** Standard footprint per type. The cellar height comes from the door height (+ ceiling above the door). */
+export interface CellarTypeDims { widthIn: number; depthIn: number; doorWidthIn: number; panelWidthIn?: number }
+/** Door heights offered: 80 in (standard) or 96 in (high ceiling). */
+export const DOOR_HEIGHTS = [80, 96] as const;
+export type DoorHeight = (typeof DOOR_HEIGHTS)[number];
 
 export const LIGHT_COLORS = ["warm", "neutral", "daylight"] as const;
 export type LightColor = (typeof LIGHT_COLORS)[number];
@@ -152,6 +156,8 @@ export interface PricingSettings {
   rackWallClearanceIn: number;
   /** Standard dimensions per cellar type (used when the client doesn't measure). */
   cellarTypes: Record<CellarType, CellarTypeDims>;
+  /** The cellar ceiling sits this far above the door head jamb (cellar height = door height + this). */
+  ceilingAboveDoorIn: number;
 }
 
 export type LineKind = "laminate" | "rack" | "door" | "display" | "lighting" | "cooling" | "insulation" | "floor" | "addon" | "trip_fee";

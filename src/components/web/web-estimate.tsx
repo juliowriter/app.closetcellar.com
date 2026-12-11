@@ -8,7 +8,7 @@ import { submitEstimateAction } from "@/server/actions/web";
 import { CellarTypePicker } from "@/components/ui/size-picker";
 import { shrink } from "@/lib/shrink-image";
 import { cn } from "@/lib/utils";
-import { LIGHT_COLORS, type FloorChoice, type Lang, type CellarType, type CellarTypeDims } from "@/domain/types";
+import { DOOR_HEIGHTS, LIGHT_COLORS, type FloorChoice, type Lang, type CellarType, type CellarTypeDims } from "@/domain/types";
 import type { WebState } from "@/domain/web-estimate";
 
 export interface WebItem { id: number; type: "wood" | "rack" | "door" | "display" | "lighting"; name: string; thumb: string | null; climateReady: boolean; rackType: string | null }
@@ -20,7 +20,7 @@ export interface WebPackage {
 const STEPS = ["room", "photo", "size", "package", "finishes", "contact"] as const;
 type Step = (typeof STEPS)[number];
 const LOCATIONS = ["kitchen", "hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"] as const;
-const STORE = "cc_web_estimate_v2";
+const STORE = "cc_web_estimate_v3";
 
 type Draft = Omit<WebState, "packageId"> & { packageId: number | null };
 
@@ -32,7 +32,7 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
   const w = c.web;
   const router = useRouter();
   const [step, setStep] = useState<Step>("room");
-  const [d, setD] = useState<Draft>({ lang, location: "kitchen", mode: "preset", type: null, dims: {}, packageId: null, floor: "none", lightColor: "warm" });
+  const [d, setD] = useState<Draft>({ lang, location: "kitchen", type: null, doorHeightIn: 80, packageId: null, floor: "none", lightColor: "warm" });
   const [photos, setPhotos] = useState<{ door?: Blob; door_open?: Blob }>({});
   const [previews, setPreviews] = useState<{ door?: string; door_open?: string }>({});
   const [contact, setContact] = useState({ name: "", email: "", phone: "", ack: false });
@@ -64,7 +64,7 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
     displayId: p.climate ? null : p.defaults.displayId ?? thermometers[0]?.id ?? null, floor: p.defaults.floor,
   });
 
-  const sizeOk = !!d.type && (d.mode === "preset" || !!(d.dims?.widthIn && d.dims?.depthIn && d.dims?.heightIn));
+  const sizeOk = !!d.type;
   const canNext: Record<Step, boolean> = { room: true, photo: true, size: sizeOk, package: !!pkg, finishes: true, contact: true };
   const idx = STEPS.indexOf(step);
   const go = (n: number) => { setError(null); setStep(STEPS[Math.max(0, Math.min(STEPS.length - 1, n))]); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -149,24 +149,11 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
           <CellarTypePicker types={types} thumbs={thumbs} value={d.type ?? null} onChange={(p) => set({ type: p })}
             labels={{ name: (p) => w.sizeNames[p], desc: (p) => w.sizeDesc[p], approx: w.approx }} />
           <h3 className="pt-2 font-semibold">{w.sizeTitle}</h3>
-          <div className="flex gap-1.5">
-            {(["preset", "measured"] as const).map((m) => (
-              <button key={m} type="button" onClick={() => set({ mode: m })} className={cn("chip px-3 py-1.5 text-sm", d.mode === m && "chip-on")}>{m === "preset" ? w.sizePreset : w.sizeMeasured}</button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {DOOR_HEIGHTS.map((h) => (
+              <Card key={h} on={(d.doorHeightIn ?? 80) === h} onClick={() => set({ doorHeightIn: h })} className="p-3.5 text-sm font-medium">{w.doorHeights[h]}</Card>
             ))}
           </div>
-          {d.mode === "measured" && (
-            <div className="card space-y-3 p-4">
-              <div className="grid grid-cols-3 gap-2">
-                {(["widthIn", "depthIn", "heightIn"] as const).map((k) => (
-                  <NumField key={k} label={k === "widthIn" ? w.width : k === "depthIn" ? w.depth : w.height} value={d.dims?.[k]} onChange={(v) => set({ dims: { ...d.dims, [k]: v } })} unit={c.in} />
-                ))}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <NumField label={w.doorWidth} value={d.dims?.doorWidthIn} onChange={(v) => set({ dims: { ...d.dims, doorWidthIn: v } })} unit={c.in} />
-                <NumField label={w.doorHeight} value={d.dims?.doorHeightIn} onChange={(v) => set({ dims: { ...d.dims, doorHeightIn: v } })} unit={c.in} />
-              </div>
-            </div>
-          )}
           <p className="text-xs text-muted">{w.sizeHelp}</p>
         </section>
       )}
@@ -249,18 +236,6 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
         )}
       </div>
     </div>
-  );
-}
-
-function NumField({ label, value, onChange, unit }: { label: string; value?: number; onChange: (v: number | undefined) => void; unit: string }) {
-  return (
-    <label className="block text-sm">
-      <span className="label">{label}</span>
-      <span className="relative block">
-        <input inputMode="decimal" defaultValue={value ?? ""} onChange={(e) => { const n = Number(e.target.value.replace(",", ".")); onChange(e.target.value && Number.isFinite(n) && n > 0 ? n : undefined); }} className="input pr-10" />
-        <span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-xs text-muted">{unit}</span>
-      </span>
-    </label>
   );
 }
 

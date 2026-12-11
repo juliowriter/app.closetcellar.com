@@ -5,6 +5,10 @@ import { DEFAULT_PRICING } from "@/domain/pricing";
 import { DEFAULT_PROMPT_TEMPLATE } from "@/domain/prompt";
 import type { PricingSettings, CellarType } from "@/domain/types";
 
+/** "closed" = door closed only; "pair" = door closed, then door open made from it. */
+export type RenderImages = "pair" | "closed";
+export const imagesPerSet = (m: RenderImages) => (m === "closed" ? 1 : 2);
+
 export interface RenderSettings {
   model: string;
   /** Extra model inputs (quality, output_format …). prompt / input_images / aspect_ratio are set by the app. */
@@ -12,8 +16,11 @@ export interface RenderSettings {
   /** Estimated cost per image in USD, used when Replicate doesn't report one. */
   costPerImageUsd: number;
   monthlyCapUsd: number;
-  /** Rendering pairs (door closed + door open) per project. */
+  /** Renderings per project (each is door closed, or door closed + door open). */
   maxPerProject: number;
+  /** Images per rendering: seller quotes and public estimates. */
+  sellerImages: RenderImages;
+  webImages: RenderImages;
   promptTemplate: string;
   labelText: string;
 }
@@ -24,6 +31,8 @@ export const DEFAULT_RENDER: RenderSettings = {
   costPerImageUsd: 0.25,
   monthlyCapUsd: 100,
   maxPerProject: 2,
+  sellerImages: "pair",
+  webImages: "closed",
   promptTemplate: DEFAULT_PROMPT_TEMPLATE,
   labelText: "Concept rendering",
 };

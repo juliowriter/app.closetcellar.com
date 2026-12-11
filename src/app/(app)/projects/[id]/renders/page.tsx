@@ -3,7 +3,8 @@ import { eq, inArray } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { requireSession } from "@/server/auth/require";
 import { getProject, projectPhotos, projectRenderings } from "@/server/projects";
-import { renderQuota } from "@/server/renders";
+import { renderQuota, setModeFor } from "@/server/renders";
+import { getSettings, imagesPerSet } from "@/server/settings";
 import { fileUrl } from "@/server/storage";
 import { db } from "@/server/db";
 import { referenceImages } from "@/server/db/schema";
@@ -13,7 +14,9 @@ export default async function RendersStep({ params }: { params: Promise<{ id: st
   const s = await requireSession();
   const id = Number((await params).id);
   const { project } = await getProject(id, s);
-  const [photos, renders, quota, t] = await Promise.all([projectPhotos(id), projectRenderings(id), renderQuota(id), getTranslations("renders")]);
+  const { render } = await getSettings();
+  const mode = setModeFor(project.source, render);
+  const [photos, renders, quota, t] = await Promise.all([projectPhotos(id), projectRenderings(id), renderQuota(id, render, imagesPerSet(mode)), getTranslations("renders")]);
   const closed = photos.find((p) => p.shotType === "door"), open = photos.find((p) => p.shotType === "door_open");
   const [ref] = project.styleRefId ? await db.select().from(referenceImages).where(eq(referenceImages.id, project.styleRefId)) : [];
   const ids = renders.map((r) => r.id);
@@ -26,7 +29,7 @@ export default async function RendersStep({ params }: { params: Promise<{ id: st
     <div className="space-y-4">
       <RendersPanel projectId={id} renders={views} quota={quota}
         closedUrl={closed ? fileUrl(closed.thumbKey) : null} openUrl={open ? fileUrl(open.thumbKey) : null}
-        styleRef={ref ? { id: ref.id, thumb: fileUrl(ref.thumbKey) } : null} consent={project.libraryConsent} />
+        styleRef={ref ? { id: ref.id, thumb: fileUrl(ref.thumbKey) } : null} consent={project.libraryConsent} pairMode={mode === "pair"} />
       <p className="text-xs text-muted">{t("favoritesNote")}</p>
       <div className="flex justify-end"><Link href={`/projects/${id}/send`} className="btn-primary">{t("next")}</Link></div>
     </div>

@@ -5,7 +5,7 @@ import { DEFAULT_PRICING } from "@/domain/pricing";
 import { ESTIMATE_TERMS_VERSION, QUOTE_COPY } from "@/i18n/quote-copy";
 import type { PriceItem } from "@/domain/types";
 
-const base: WebState = { lang: "en", location: "kitchen", mode: "preset", type: "ultrawide", packageId: 1 };
+const base: WebState = { lang: "en", location: "kitchen", type: "ultrawide", packageId: 1 };
 const item = (id: number, type: PriceItem["type"], attrs: PriceItem["attrs"] = {}): PriceItem =>
   ({ id, type, name: `#${id}`, price: 10, cost: 5, attrs, images: [] }) as unknown as PriceItem;
 
@@ -14,12 +14,11 @@ describe("web estimate", () => {
     const m = webMeasurements(base, DEFAULT_PRICING)!;
     expect(m).toMatchObject({ widthIn: 96, doorCount: 2, cellarType: "ultrawide", estimated: true });
   });
-  it("needs a type; own measurements need width, depth and height", () => {
+  it("needs a type; the door height sets the cellar height", () => {
     expect(webMeasurements({ ...base, type: null }, DEFAULT_PRICING)).toBeNull();
-    expect(webMeasurements({ ...base, mode: "measured", dims: { widthIn: 48, depthIn: 24 } }, DEFAULT_PRICING)).toBeNull();
-    const m = webMeasurements({ ...base, type: "wide", mode: "measured", dims: { widthIn: 70, depthIn: 30, heightIn: 96 } }, DEFAULT_PRICING)!;
-    expect(m).toMatchObject({ widthIn: 70, doorWidthIn: 30, doorHeightIn: 80, sidePanel: true, cellarType: "wide" });
-    expect(m.estimated).toBeUndefined();
+    expect(webMeasurements(base, DEFAULT_PRICING)).toMatchObject({ doorHeightIn: 80, heightIn: 100 });
+    const m = webMeasurements({ ...base, type: "wide", doorHeightIn: 96 }, DEFAULT_PRICING)!;
+    expect(m).toMatchObject({ widthIn: 72, doorWidthIn: 30, doorHeightIn: 96, heightIn: 116, sidePanel: true, cellarType: "wide", estimated: true });
   });
   it("only accepts active items of the right type; Climate gets climate doors and no thermometer", () => {
     const active = [item(1, "wood"), item(2, "rack"), item(3, "door"), item(4, "door", { climateReady: true }), item(5, "display")];
@@ -31,7 +30,7 @@ describe("web estimate", () => {
   });
   it("rejects bad state", () => {
     expect(webStateSchema.safeParse({ ...base, location: "garage" }).success).toBe(false);
-    expect(webStateSchema.safeParse({ ...base, mode: "measured", dims: { widthIn: 5000 } }).success).toBe(false);
+    expect(webStateSchema.safeParse({ ...base, doorHeightIn: 90 }).success).toBe(false);
   });
   it("phone numbers: US default, international with +, normalised to E.164", () => {
     expect(parsePhoneNumberFromString("(212) 736-5000", "US")?.number).toBe("+12127365000");

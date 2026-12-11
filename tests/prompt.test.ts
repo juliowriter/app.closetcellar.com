@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPrompt, DEFAULT_PROMPT_TEMPLATE, type PromptInput } from "@/domain/prompt";
+import { buildOpenPrompt, buildPrompt, DEFAULT_PROMPT_TEMPLATE, type PromptInput } from "@/domain/prompt";
 import { imagePositions } from "@/server/renders";
 import type { PriceItem } from "@/domain/types";
 
@@ -67,5 +67,18 @@ describe("image order", () => {
     expect(imagePositions({ templateRefId: 9 })).toEqual({ photo: undefined, reference: 1, rack: undefined, cooling: undefined, style: undefined });
     expect(imagePositions({ inputPhotoId: 1, templateRefId: 9, rackImageKey: "k", coolingRefId: 8, styleRefId: 7 })).toEqual({ photo: 1, reference: 2, rack: 3, cooling: 4, style: 5 });
     expect(imagePositions({ templateRefId: 9, styleRefId: 7 })).toEqual({ photo: undefined, reference: 1, rack: undefined, cooling: undefined, style: 2 });
+  });
+  it("96 in doors are described as tall; 80 in adds nothing", () => {
+    expect(buildPrompt({ ...base, doorHeightIn: 96, ceilingAboveDoorIn: 20 })).toContain("tall door, about 8 ft (96 in) high, with the cellar ceiling about 20 in above the door frame");
+    expect(buildPrompt({ ...base, doorHeightIn: 80 })).not.toContain("96 in");
+    expect(buildPrompt({ ...base, type: "ultrawide", doorHeightIn: 96 })).toContain("tall doors");
+  });
+  it("door-open prompt: same scene as the closed image, only the doors open", () => {
+    const p = buildOpenPrompt({ type: "ultrawide", closed: 1, reference: 2 });
+    expect(p).toContain("Image 1 is a finished wine cellar with the doors closed");
+    expect(p).toContain("both glass doors open");
+    expect(p).toContain("stays identical to image 1");
+    expect(p).toContain("Use image 2 only to see how the doors open");
+    expect(buildOpenPrompt({ type: "wide", closed: 1, reference: 2 })).toContain("fixed side panel stays closed");
   });
 });

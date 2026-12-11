@@ -4,17 +4,12 @@ import type { Measurements, PricingSettings, Selections, PriceItem, CatalogType 
 import { CELLAR_TYPES, LIGHT_COLORS } from "./types";
 import { typeMeasurements } from "./pricing";
 
-const dim = (min: number, max: number) => z.coerce.number().min(min).max(max);
-
 export const webStateSchema = z.object({
   lang: z.enum(["en", "pt", "es"]),
   location: z.enum(["kitchen", "hallway", "pantry", "under_stairs", "foyer", "dining", "game_room", "other"]),
-  mode: z.enum(["preset", "measured"]),
   type: z.enum(CELLAR_TYPES).nullable().optional(),
-  dims: z.object({
-    widthIn: dim(12, 600), depthIn: dim(12, 240), heightIn: dim(36, 240),
-    doorWidthIn: dim(12, 120).optional(), doorHeightIn: dim(36, 120).optional(),
-  }).partial().optional(),
+  /** 80 (standard) or 96 (high ceiling); the cellar height follows. */
+  doorHeightIn: z.union([z.literal(80), z.literal(96)]).optional(),
   packageId: z.number().int().positive(),
   woodId: z.number().int().positive().nullable().optional(),
   rackId: z.number().int().positive().nullable().optional(),
@@ -25,13 +20,10 @@ export const webStateSchema = z.object({
 });
 export type WebState = z.infer<typeof webStateSchema>;
 
-/** Measurements from the client's answer: the cellar type's standard size, or their own numbers. */
+/** Measurements from the client's answer: the cellar type's standard footprint and the door height they picked. */
 export function webMeasurements(s: WebState, pricing: PricingSettings): Measurements | null {
   if (!s.type) return null;
-  if (s.mode === "preset") return typeMeasurements(s.type, pricing);
-  const d = s.dims ?? {};
-  if (!d.widthIn || !d.depthIn || !d.heightIn) return null;
-  return typeMeasurements(s.type, pricing, { widthIn: d.widthIn, depthIn: d.depthIn, heightIn: d.heightIn, doorWidthIn: d.doorWidthIn, doorHeightIn: d.doorHeightIn }, false);
+  return typeMeasurements(s.type, pricing, {}, true, s.doorHeightIn ?? 80);
 }
 
 /**

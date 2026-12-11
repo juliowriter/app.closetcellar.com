@@ -46,18 +46,19 @@ export function PricingForm({ s, action }: { s: PricingSettings; action: (st: Ad
       </div>
       <div className="card space-y-3 p-5">
         <div><p className="font-semibold">{t("cellarTypes")}</p><p className="hint">{t("cellarTypesHelp")}</p></div>
+        <div className="max-w-xs"><Num name="ceilingAboveDoorIn" label={t("ceilingAboveDoor")} value={s.ceilingAboveDoorIn} suffix="in" hint={t("ceilingAboveDoorHelp")} /></div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-muted">
               <th className="py-1 pr-2 font-medium">{t("cellarType")}</th>
-              {(["widthIn", "depthIn", "heightIn", "doorWidthIn", "doorHeightIn"] as const).map((k) => <th key={k} className="px-1 py-1 font-medium">{t(`sp.${k}`)}</th>)}
+              {(["widthIn", "depthIn", "doorWidthIn"] as const).map((k) => <th key={k} className="px-1 py-1 font-medium">{t(`sp.${k}`)}</th>)}
               <th className="px-1 py-1 font-medium">{t("sp.panelWidthIn")}</th>
             </tr></thead>
             <tbody>
               {CELLAR_TYPES.map((p) => (
                 <tr key={p} className="border-t border-line">
                   <td className="py-1.5 pr-2 font-medium">{ts(p)}</td>
-                  {(["widthIn", "depthIn", "heightIn", "doorWidthIn", "doorHeightIn"] as const).map((k) => (
+                  {(["widthIn", "depthIn", "doorWidthIn"] as const).map((k) => (
                     <td key={k} className="px-1 py-1.5"><input name={`sp_${p}_${k}`} inputMode="decimal" defaultValue={s.cellarTypes[p][k]} aria-label={`${ts(p)} ${t(`sp.${k}`)}`} className="input w-16 px-2 py-1.5 text-sm" /></td>
                   ))}
                   <td className="px-1 py-1.5">{p === "wide"
@@ -89,6 +90,18 @@ export function RenderForm({ r, action }: { r: RenderSettings; action: (st: Admi
         <Num name="monthlyCapUsd" label={t("monthlyCap")} value={r.monthlyCapUsd} suffix="$" />
         <Num name="maxPerProject" label={t("maxPerProject")} value={r.maxPerProject} />
         <div><label className="label" htmlFor="labelText">{t("labelText")}</label><input id="labelText" name="labelText" defaultValue={r.labelText} className="input" /></div>
+      </div>
+      <div className="card grid gap-4 p-5 sm:grid-cols-2">
+        <div className="sm:col-span-2"><p className="font-semibold">{t("imagesTitle")}</p><p className="hint">{t("imagesHelp")}</p></div>
+        {(["sellerImages", "webImages"] as const).map((k) => (
+          <div key={k}>
+            <label className="label" htmlFor={k}>{t(k)}</label>
+            <select key={r[k]} id={k} name={k} defaultValue={r[k]} className="input">
+              <option value="closed">{t("images.closed")}</option>
+              <option value="pair">{t("images.pair")}</option>
+            </select>
+          </div>
+        ))}
       </div>
       <div className="card space-y-2 p-5">
         <label className="label" htmlFor="promptTemplate">{t("template")}</label>

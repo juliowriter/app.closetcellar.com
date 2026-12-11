@@ -175,9 +175,9 @@ export async function savePricingAction(_: AdminState, fd: FormData): Promise<Ad
       tripFee: n("tripFee"), depositPct: n("depositPct", 0, 100), maxDiscountPct: n("maxDiscountPct", 0, 100),
       quoteValidityDays: Math.round(n("quoteValidityDays", 1, 365)),
       rackVerticalClearanceIn: n("rackVerticalClearanceIn", 0, 48), rackWallClearanceIn: n("rackWallClearanceIn", 0, 24),
+      ceilingAboveDoorIn: n("ceilingAboveDoorIn", 0, 60),
       cellarTypes: Object.fromEntries(CELLAR_TYPES.map((p) => [p, {
-        widthIn: n(`sp_${p}_widthIn`, 12, 600), depthIn: n(`sp_${p}_depthIn`, 12, 240), heightIn: n(`sp_${p}_heightIn`, 36, 240),
-        doorWidthIn: n(`sp_${p}_doorWidthIn`, 12, 120), doorHeightIn: n(`sp_${p}_doorHeightIn`, 36, 120),
+        widthIn: n(`sp_${p}_widthIn`, 12, 600), depthIn: n(`sp_${p}_depthIn`, 12, 240), doorWidthIn: n(`sp_${p}_doorWidthIn`, 12, 120),
         ...(p === "wide" ? { panelWidthIn: n("sp_wide_panelWidthIn", 6, 120) } : {}),
       }])) as PricingSettings["cellarTypes"],
     });
@@ -202,6 +202,7 @@ export async function saveRenderSettingsAction(_: AdminState, fd: FormData): Pro
   const tpl = str(fd, "promptTemplate");
   await saveSetting("render", {
     ...render, model, params, costPerImageUsd: cost, monthlyCapUsd: cap, maxPerProject: Math.max(1, Math.round(max)),
+    sellerImages: str(fd, "sellerImages") === "closed" ? "closed" : "pair", webImages: str(fd, "webImages") === "pair" ? "pair" : "closed",
     promptTemplate: tpl || render.promptTemplate, labelText: str(fd, "labelText").slice(0, 60) || "Concept rendering",
   });
   revalidatePath("/admin/rendering");

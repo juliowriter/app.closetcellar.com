@@ -2,7 +2,8 @@
  * Builds the rendering prompt from the admin template + render descriptions of the chosen options.
  * Every render uses a reference photo of the cellar type (door closed or open). With a client photo,
  * the client's space is image 1 and the reference follows; without one, the reference is image 1 and
- * the AI creates surroundings for the room.
+ * the AI creates surroundings for the room. The door-open image is made from the finished door-closed
+ * image (`buildOpenPrompt`), so both show the same scene.
  */
 import type { CellarType, LightColor, PriceItem, Selections } from "./types";
 import { doorSetup } from "./pricing";
@@ -84,6 +85,9 @@ export interface PromptInput {
   climate: boolean;
   type: CellarType;
   images: PromptImages;
+  /** 80 or 96; a 96 in door is described as tall. */
+  doorHeightIn?: number;
+  ceilingAboveDoorIn?: number;
 }
 
 export function buildPrompt(p: PromptInput): string {
@@ -109,6 +113,9 @@ export function buildPrompt(p: PromptInput): string {
   const door = d(p.selections.doorId, "glass door with a slim vertical handle").replace(/^(a|an|one)\s+(single\s+)?/i, "");
   const doorText = doors === 2 ? `a pair of matching glass double doors, each one: ${door}`
     : sidePanel ? `one door (${door}) with a fixed glass side panel on its right in the same frame` : `a single ${door}`;
+  const tall = p.doorHeightIn === 96
+    ? `; tall ${doors === 2 ? "doors" : "door"}, about 8 ft (96 in) high, with the cellar ceiling about ${p.ceilingAboveDoorIn ?? 20} in above the door frame`
+    : "";
 
   const display = item(p.selections.displayId);
   const floor = p.selections.floor === "elevated" ? "a raised platform floor finished to match the walls"
@@ -122,7 +129,7 @@ export function buildPrompt(p: PromptInput): string {
     layout: LAYOUT[p.type],
     walls: `side walls ${wood}; back wall ${d(p.selections.woodBackId, wood)}; ceiling ${d(p.selections.woodCeilingId, wood)}`,
     racks,
-    door: doorText,
+    door: doorText + tall,
     door_state: p.doorState === "open"
       ? `${doors === 2 ? "both doors" : "the door"} open, swung out as in image ${ref}, so the racks are clearly visible`
       : "closed, with the racks clearly visible through the glass",
@@ -145,3 +152,23 @@ export function buildPrompt(p: PromptInput): string {
   return `${body}\n\nRules:\n${fixedRules({ type: p.type, base, images: p.images }).map((r) => `- ${r}`).join("\n")}`;
 }
 
+
+/**
+ * The door-open image, made from the finished door-closed image (image 1) and the type's door-open reference
+ * (image 2), so the scene stays the same. Not editable: it only opens the door(s).
+ */
+export function buildOpenPrompt(o: { type: CellarType; closed: number; reference: number }): string {
+  const { doors, sidePanel } = doorSetup(o.type);
+  const what = doors === 2 ? "both glass doors" : sidePanel ? "the glass door (the fixed side panel stays closed)" : "the glass door";
+  return [
+    `Photorealistic photo. Image ${o.closed} is a finished wine cellar with the door${doors === 2 ? "s" : ""} closed.`,
+    `Produce exactly the same photo with ${what} open, swung outward the way image ${o.reference} shows for this cellar.`,
+    "",
+    "Rules:",
+    `- Everything except the door${doors === 2 ? "s" : ""} stays identical to image ${o.closed}: camera position, lens and framing, the surroundings, furniture, walls, wood finishes, wine racks, bottles, lights and their color, thermometer or cooling unit, floor and colors.`,
+    `- Use image ${o.reference} only to see how the door${doors === 2 ? "s" : ""} open; do not copy anything else from it.`,
+    "- With the door open, the racks and bottles inside are seen directly, without glass reflections.",
+    "- Wine bottles have generic, unreadable labels: no brand names, no legible text or logos.",
+    "- No people, no text overlays, no watermarks.",
+  ].join("\n");
+}

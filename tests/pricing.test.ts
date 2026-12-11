@@ -238,10 +238,18 @@ describe("double doors and size presets", () => {
     expect(rackLayoutFor("wide")).toBe("sides_back");
     expect(rackLayoutFor("ultrawide")).toBe("sides_back");
   });
-  it("measured types keep the numbers and fall back to the standard door", () => {
+  it("measured types keep width/depth, fall back to the standard door width; height comes from the door", () => {
     const m = typeMeasurements("regular", S, { widthIn: 50, depthIn: 28, heightIn: 90, doorWidthIn: undefined }, false);
-    expect(m).toMatchObject({ widthIn: 50, depthIn: 28, heightIn: 90, doorWidthIn: 30, doorHeightIn: 80, cellarType: "regular" });
+    expect(m).toMatchObject({ widthIn: 50, depthIn: 28, heightIn: 100, doorWidthIn: 30, doorHeightIn: 80, cellarType: "regular" });
     expect(m.estimated).toBeUndefined();
+  });
+  it("cellar height = door height + ceiling above the door", () => {
+    expect(typeMeasurements("small", S)).toMatchObject({ doorHeightIn: 80, heightIn: 100 });
+    const tall = typeMeasurements("small", S, {}, true, 96);
+    expect(tall).toMatchObject({ doorHeightIn: 96, heightIn: 116 });
+    expect(typeMeasurements("small", { ...S, ceilingAboveDoorIn: 12 }, {}, true, 96).heightIn).toBe(108);
+    // A taller cellar needs more material.
+    expect(closetAreas(tall).cladSqft).toBeGreaterThan(closetAreas(typeMeasurements("small", S)).cladSqft);
   });
   it("small cellars: racks on the right wall and the back wall only", () => {
     const m = typeMeasurements("small", S);

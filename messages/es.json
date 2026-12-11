@@ -161,7 +161,7 @@
   "width": "Ancho",
   "depth": "Profundidad",
   "height": "Alto",
-  "closetHelp": "Ancho = de lado a lado, profundidad = de la puerta a la pared del fondo, alto = del piso al techo.",
+  "closetHelp": "Ancho = de lado a lado, profundidad = de la puerta a la pared del fondo. La altura sale de la altura de la puerta.",
   "doorWidth": "Ancho del vano de la puerta",
   "doorHeight": "Alto del vano de la puerta",
   "sloped": "¿Techo inclinado (bajo la escalera)?",
@@ -189,7 +189,13 @@
   },
   "presetHelp": "Tamaño estándar: {w} × {d} × {h} pulg. La cotización es un estimado hasta medir el clóset en el lugar.",
   "typeTitle": "Tipo de cava",
-  "typeHelp": "El tipo define las puertas, las paredes con racks y las imágenes de referencia de las representaciones."
+  "typeHelp": "El tipo define las puertas, las paredes con racks y las imágenes de referencia de las representaciones.",
+  "doorHeightTitle": "Altura de la puerta",
+  "doorHeights": {
+   "80": "80 pulg · puerta estándar",
+   "96": "96 pulg · puerta alta (techo alto)"
+  },
+  "doorHeightHelp": "El techo queda unas {above} pulg sobre la puerta, así que la cava mide {h} pulg de alto."
  },
  "package": {
   "intro": "Elige un paquete. Llena opciones predeterminadas que puedes cambiar en el siguiente paso.",
@@ -319,8 +325,8 @@
  },
  "renders": {
   "title": "Imágenes",
-  "help": "Cada par muestra la cava terminada con la puerta cerrada y con la puerta abierta, hecha a partir de la foto correspondiente.",
-  "quota": "{used} de {max} pares usados en este proyecto",
+  "help": "Primero se hace la imagen con la puerta cerrada; la de puerta abierta se hace a partir de ella, así ambas muestran la misma escena.",
+  "quota": "{used} de {max} renderizados usados en este proyecto",
   "format": "Formato",
   "doorState": {
    "closed": "Puerta cerrada",
@@ -340,9 +346,9 @@
   "failed": "Falló la imagen",
   "favorite": "Favorita",
   "download": "Descargar",
-  "regenerate": "Generar par de nuevo",
+  "regenerate": "Regenerar",
   "delete": "Borrar",
-  "confirmDelete": "¿Eliminar este par de imágenes?",
+  "confirmDelete": "¿Eliminar este renderizado?",
   "saveToLibrary": "Guardar en la galería",
   "savedToLibrary": "Guardada en la galería de referencia.",
   "needConsent": "Requiere el permiso del cliente (paso Cliente)",
@@ -361,7 +367,10 @@
   "pair": "Par de imágenes",
   "usesOtherPhoto": "Usa la otra foto de la puerta",
   "usesTemplate": "Sin foto: usa la imagen de referencia",
-  "templateNote": "Aún sin fotos de la puerta: las representaciones usan nuestra imagen de referencia de este tipo de cava, con el entorno creado para la habitación. Agrega las fotos de la puerta para ver la cava en este espacio."
+  "templateNote": "Aún sin fotos de la puerta: las representaciones usan nuestra imagen de referencia de este tipo de cava, con el entorno creado para la habitación. Agrega las fotos de la puerta para ver la cava en este espacio.",
+  "generateClosed": "Generar renderizado (puerta cerrada)",
+  "single": "Renderizado",
+  "afterClosed": "Se hace después de la imagen con la puerta cerrada"
  },
  "send": {
   "notLocked": "La cotización es de {total}. Fíjala para compartirla: los precios se guardan y los cambios futuros del catálogo no la alteran.",
@@ -661,7 +670,9 @@
    },
    "cellarTypes": "Tipos de cava",
    "cellarTypesHelp": "Tamaño estándar de cada tipo, usado cuando no se mide. Pulgadas; el ancho de puerta es por hoja. La ancha tiene panel lateral fijo; la extra ancha tiene puerta doble (puerta ×2).",
-   "cellarType": "Tipo"
+   "cellarType": "Tipo",
+   "ceilingAboveDoor": "Techo sobre la puerta",
+   "ceilingAboveDoorHelp": "Altura de la cava = altura de la puerta (80 o 96 pulg) + este valor."
   },
   "rendering": {
    "title": "Imágenes",
@@ -672,7 +683,7 @@
    "costPerImage": "Costo por imagen",
    "costHelp": "Se registra en cada imagen y se usa para el límite mensual.",
    "monthlyCap": "Límite mensual",
-   "maxPerProject": "Máx. de pares de imágenes por proyecto",
+   "maxPerProject": "Máximo de renderizados por proyecto",
    "labelText": "Texto de la etiqueta",
    "template": "Plantilla del prompt",
    "templateHelp": "Los campos se llenan con las opciones elegidas. Las reglas fijas siempre se agregan.",
@@ -692,6 +703,14 @@
     "bad_json": "Los ajustes deben ser un objeto JSON.",
     "bad_model": "El modelo debe tener la forma dueño/nombre.",
     "bad_number": "Revisa los números."
+   },
+   "imagesTitle": "Imágenes por renderizado",
+   "imagesHelp": "La imagen con la puerta abierta se hace a partir de la imagen terminada con la puerta cerrada, así ambas muestran la misma escena. Cada imagen cuesta la estimación de arriba.",
+   "sellerImages": "Cotizaciones de vendedores",
+   "webImages": "Estimados públicos (/start)",
+   "images": {
+    "closed": "Solo puerta cerrada",
+    "pair": "Puerta cerrada + puerta abierta"
    }
   },
   "library": {
@@ -760,7 +779,7 @@
   "regular": "Estándar",
   "wide": "Ancho",
   "ultrawide": "Extra ancho",
-  "approx": "Aprox. {w} × {d} × {h} pulg",
+  "approx": "Aprox. {w} × {d} pulg",
   "desc": {
    "small": "1 puerta · racks a la derecha + fondo",
    "regular": "1 puerta · racks en ambos lados",

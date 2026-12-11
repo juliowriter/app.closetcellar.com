@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { Check, Loader2, ShieldCheck, Snowflake } from "lucide-react";
 import { RendersRefresher } from "@/components/quote/renders-refresher";
+import { EstimateProgress } from "@/components/quote/estimate-progress";
 import { getProjectByToken, projectPhotos, projectRenderings } from "@/server/projects";
 import { clientCatalog, clientOptions, latestQuote, recordView } from "@/server/quotes";
 import { getPackage } from "@/server/catalog";
@@ -17,6 +18,8 @@ import { ClientQuote, type Opt, type SelRow } from "@/components/quote/client-qu
 import type { Lang, PriceItem } from "@/domain/types";
 
 export const dynamic = "force-dynamic";
+const PROGRESS_MAX_MS = 6 * 60_000;
+const ageMs = (d: Date | string) => Date.now() - new Date(d).getTime();
 export const metadata = { title: "Quote", robots: { index: false, follow: false } };
 
 export default async function ClientQuotePage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ print?: string }> }) {
@@ -43,6 +46,15 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   const openPhoto = photos.find((p) => p.shotType === "door_open");
   const done = renders.filter((r) => r.status === "done" && r.fileKey);
   const pending = renders.some((r) => r.status === "queued" || r.status === "running");
+  // A new self-service estimate shows a progress screen until its image is ready (at most PROGRESS_MAX_MS).
+  const age = ageMs(project.createdAt);
+  if (project.source === "web" && pending && !session && !print && age < PROGRESS_MAX_MS) {
+    const waiting = renders.filter((r) => r.status === "queued" || r.status === "running").length;
+    return (
+      <EstimateProgress lang={lang} token={token} firstName={client.name.split(" ")[0] ?? ""} climate={!!pkg?.climate}
+        startedAt={new Date(project.createdAt).getTime()} expectedMs={Math.max(1, waiting) * 50_000} maxMs={PROGRESS_MAX_MS} />
+    );
+  }
   // Renders come in pairs (door closed + door open). Favourites pick pairs; newest pairs first.
   const batches = new Map<string, typeof done>();
   for (const r of done) batches.set(r.batchId, [...(batches.get(r.batchId) ?? []), r]);
@@ -128,7 +140,7 @@ export default async function ClientQuotePage({ params, searchParams }: { params
       {pairs.length > 0 && (
         <section className="mb-8 space-y-4">
           {pairs.map((pair, pi) => (
-            <div key={pair[0].batchId} className={`grid grid-cols-2 gap-3 ${pi > 0 ? "print:break-inside-avoid" : ""}`}>
+            <div key={pair[0].batchId} className={`grid gap-3 ${pair.length > 1 ? "grid-cols-2" : "mx-auto max-w-2xl grid-cols-1"} ${pi > 0 ? "print:break-inside-avoid" : ""}`}>
               {pair.map((r) => (
                 <figure key={r.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}

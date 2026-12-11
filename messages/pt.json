@@ -161,7 +161,7 @@
   "width": "Largura",
   "depth": "Profundidade",
   "height": "Altura",
-  "closetHelp": "Largura = de lado a lado, profundidade = da porta até a parede do fundo, altura = do piso ao teto.",
+  "closetHelp": "Largura = de lado a lado, profundidade = da porta à parede do fundo. A altura vem da altura da porta.",
   "doorWidth": "Largura do vão da porta",
   "doorHeight": "Altura do vão da porta",
   "sloped": "Teto inclinado (sob a escada)?",
@@ -189,7 +189,13 @@
   },
   "presetHelp": "Tamanho padrão: {w} × {d} × {h} pol. O orçamento é uma estimativa até o closet ser medido no local.",
   "typeTitle": "Tipo de adega",
-  "typeHelp": "O tipo define as portas, as paredes com racks e as imagens de referência das renderizações."
+  "typeHelp": "O tipo define as portas, as paredes com racks e as imagens de referência das renderizações.",
+  "doorHeightTitle": "Altura da porta",
+  "doorHeights": {
+   "80": "80 pol · porta padrão",
+   "96": "96 pol · porta alta (pé-direito alto)"
+  },
+  "doorHeightHelp": "O teto fica cerca de {above} pol acima da porta, então a adega tem {h} pol de altura."
  },
  "package": {
   "intro": "Escolha um pacote. Ele preenche opções padrão que você pode mudar no próximo passo.",
@@ -319,8 +325,8 @@
  },
  "renders": {
   "title": "Imagens",
-  "help": "Cada par mostra a adega pronta com a porta fechada e com a porta aberta, feita a partir da foto correspondente.",
-  "quota": "{used} de {max} pares usados neste projeto",
+  "help": "A imagem com a porta fechada é feita primeiro; a com a porta aberta é feita a partir dela, então as duas mostram a mesma cena.",
+  "quota": "{used} de {max} renderizações usadas neste projeto",
   "format": "Formato",
   "doorState": {
    "closed": "Porta fechada",
@@ -340,9 +346,9 @@
   "failed": "Falha ao gerar",
   "favorite": "Favorita",
   "download": "Baixar",
-  "regenerate": "Gerar par de novo",
+  "regenerate": "Gerar de novo",
   "delete": "Apagar",
-  "confirmDelete": "Excluir este par de imagens?",
+  "confirmDelete": "Excluir esta renderização?",
   "saveToLibrary": "Salvar na galeria",
   "savedToLibrary": "Salva na galeria de referência.",
   "needConsent": "Precisa da autorização do cliente (passo Cliente)",
@@ -361,7 +367,10 @@
   "pair": "Par de imagens",
   "usesOtherPhoto": "Usa a outra foto da porta",
   "usesTemplate": "Sem foto: usa a imagem de referência",
-  "templateNote": "Ainda sem fotos da porta: as renderizações usam nossa imagem de referência deste tipo de adega, com o ambiente criado para o cômodo. Adicione as fotos da porta para ver a adega neste espaço."
+  "templateNote": "Ainda sem fotos da porta: as renderizações usam nossa imagem de referência deste tipo de adega, com o ambiente criado para o cômodo. Adicione as fotos da porta para ver a adega neste espaço.",
+  "generateClosed": "Gerar renderização (porta fechada)",
+  "single": "Renderização",
+  "afterClosed": "Feita depois da imagem com a porta fechada"
  },
  "send": {
   "notLocked": "O orçamento está em {total}. Trave para compartilhar: os preços ficam salvos e mudanças futuras no catálogo não o alteram.",
@@ -661,7 +670,9 @@
    },
    "cellarTypes": "Tipos de adega",
    "cellarTypesHelp": "Tamanho padrão de cada tipo, usado quando o tamanho não é medido. Polegadas; a largura da porta é por folha. O largo tem painel lateral fixo; o extra largo tem porta dupla (porta ×2).",
-   "cellarType": "Tipo"
+   "cellarType": "Tipo",
+   "ceilingAboveDoor": "Teto acima da porta",
+   "ceilingAboveDoorHelp": "Altura da adega = altura da porta (80 ou 96 pol) + este valor."
   },
   "rendering": {
    "title": "Imagens",
@@ -672,7 +683,7 @@
    "costPerImage": "Custo por imagem",
    "costHelp": "Registrado em cada imagem e usado no limite mensal.",
    "monthlyCap": "Limite mensal",
-   "maxPerProject": "Máx. de pares de imagens por projeto",
+   "maxPerProject": "Máximo de renderizações por projeto",
    "labelText": "Texto do selo",
    "template": "Modelo do prompt",
    "templateHelp": "Os campos são preenchidos com as opções escolhidas. As regras fixas sempre são adicionadas.",
@@ -692,6 +703,14 @@
     "bad_json": "As configurações precisam ser um objeto JSON.",
     "bad_model": "O modelo deve ser no formato dono/nome.",
     "bad_number": "Confira os números."
+   },
+   "imagesTitle": "Imagens por renderização",
+   "imagesHelp": "A imagem com a porta aberta é feita a partir da imagem pronta com a porta fechada, então as duas mostram a mesma cena. Cada imagem custa a estimativa acima.",
+   "sellerImages": "Orçamentos de vendedores",
+   "webImages": "Estimativas públicas (/start)",
+   "images": {
+    "closed": "Só porta fechada",
+    "pair": "Porta fechada + porta aberta"
    }
   },
   "library": {
@@ -760,7 +779,7 @@
   "regular": "Padrão",
   "wide": "Largo",
   "ultrawide": "Extra largo",
-  "approx": "Cerca de {w} × {d} × {h} pol",
+  "approx": "Cerca de {w} × {d} pol",
   "desc": {
    "small": "1 porta · racks à direita + fundo",
    "regular": "1 porta · racks nas duas laterais",

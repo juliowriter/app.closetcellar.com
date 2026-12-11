@@ -3,7 +3,7 @@
  * All measurements in inches; areas in sq ft; money in USD.
  */
 import type {
-  AddonCode, Measurements, CellarType, PackageInfo, RackLayout, PriceItem, PricingSettings, QuoteLine, QuoteResult, RoundingRule, Selections, WallRacks,
+  AddonCode, DoorHeight, Measurements, CellarType, PackageInfo, RackLayout, PriceItem, PricingSettings, QuoteLine, QuoteResult, RoundingRule, Selections, WallRacks,
 } from "./types";
 
 export const DEFAULT_PRICING: PricingSettings = {
@@ -18,11 +18,12 @@ export const DEFAULT_PRICING: PricingSettings = {
   rackWallClearanceIn: 2,
   // Placeholders; editable in Admin → Pricing.
   cellarTypes: {
-    small: { widthIn: 30, depthIn: 30, heightIn: 96, doorWidthIn: 24, doorHeightIn: 80 },
-    regular: { widthIn: 48, depthIn: 30, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80 },
-    wide: { widthIn: 72, depthIn: 36, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80, panelWidthIn: 30 },
-    ultrawide: { widthIn: 96, depthIn: 36, heightIn: 96, doorWidthIn: 30, doorHeightIn: 80 },
+    small: { widthIn: 30, depthIn: 30, doorWidthIn: 24 },
+    regular: { widthIn: 48, depthIn: 30, doorWidthIn: 30 },
+    wide: { widthIn: 72, depthIn: 36, doorWidthIn: 30, panelWidthIn: 30 },
+    ultrawide: { widthIn: 96, depthIn: 36, doorWidthIn: 30 },
   },
+  ceilingAboveDoorIn: 20,
 };
 
 /** Doors per cellar type: ultra-wide has 2 doors, wide has 1 door + a fixed side panel. */
@@ -35,17 +36,27 @@ export function rackLayoutFor(type: CellarType): RackLayout {
   return type === "small" ? "right_back" : type === "regular" ? "sides" : "sides_back";
 }
 
-/** Fill in the door setup for a type; `standard` = use the type's standard size (marked estimated). */
-export function typeMeasurements(type: CellarType, s: PricingSettings, base: Measurements = {}, standard = true): Measurements {
+/** Door height in inches: 80 (standard) or 96 (high ceiling); anything else → 80. */
+export const doorHeightOf = (v: unknown): DoorHeight => (Number(v) === 96 ? 96 : 80);
+
+/**
+ * Fill in a type's door setup and height: the cellar is `door height + ceilingAboveDoorIn` tall.
+ * `standard` = the type's standard footprint (marked estimated); otherwise the given width/depth/door width,
+ * a missing door width falling back to the type's.
+ */
+export function typeMeasurements(type: CellarType, s: PricingSettings, base: Measurements = {}, standard = true, doorHeightIn: DoorHeight = 80): Measurements {
   const d = (s.cellarTypes ?? DEFAULT_PRICING.cellarTypes)[type] ?? DEFAULT_PRICING.cellarTypes[type];
-  const { lowSideHeightIn: _low, estimated: _e, panelWidthIn: _p, ...rest } = base;
-  void _low; void _e; void _p;
+  const above = Number.isFinite(s.ceilingAboveDoorIn) && s.ceilingAboveDoorIn >= 0 ? s.ceilingAboveDoorIn : DEFAULT_PRICING.ceilingAboveDoorIn;
   const { doors, sidePanel } = doorSetup(type);
-  const door = { cellarType: type, doorCount: doors, sidePanel, ...(sidePanel ? { panelWidthIn: d.panelWidthIn ?? 30 } : {}) };
-  if (standard) return { ...rest, ...d, ...door, estimated: true };
-  // Measured: missing door sizes fall back to the type's standard door.
+  const fixed = {
+    cellarType: type, doorCount: doors, sidePanel, ...(sidePanel ? { panelWidthIn: d.panelWidthIn ?? 30 } : {}),
+    doorHeightIn, heightIn: doorHeightIn + above,
+  };
   const given = Object.fromEntries(Object.entries(base).filter(([, v]) => v !== undefined && v !== null)) as Measurements;
-  return { doorWidthIn: d.doorWidthIn, doorHeightIn: d.doorHeightIn, ...given, ...door, estimated: undefined };
+  const { lowSideHeightIn: _low, estimated: _e, panelWidthIn: _p, widthIn: _w, depthIn: _d, doorWidthIn: _dw, heightIn: _h, doorHeightIn: _dh, ...site } = given;
+  void _low; void _e; void _p; void _w; void _d; void _dw; void _h; void _dh;
+  if (standard) return { ...site, widthIn: d.widthIn, depthIn: d.depthIn, doorWidthIn: d.doorWidthIn, ...fixed, estimated: true };
+  return { doorWidthIn: d.doorWidthIn, ...given, ...fixed, estimated: undefined };
 }
 
 /** Rack layout for a project: from its type; older projects keep the stored choice. */

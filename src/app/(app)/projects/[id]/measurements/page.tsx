@@ -18,7 +18,7 @@ export default async function MeasureStep({ params }: { params: Promise<{ id: st
   const has = !!(m.widthIn && m.depthIn && m.heightIn);
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <MeasureForm action={saveMeasurementsAction.bind(null, id)} m={m} underStairs={project.location === "under_stairs"} types={pricing.cellarTypes} thumbs={thumbs} />
+      <MeasureForm action={saveMeasurementsAction.bind(null, id)} m={m} underStairs={project.location === "under_stairs"} types={pricing.cellarTypes} thumbs={thumbs} above={pricing.ceilingAboveDoorIn} />
       {has && (
         <div className="card grid grid-cols-3 gap-3 p-4 text-center text-sm">
           <div><p className="text-muted">{t("cladArea")}</p><p className="font-semibold">{num(a.cladSqft, locale)} sq ft</p></div>

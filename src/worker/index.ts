@@ -6,11 +6,13 @@ import { runDueJobs } from "./queue";
 import "./handlers";
 import { cleanupRateLimits } from "@/server/rate-limit";
 import { pool } from "@/server/db";
+import { sweepWaitingRenders } from "@/server/renders";
 
 const TICK_MS = 2_000;
 let stopping = false;
 let running = false;
 let lastCleanup = 0;
+let lastSweep = 0;
 
 async function tick() {
   if (running) return;
@@ -18,6 +20,7 @@ async function tick() {
   try {
     const n = await runDueJobs();
     if (n) console.log(`[worker] ran ${n} job(s)`);
+    if (Date.now() - lastSweep > 60_000) { lastSweep = Date.now(); await sweepWaitingRenders(); }
     if (Date.now() - lastCleanup > 3600_000) { lastCleanup = Date.now(); await cleanupRateLimits(); }
   } catch (err) {
     console.error("[worker] tick failed", err);

@@ -22,9 +22,11 @@ interface Props {
   openUrl: string | null;
   styleRef: { id: number; thumb: string } | null;
   consent: boolean;
+  /** true = each rendering is door closed + door open (Admin → Rendering); false = door closed only. */
+  pairMode: boolean;
 }
 
-export function RendersPanel({ projectId, renders, quota, closedUrl, openUrl, styleRef, consent }: Props) {
+export function RendersPanel({ projectId, renders, quota, closedUrl, openUrl, styleRef, consent, pairMode }: Props) {
   const t = useTranslations("renders");
   const router = useRouter();
   const [aspect, setAspect] = useState<"square" | "portrait">("square");
@@ -105,7 +107,7 @@ export function RendersPanel({ projectId, renders, quota, closedUrl, openUrl, st
         {error && <p className="flex items-center gap-2 text-sm text-red-700"><AlertCircle className="size-4" />{error}</p>}
         <button type="button" onClick={generate} disabled={pending || maxPick === 0} className="btn-gold w-full py-3 text-base">
           {pending ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
-          {maxPick === 0 ? t(quota.budgetLeft <= 0 ? "errors.monthly_cap" : "errors.project_max") : t("generatePair")}
+          {maxPick === 0 ? t(quota.budgetLeft <= 0 ? "errors.monthly_cap" : "errors.project_max") : t(pairMode ? "generatePair" : "generateClosed")}
         </button>
       </div>
 
@@ -114,7 +116,7 @@ export function RendersPanel({ projectId, renders, quota, closedUrl, openUrl, st
       {pairs.map((pair) => (
         <div key={pair[0].batchId} className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold">{t("pair")}</p>
+            <p className="text-sm font-semibold">{t(pair.length > 1 ? "pair" : "single")}</p>
             <div className="flex gap-1">
               {pair.every((r) => r.status === "done" || r.status === "failed") && (
                 <IconBtn label={t("regenerate")} onClick={() => act(() => regenerateAction(pair[0].id))}><RefreshCw className="size-4" /></IconBtn>
@@ -122,7 +124,7 @@ export function RendersPanel({ projectId, renders, quota, closedUrl, openUrl, st
               <IconBtn label={t("delete")} onClick={() => { if (confirm(t("confirmDelete"))) act(() => deleteRenderingAction(pair[0].id)); }}><Trash2 className="size-4" /></IconBtn>
             </div>
           </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cn("grid gap-3", pair.length > 1 ? "grid-cols-2" : "max-w-sm grid-cols-1")}>
           {pair.map((r) => (
             <div key={r.id} className="card overflow-hidden">
               <div className={cn("relative w-full bg-cream", r.aspect === "portrait" ? "aspect-[4/5]" : "aspect-square")}>
@@ -134,7 +136,7 @@ export function RendersPanel({ projectId, renders, quota, closedUrl, openUrl, st
                 ) : r.status === "failed" ? (
                   <div className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-red-700"><div><AlertCircle className="mx-auto mb-2 size-6" />{t("failed")}<p className="mt-1 line-clamp-3 text-xs text-muted">{r.error}</p></div></div>
                 ) : (
-                  <div className="absolute inset-0 grid place-items-center text-sm text-muted"><div className="text-center"><Loader2 className="mx-auto mb-2 size-7 animate-spin text-gold-500" />{t(r.status)}</div></div>
+                  <div className="absolute inset-0 grid place-items-center text-sm text-muted"><div className="text-center"><Loader2 className="mx-auto mb-2 size-7 animate-spin text-gold-500" />{r.doorState === "open" && r.status === "queued" && pair.some((x) => x.doorState === "closed" && x.status !== "done") ? t("afterClosed") : t(r.status)}</div></div>
                 )}
                 {r.favorite && <Heart className="absolute left-2 top-2 size-6 fill-wine-600 text-white drop-shadow" />}
               </div>

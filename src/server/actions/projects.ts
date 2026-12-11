@@ -18,7 +18,7 @@ import { putImage } from "../storage";
 import { sendEmail } from "../email";
 import { quoteEmail } from "../quote-email";
 import { CELLAR_TYPES, LIGHT_COLORS, type Measurements, type Selections } from "@/domain/types";
-import { typeMeasurements } from "@/domain/pricing";
+import { doorHeightOf, typeMeasurements } from "@/domain/pricing";
 
 const LANGS = ["en", "pt", "es"] as const;
 
@@ -106,7 +106,7 @@ const numOpt = z.preprocess((v) => (v === "" || v == null ? undefined : Number(S
 export async function saveMeasurementsAction(projectId: number, _: ActionState, fd: FormData): Promise<ActionState> {
   await owned(projectId);
   const p = z.object({
-    widthIn: numOpt, depthIn: numOpt, heightIn: numOpt, doorWidthIn: numOpt, doorHeightIn: numOpt, lowSideHeightIn: numOpt,
+    widthIn: numOpt, depthIn: numOpt, doorWidthIn: numOpt, lowSideHeightIn: numOpt,
     floorType: z.string().trim().max(80).optional(), notes: z.string().trim().max(2000).optional(),
   }).safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: "bad_number" };
@@ -115,9 +115,13 @@ export async function saveMeasurementsAction(projectId: number, _: ActionState, 
   const type = z.enum(CELLAR_TYPES).safeParse(fd.get("cellarType"));
   if (!type.success) return { error: "pick_size" };
   const { pricing } = await getSettings();
-  const m: Measurements = fd.get("mode") === "preset"
-    ? typeMeasurements(type.data, pricing, site)
-    : typeMeasurements(type.data, pricing, { ...p.data, ...site }, false);
+  // The cellar height comes from the door height (80 or 96 in).
+  const doorH = doorHeightOf(fd.get("doorHeightIn"));
+  const measured = fd.get("mode") !== "preset";
+  if (measured && !(p.data.widthIn && p.data.depthIn)) return { error: "bad_number" };
+  const m: Measurements = measured
+    ? typeMeasurements(type.data, pricing, { ...p.data, ...site }, false, doorH)
+    : typeMeasurements(type.data, pricing, site, true, doorH);
   await db.update(projects).set({ measurements: m }).where(eq(projects.id, projectId));
   touch(projectId);
   if (fd.get("next")) redirect(`/projects/${projectId}/package`);
