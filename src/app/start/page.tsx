@@ -7,6 +7,7 @@ import { cellarTypeThumbs } from "@/server/library";
 import { quoteCopy } from "@/i18n/quote-copy";
 import { WebEstimate, type WebItem, type WebPackage } from "@/components/web/web-estimate";
 import type { Lang } from "@/domain/types";
+import { GoogleTag } from "@/components/google-tag";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Design your Closet Cellar", robots: { index: true, follow: true } };
@@ -56,6 +57,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         </nav>
       </header>
       <WebEstimate lang={lang} sellerCode={sp.s ?? null} items={items} packages={packages} types={pricing.cellarTypes} thumbs={thumbs} />
+      <GoogleTag />
     </main>
   );
 }

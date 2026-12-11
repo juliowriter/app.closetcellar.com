@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { Check, Loader2, ShieldCheck, Snowflake } from "lucide-react";
 import { RendersRefresher } from "@/components/quote/renders-refresher";
 import { EstimateProgress } from "@/components/quote/estimate-progress";
+import { GoogleTag } from "@/components/google-tag";
 import { getProjectByToken, projectPhotos, projectRenderings } from "@/server/projects";
 import { clientCatalog, clientOptions, latestQuote, recordView } from "@/server/quotes";
 import { getPackage } from "@/server/catalog";
@@ -51,8 +52,11 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   if (project.source === "web" && pending && !print && age < PROGRESS_MAX_MS) {
     const waiting = renders.filter((r) => r.status === "queued" || r.status === "running").length;
     return (
-      <EstimateProgress lang={lang} token={token} firstName={client.name.split(" ")[0] ?? ""} climate={!!pkg?.climate}
-        startedAt={new Date(project.createdAt).getTime()} expectedMs={Math.max(1, waiting) * 50_000} maxMs={PROGRESS_MAX_MS} />
+      <>
+        <EstimateProgress lang={lang} token={token} firstName={client.name.split(" ")[0] ?? ""} climate={!!pkg?.climate}
+          startedAt={new Date(project.createdAt).getTime()} expectedMs={Math.max(1, waiting) * 50_000} maxMs={PROGRESS_MAX_MS} />
+        <GoogleTag />
+      </>
     );
   }
   // Renders come in pairs (door closed + door open). Favourites pick pairs; newest pairs first.
@@ -196,6 +200,7 @@ export default async function ClientQuotePage({ params, searchParams }: { params
         {seller && <p>{c.contact} <b className="text-ink">{seller.name}</b>{seller.phone ? ` · ${seller.phone}` : ""} · {seller.email}</p>}
         {!print && <p className="no-print mt-3"><a href={`/q/${token}/pdf`} className="text-wine-600 underline">{c.downloadPdf}</a></p>}
       </footer>
+      {!print && <GoogleTag />}
     </main>
   );
 }
