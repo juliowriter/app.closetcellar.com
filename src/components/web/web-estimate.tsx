@@ -9,11 +9,14 @@ import { CellarTypePicker } from "@/components/ui/size-picker";
 import { shrink } from "@/lib/shrink-image";
 import { cn } from "@/lib/utils";
 import { DOOR_HEIGHTS, LIGHT_COLORS, type FloorChoice, type Lang, type CellarType, type CellarTypeDims } from "@/domain/types";
-import type { WebState } from "@/domain/web-estimate";
+import { sizeKey, type WebState } from "@/domain/web-estimate";
+import { money } from "@/lib/format";
 
 export interface WebItem { id: number; type: "wood" | "rack" | "door" | "display" | "lighting"; name: string; thumb: string | null; climateReady: boolean; rackType: string | null }
 export interface WebPackage {
   id: number; name: string; climate: boolean; summary: string; includes: string[];
+  /** Lowest total per size (`sizeKey(type, doorHeightIn)`). */
+  from: Record<string, number>;
   defaults: { woodId: number | null; rackId: number | null; doorId: number | null; displayId: number | null; lightingId: number | null; floor: FloorChoice };
 }
 
@@ -165,12 +168,15 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
             {packages.map((p) => (
               <Card key={p.id} on={d.packageId === p.id} onClick={() => pickPackage(p)} className="p-4">
                 <p className="flex items-center gap-1.5 font-serif text-xl font-semibold text-wine-900">{p.name}{p.climate && <Snowflake className="size-4 text-sky-600" />}</p>
+                {d.type && p.from[sizeKey(d.type, d.doorHeightIn ?? 80)] != null && (
+                  <p className="mt-1 text-sm text-muted">{w.from} <b className="font-serif text-xl text-wine-700">{money(p.from[sizeKey(d.type, d.doorHeightIn ?? 80)], lang)}</b></p>
+                )}
                 <p className="mt-1 text-sm text-muted">{p.summary}</p>
                 <ul className="mt-2 space-y-0.5 text-xs">{p.includes.map((x, i) => <li key={i} className="flex gap-1.5"><Check className="mt-0.5 size-3.5 shrink-0 text-gold-500" />{x}</li>)}</ul>
               </Card>
             ))}
           </div>
-          <p className="text-xs text-muted">{w.noPrice}</p>
+          <p className="text-xs text-muted">{w.fromNote}</p>
           <div className="card bg-wine-50/50 p-4 text-sm"><p className="font-semibold">{c.displayVsClimateTitle}</p><p className="mt-1 text-muted">{c.displayVsClimate}</p></div>
         </section>
       )}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
-import { webMeasurements, webSelections, webStateSchema, type WebState } from "@/domain/web-estimate";
+import { webFromPrice, webMeasurements, webSelections, webStateSchema, type WebState } from "@/domain/web-estimate";
 import { DEFAULT_PRICING } from "@/domain/pricing";
 import { ESTIMATE_TERMS_VERSION, QUOTE_COPY } from "@/i18n/quote-copy";
 import type { PriceItem } from "@/domain/types";
@@ -27,6 +27,19 @@ describe("web estimate", () => {
     expect(s).toMatchObject({ woodSidesId: 9, rackId: 2, doorId: 4, displayId: null, lightColor: "warm" });
     const d = webSelections({ ...base, woodId: 1, doorId: 3 }, defaults, active, false);
     expect(d).toMatchObject({ woodSidesId: 1, woodBackId: 1, woodCeilingId: 1, doorId: 3, displayId: 5 });
+  });
+  it("starting price: cheapest wood, door and rack, never above what the client can pick; grows with size and door height", () => {
+    const active = [
+      item(1, "wood", {}), item(2, "wood", {}), item(3, "rack", { unitWidthIn: 24, unitHeightIn: 36, depthIn: 12, bottlesPerUnit: 20 }),
+      item(4, "door", {}), item(5, "door", { climateReady: true }), item(6, "display"),
+    ].map((x, i) => ({ ...x, price: [5, 9, 100, 900, 2500, 60][i] }));
+    const pkg = { id: 1, code: "display", name: "Display", climate: false, minPrice: 0 };
+    const from = (type: "small" | "wide", h: 80 | 96, p = pkg) => webFromPrice({ type, doorHeightIn: h, pricing: DEFAULT_PRICING, active, pkg: p, defaults: { woodSidesId: 2, doorId: 4, displayId: 6 } })!;
+    expect(from("small", 80)).toBeGreaterThan(0);
+    expect(from("small", 96)).toBeGreaterThan(from("small", 80));
+    expect(from("wide", 80)).toBeGreaterThan(from("small", 80));
+    // Climate packages only use climate-ready doors.
+    expect(from("small", 80, { ...pkg, climate: true })).toBeGreaterThan(from("small", 80));
   });
   it("rejects bad state", () => {
     expect(webStateSchema.safeParse({ ...base, location: "garage" }).success).toBe(false);

@@ -1,8 +1,8 @@
 /** Self-service estimate (/start): the choices a client makes before giving their contact details. */
 import { z } from "zod";
-import type { Measurements, PricingSettings, Selections, PriceItem, CatalogType } from "./types";
+import type { AddonCode, CellarType, DoorHeight, Measurements, PackageInfo, PricingSettings, Selections, PriceItem, CatalogType } from "./types";
 import { CELLAR_TYPES, LIGHT_COLORS } from "./types";
-import { typeMeasurements } from "./pricing";
+import { priceQuote, typeMeasurements } from "./pricing";
 
 export const webStateSchema = z.object({
   lang: z.enum(["en", "pt", "es"]),
@@ -50,4 +50,34 @@ export function webSelections(s: WebState, defaults: Selections, active: PriceIt
   else { const disp = ok(s.displayId, "display"); if (disp) sel.displayId = disp; }
   if (s.floor) sel.floor = s.floor;
   return sel;
+}
+
+/** Key for a size choice on /start: cellar type + door height. */
+export const sizeKey = (type: CellarType, doorHeightIn: DoorHeight) => `${type}-${doorHeightIn}`;
+
+/**
+ * The lowest total a client can reach on /start for one package and size: the cheapest wood and door
+ * (doors that fit the package), no thermometer, and the cheapest rack (racks fit differently, so each is priced).
+ * Uses the same selections and engine as the real estimate, so "From $X" is never above what they can get.
+ */
+export function webFromPrice(o: {
+  type: CellarType; doorHeightIn: DoorHeight; pricing: PricingSettings; active: PriceItem[];
+  pkg: PackageInfo & { includeCodes?: AddonCode[] }; defaults: Selections;
+}): number | null {
+  const m = typeMeasurements(o.type, o.pricing, {}, true, o.doorHeightIn);
+  const of = (t: CatalogType) => o.active.filter((i) => i.type === t);
+  const cheapest = (list: PriceItem[], extra: (i: PriceItem) => number = () => 0) =>
+    [...list].sort((a, b) => a.price + extra(a) - (b.price + extra(b)))[0];
+  const wood = cheapest(of("wood"));
+  const sidePanel = m.sidePanel ? (i: PriceItem) => Number(i.attrs.sidePanelPrice ?? 0) : undefined;
+  const door = cheapest(of("door").filter((d) => !o.pkg.climate || d.attrs.climateReady), sidePanel);
+  const racks = of("rack");
+  let best: number | null = null;
+  for (const rack of racks.length ? racks : [undefined]) {
+    const state = { lang: "en", location: "other", type: o.type, packageId: o.pkg.id, woodId: wood?.id, rackId: rack?.id, doorId: door?.id, displayId: null } as WebState;
+    const selections = webSelections(state, o.defaults, o.active, o.pkg.climate);
+    const total = priceQuote({ measurements: m, selections, items: o.active, pkg: o.pkg, settings: o.pricing }).total;
+    if (best === null || total < best) best = total;
+  }
+  return best;
 }
