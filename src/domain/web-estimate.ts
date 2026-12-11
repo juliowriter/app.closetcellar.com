@@ -57,7 +57,7 @@ export const sizeKey = (type: CellarType, doorHeightIn: DoorHeight) => `${type}-
 
 /**
  * The lowest total a client can reach on /start for one package and size: the cheapest wood and door
- * (doors that fit the package), no thermometer, and the cheapest rack (racks fit differently, so each is priced).
+ * (doors that fit the package), no thermometer, and the cheapest rack that fits (racks fit differently, so each is priced).
  * Uses the same selections and engine as the real estimate, so "From $X" is never above what they can get.
  */
 export function webFromPrice(o: {
@@ -72,12 +72,14 @@ export function webFromPrice(o: {
   const sidePanel = m.sidePanel ? (i: PriceItem) => Number(i.attrs.sidePanelPrice ?? 0) : undefined;
   const door = cheapest(of("door").filter((d) => !o.pkg.climate || d.attrs.climateReady), sidePanel);
   const racks = of("rack");
-  let best: number | null = null;
+  // Racks that don't fit this cellar price at $0, so they only count when no rack fits.
+  let best: number | null = null, bestNoFit: number | null = null;
   for (const rack of racks.length ? racks : [undefined]) {
     const state = { lang: "en", location: "other", type: o.type, packageId: o.pkg.id, woodId: wood?.id, rackId: rack?.id, doorId: door?.id, displayId: null } as WebState;
     const selections = webSelections(state, o.defaults, o.active, o.pkg.climate);
-    const total = priceQuote({ measurements: m, selections, items: o.active, pkg: o.pkg, settings: o.pricing }).total;
-    if (best === null || total < best) best = total;
+    const q = priceQuote({ measurements: m, selections, items: o.active, pkg: o.pkg, settings: o.pricing });
+    if (rack && q.warnings.includes("no_rack_fit")) { if (bestNoFit === null || q.total < bestNoFit) bestNoFit = q.total; continue; }
+    if (best === null || q.total < best) best = q.total;
   }
-  return best;
+  return best ?? bestNoFit;
 }
