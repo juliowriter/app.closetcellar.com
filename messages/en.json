@@ -279,7 +279,8 @@
   "no_rack_fit": "No rack units fit with these measurements.",
   "discount_capped": "Discount reduced to the maximum allowed.",
   "cost_missing": "Some items have no cost in the catalog, so margin is incomplete.",
-  "side_panel_price_missing": "This door has no side panel price: the wide cellar's side panel is priced at $0. Add it in Admin → Catalog."
+  "side_panel_price_missing": "This door has no side panel price: the wide cellar's side panel is priced at $0. Add it in Admin → Catalog.",
+  "door_height_mismatch": "This door is made for a different door height than the closet's. Pick the matching door in Options."
  },
  "quote": {
   "item": "Item",
@@ -564,13 +565,16 @@
     "square": "Square",
     "rectangular": "Rectangular",
     "round": "Round",
-    "cork_forward": "Cork-forward"
+    "cork_forward": "Cork-forward",
+    "80": "80 in (standard)",
+    "96": "96 in (tall)"
    },
    "productUrl": "Product page (supplier website)",
    "caseColor": "Case color",
    "shape": "Shape",
    "sidePanelPrice": "Side panel price (wide cellars)",
-   "sidePanelCost": "Side panel cost"
+   "sidePanelCost": "Side panel cost",
+   "doorHeightIn": "Door height"
   },
   "packages": {
    "title": "Packages",

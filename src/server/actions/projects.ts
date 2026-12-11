@@ -11,14 +11,14 @@ import { sessionOrThrow } from "../auth/require";
 import type { Session } from "../auth/session";
 import { getProject, liveQuote, projectPhotos } from "../projects";
 import { finalizeQuote } from "../quotes";
-import { getPackage } from "../catalog";
+import { getPackage, listCatalog, toPriceItem } from "../catalog";
 import { getSettings } from "../settings";
 import { newSlug } from "../ids";
 import { putImage } from "../storage";
 import { sendEmail } from "../email";
 import { quoteEmail } from "../quote-email";
 import { CELLAR_TYPES, LIGHT_COLORS, type Measurements, type Selections } from "@/domain/types";
-import { doorHeightOf, typeMeasurements } from "@/domain/pricing";
+import { doorHeightOf, matchDoor, typeMeasurements } from "@/domain/pricing";
 
 const LANGS = ["en", "pt", "es"] as const;
 
@@ -103,8 +103,16 @@ export async function deletePhotoAction(projectId: number, photoId: number) {
 
 const numOpt = z.preprocess((v) => (v === "" || v == null ? undefined : Number(String(v).replace(",", "."))), z.number().positive().max(2000).optional());
 
+/** Keep the project's door in step with its door height (e.g. switch to the 96" version of the same door). */
+async function doorForHeight(sel: Selections | null | undefined, doorHeightIn: number | undefined, climate: boolean): Promise<Selections | null> {
+  if (!sel?.doorId || !doorHeightIn) return null;
+  const doors = (await listCatalog({ activeOnly: true })).map(toPriceItem).filter((i) => i.type === "door" && (!climate || i.attrs.climateReady));
+  const id = matchDoor(sel.doorId, doors, doorHeightIn);
+  return id && id !== sel.doorId ? { ...sel, doorId: id } : null;
+}
+
 export async function saveMeasurementsAction(projectId: number, _: ActionState, fd: FormData): Promise<ActionState> {
-  await owned(projectId);
+  const { project } = await owned(projectId);
   const p = z.object({
     widthIn: numOpt, depthIn: numOpt, doorWidthIn: numOpt, lowSideHeightIn: numOpt,
     floorType: z.string().trim().max(80).optional(), notes: z.string().trim().max(2000).optional(),
@@ -122,7 +130,9 @@ export async function saveMeasurementsAction(projectId: number, _: ActionState, 
   const m: Measurements = measured
     ? typeMeasurements(type.data, pricing, { ...p.data, ...site }, false, doorH)
     : typeMeasurements(type.data, pricing, site, true, doorH);
-  await db.update(projects).set({ measurements: m }).where(eq(projects.id, projectId));
+  const pkg = project.packageId ? await getPackage(project.packageId) : null;
+  const selections = await doorForHeight(project.selections, m.doorHeightIn, !!pkg?.climate);
+  await db.update(projects).set({ measurements: m, ...(selections ? { selections } : {}) }).where(eq(projects.id, projectId));
   touch(projectId);
   if (fd.get("next")) redirect(`/projects/${projectId}/package`);
   return { ok: true };
@@ -133,8 +143,9 @@ export async function choosePackageAction(projectId: number, packageId: number) 
   const pkg = await getPackage(packageId);
   if (!pkg) throw new Error("no package");
   // Package pre-fills its defaults; keep anything the seller already chose that the package doesn't set.
-  const selections: Selections = { ...project.selections, ...pkg.defaults.selections };
+  let selections: Selections = { ...project.selections, ...pkg.defaults.selections };
   if (!pkg.climate) selections.coolingId = null;
+  selections = (await doorForHeight(selections, project.measurements?.doorHeightIn, pkg.climate)) ?? selections;
   await db.update(projects).set({ packageId, selections }).where(eq(projects.id, projectId));
   touch(projectId);
   redirect(`/projects/${projectId}/options`);

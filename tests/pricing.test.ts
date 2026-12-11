@@ -282,3 +282,20 @@ describe("double doors and size presets", () => {
     expect(a1.insulationSqft - a2.insulationSqft).toBeCloseTo((30 * 80) / 144, 1);
   });
 });
+
+import { matchDoor } from "@/domain/pricing";
+describe("door height", () => {
+  const door = (id: number, name: string, price: number, h?: number) => ({ id, type: "door", name, price, cost: null, attrs: h ? { doorHeightIn: h } : {}, images: [] }) as unknown as PriceItem;
+  const doors = [door(1, "Glass door - white frame", 1450, 80), door(2, "Glass door - white frame 96\"", 1950, 96), door(3, "Black door", 1200, 80), door(4, "Any-height door", 1700)];
+  it("switches to the same door's version for the height, else the cheapest that fits", () => {
+    expect(matchDoor(1, doors, 96)).toBe(2);
+    expect(matchDoor(2, doors, 80)).toBe(1);
+    expect(matchDoor(1, doors, 80)).toBe(1);
+    expect(matchDoor(3, doors, 96)).toBe(4); // no 96" black door: cheapest that fits 96
+    expect(matchDoor(4, doors, 96)).toBe(4); // doors without a height fit any
+  });
+  it("warns when the door doesn't match the door height", () => {
+    const q = priceQuote({ items: [...ALL, doors[0]], settings: S, pkg: display_pkg, measurements: { ...M, doorHeightIn: 96 }, selections: { doorId: 1 } });
+    expect(q.warnings).toContain("door_height_mismatch");
+  });
+});

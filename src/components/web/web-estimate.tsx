@@ -12,7 +12,7 @@ import { DOOR_HEIGHTS, LIGHT_COLORS, type FloorChoice, type Lang, type CellarTyp
 import { sizeKey, type WebState } from "@/domain/web-estimate";
 import { money } from "@/lib/format";
 
-export interface WebItem { id: number; type: "wood" | "rack" | "door" | "display" | "lighting"; name: string; thumb: string | null; climateReady: boolean; rackType: string | null }
+export interface WebItem { id: number; type: "wood" | "rack" | "door" | "display" | "lighting"; name: string; thumb: string | null; climateReady: boolean; rackType: string | null; doorHeightIn: number | null }
 export interface WebPackage {
   id: number; name: string; climate: boolean; summary: string; includes: string[];
   /** Lowest total per size (`sizeKey(type, doorHeightIn)`). */
@@ -58,7 +58,13 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
 
   const pkg = packages.find((p) => p.id === d.packageId) ?? null;
   const of = (type: WebItem["type"]) => items.filter((i) => i.type === type);
-  const doors = useMemo(() => items.filter((i) => i.type === "door" && (!pkg?.climate || i.climateReady)), [items, pkg]);
+  // Doors for the package (climate-ready on Climate) and the chosen door height.
+  const doorH = d.doorHeightIn ?? 80;
+  const doors = useMemo(() => items.filter((i) => i.type === "door" && (!pkg?.climate || i.climateReady) && (!i.doorHeightIn || i.doorHeightIn === doorH)), [items, pkg, doorH]);
+  // A door chosen for the other height shows as its version for this height (the server does the same).
+  const base = (n: string) => n.toLowerCase().replace(/\s*\d{2,3}\s*(["”″]|-?\s*in(ch(es)?)?\b)/g, "").trim();
+  const chosen = items.find((i) => i.id === d.doorId);
+  const doorId = doors.some((x) => x.id === d.doorId) ? d.doorId : (chosen && doors.find((x) => base(x.name) === base(chosen.name))?.id) ?? doors[0]?.id ?? null;
   const thermometers = of("display");
 
   const set = (patch: Partial<Draft>) => { setError(null); setD((x) => ({ ...x, ...patch })); };
@@ -84,7 +90,7 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
     if (!contact.ack) { setError(w.errors.ack); return; }
     start(async () => {
       const fd = new FormData();
-      fd.set("state", JSON.stringify({ ...d, packageId: d.packageId }));
+      fd.set("state", JSON.stringify({ ...d, doorId, packageId: d.packageId }));
       fd.set("name", contact.name); fd.set("email", contact.email); fd.set("phone", contact.phone);
       if (contact.ack) fd.set("ack", "on");
       fd.set("website", (document.getElementById("cc-website") as HTMLInputElement | null)?.value ?? "");
@@ -186,7 +192,7 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
           <h2 className="h2">{w.finishesTitle}</h2>
           <div className="space-y-2"><h3 className="font-semibold">{c.slots.wood}</h3><ItemGrid list={of("wood")} value={d.woodId} onPick={(id) => set({ woodId: id })} /></div>
           <div className="space-y-2"><h3 className="font-semibold">{c.slots.rack}</h3><ItemGrid list={of("rack")} value={d.rackId} onPick={(id) => set({ rackId: id })} /></div>
-          <div className="space-y-2"><h3 className="font-semibold">{c.slots.door}</h3><ItemGrid list={doors} value={d.doorId} onPick={(id) => set({ doorId: id })} /></div>
+          <div className="space-y-2"><h3 className="font-semibold">{c.slots.door}</h3><ItemGrid list={doors} value={doorId} onPick={(id) => set({ doorId: id })} /></div>
           {!pkg.climate && thermometers.length > 1 && (
             <div className="space-y-2"><h3 className="font-semibold">{c.slots.display}</h3><ItemGrid list={thermometers} value={d.displayId} onPick={(id) => set({ displayId: id })} /></div>
           )}

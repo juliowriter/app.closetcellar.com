@@ -279,7 +279,8 @@
   "no_rack_fit": "No cabe ningún rack con estas medidas.",
   "discount_capped": "Descuento reducido al máximo permitido.",
   "cost_missing": "Algunos artículos no tienen costo en el catálogo, así que el margen está incompleto.",
-  "side_panel_price_missing": "Esta puerta no tiene precio de panel lateral: el panel de la cava ancha queda en $0. Agrégalo en Admin → Catálogo."
+  "side_panel_price_missing": "Esta puerta no tiene precio de panel lateral: el panel de la cava ancha queda en $0. Agrégalo en Admin → Catálogo.",
+  "door_height_mismatch": "Esta puerta es para otra altura de puerta, distinta a la del clóset. Elige la puerta correspondiente en Opciones."
  },
  "quote": {
   "item": "Artículo",
@@ -564,13 +565,16 @@
     "square": "Cuadrado",
     "rectangular": "Rectangular",
     "round": "Redondo",
-    "cork_forward": "Corcho al frente"
+    "cork_forward": "Corcho al frente",
+    "80": "80 pulg (estándar)",
+    "96": "96 pulg (alta)"
    },
    "productUrl": "Página del producto (sitio del proveedor)",
    "caseColor": "Color de la caja",
    "shape": "Forma",
    "sidePanelPrice": "Precio del panel lateral (cava ancha)",
-   "sidePanelCost": "Costo del panel lateral"
+   "sidePanelCost": "Costo del panel lateral",
+   "doorHeightIn": "Altura de la puerta"
   },
   "packages": {
    "title": "Paquetes",

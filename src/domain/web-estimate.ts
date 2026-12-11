@@ -2,7 +2,7 @@
 import { z } from "zod";
 import type { AddonCode, CellarType, DoorHeight, Measurements, PackageInfo, PricingSettings, Selections, PriceItem, CatalogType } from "./types";
 import { CELLAR_TYPES, LIGHT_COLORS } from "./types";
-import { priceQuote, typeMeasurements } from "./pricing";
+import { doorFitsHeight, matchDoor, priceQuote, typeMeasurements } from "./pricing";
 
 export const webStateSchema = z.object({
   lang: z.enum(["en", "pt", "es"]),
@@ -44,6 +44,8 @@ export function webSelections(s: WebState, defaults: Selections, active: PriceIt
   };
   const rack = ok(s.rackId, "rack"); if (rack) sel.rackId = rack;
   const door = ok(s.doorId, "door"); if (door) sel.doorId = door;
+  // The door for the chosen door height (e.g. the 96" version of the same door).
+  sel.doorId = matchDoor(sel.doorId, active.filter((i) => i.type === "door" && (!climate || i.attrs.climateReady)), s.doorHeightIn ?? 80) ?? sel.doorId;
   sel.lightColor = s.lightColor ?? "warm"; // LED strips from the package; only the color is chosen
   if (climate) sel.displayId = null;
   else if (s.displayId === null) sel.displayId = null;
@@ -70,12 +72,12 @@ export function webFromPrice(o: {
     [...list].sort((a, b) => a.price + extra(a) - (b.price + extra(b)))[0];
   const wood = cheapest(of("wood"));
   const sidePanel = m.sidePanel ? (i: PriceItem) => Number(i.attrs.sidePanelPrice ?? 0) : undefined;
-  const door = cheapest(of("door").filter((d) => !o.pkg.climate || d.attrs.climateReady), sidePanel);
+  const door = cheapest(of("door").filter((d) => (!o.pkg.climate || d.attrs.climateReady) && doorFitsHeight(d, o.doorHeightIn)), sidePanel);
   const racks = of("rack");
   // Racks that don't fit this cellar price at $0, so they only count when no rack fits.
   let best: number | null = null, bestNoFit: number | null = null;
   for (const rack of racks.length ? racks : [undefined]) {
-    const state = { lang: "en", location: "other", type: o.type, packageId: o.pkg.id, woodId: wood?.id, rackId: rack?.id, doorId: door?.id, displayId: null } as WebState;
+    const state = { lang: "en", location: "other", type: o.type, doorHeightIn: o.doorHeightIn, packageId: o.pkg.id, woodId: wood?.id, rackId: rack?.id, doorId: door?.id, displayId: null } as WebState;
     const selections = webSelections(state, o.defaults, o.active, o.pkg.climate);
     const q = priceQuote({ measurements: m, selections, items: o.active, pkg: o.pkg, settings: o.pricing });
     if (rack && q.warnings.includes("no_rack_fit")) { if (bestNoFit === null || q.total < bestNoFit) bestNoFit = q.total; continue; }

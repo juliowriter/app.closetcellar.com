@@ -29,6 +29,8 @@ export interface CatalogAttrs {
   handle?: string;
   sizes?: string;
   climateReady?: boolean;
+  /** 80 or 96: the door height this door is made for (empty = any). */
+  doorHeightIn?: number;
   /** Fixed glass side panel matching this door (wide cellars). */
   sidePanelPrice?: number;
   sidePanelCost?: number;

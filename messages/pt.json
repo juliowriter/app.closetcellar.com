@@ -279,7 +279,8 @@
   "no_rack_fit": "Nenhum rack cabe com estas medidas.",
   "discount_capped": "Desconto reduzido ao máximo permitido.",
   "cost_missing": "Alguns itens estão sem custo no catálogo, então a margem está incompleta.",
-  "side_panel_price_missing": "Esta porta não tem preço de painel lateral: o painel da adega larga fica a $0. Cadastre em Admin → Catálogo."
+  "side_panel_price_missing": "Esta porta não tem preço de painel lateral: o painel da adega larga fica a $0. Cadastre em Admin → Catálogo.",
+  "door_height_mismatch": "Esta porta é para outra altura de porta, diferente da do closet. Escolha a porta correspondente em Opções."
  },
  "quote": {
   "item": "Item",
@@ -564,13 +565,16 @@
     "square": "Quadrado",
     "rectangular": "Retangular",
     "round": "Redondo",
-    "cork_forward": "Gargalo à frente"
+    "cork_forward": "Gargalo à frente",
+    "80": "80 pol (padrão)",
+    "96": "96 pol (alta)"
    },
    "productUrl": "Página do produto (site do fornecedor)",
    "caseColor": "Cor da caixa",
    "shape": "Formato",
    "sidePanelPrice": "Preço do painel lateral (adega larga)",
-   "sidePanelCost": "Custo do painel lateral"
+   "sidePanelCost": "Custo do painel lateral",
+   "doorHeightIn": "Altura da porta"
   },
   "packages": {
    "title": "Pacotes",

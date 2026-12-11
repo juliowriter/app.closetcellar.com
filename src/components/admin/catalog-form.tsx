@@ -22,7 +22,7 @@ const FIELDS: Record<CatalogType, Field[]> = {
   display: [{ name: "caseColor", kind: "text" }, { name: "shape", kind: "select", options: ["square", "rectangular", "round"] }],
   door: [
     { name: "doorType", kind: "select", options: ["glass", "insulated_glass", "sealed"] }, { name: "frameColor", kind: "text" }, { name: "handle", kind: "text" },
-    { name: "sizes", kind: "text" }, { name: "climateReady", kind: "bool" },
+    { name: "sizes", kind: "text" }, { name: "doorHeightIn", kind: "select", options: ["", "80", "96"] }, { name: "climateReady", kind: "bool" },
     { name: "sidePanelPrice", kind: "num" }, { name: "sidePanelCost", kind: "num" },
   ],
   lighting: [{ name: "lightType", kind: "select", options: ["led_strip", "puck", "motion"] }],

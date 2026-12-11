@@ -37,7 +37,7 @@ function typeAttrsFromForm(type: CatalogType, fd: FormData): CatalogAttrs {
       bottlesPerUnit: numOrU(fd, "bottlesPerUnit"), unitWidthIn: numOrU(fd, "unitWidthIn"), unitHeightIn: numOrU(fd, "unitHeightIn"), depthIn: numOrU(fd, "depthIn"),
     };
     case "display": return { caseColor: str(fd, "caseColor"), shape: (str(fd, "shape") || "square") as CatalogAttrs["shape"] };
-    case "door": return { doorType: (str(fd, "doorType") || "glass") as CatalogAttrs["doorType"], frameColor: str(fd, "frameColor"), handle: str(fd, "handle"), sizes: str(fd, "sizes"), climateReady: bool(fd, "climateReady"), sidePanelPrice: numOrU(fd, "sidePanelPrice"), sidePanelCost: numOrU(fd, "sidePanelCost") };
+    case "door": return { doorType: (str(fd, "doorType") || "glass") as CatalogAttrs["doorType"], frameColor: str(fd, "frameColor"), handle: str(fd, "handle"), sizes: str(fd, "sizes"), climateReady: bool(fd, "climateReady"), doorHeightIn: [80, 96].includes(Number(str(fd, "doorHeightIn"))) ? Number(str(fd, "doorHeightIn")) : undefined, sidePanelPrice: numOrU(fd, "sidePanelPrice"), sidePanelCost: numOrU(fd, "sidePanelCost") };
     case "lighting": return { lightType: (str(fd, "lightType") || "led_strip") as CatalogAttrs["lightType"] };
     case "cooling": return { maxCuFt: numOrU(fd, "maxCuFt"), needsElectrician: bool(fd, "needsElectrician") };
     case "addon": return {

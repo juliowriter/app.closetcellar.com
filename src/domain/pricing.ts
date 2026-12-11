@@ -227,6 +227,7 @@ export function priceQuote(input: PricingInput): QuoteResult {
       });
     }
     if (pkg?.climate && !door.attrs.climateReady) warnings.push("door_not_climate");
+    if (!doorFitsHeight(door, m.doorHeightIn)) warnings.push("door_height_mismatch");
   }
   // Climate cellars get a thermometer with the cooling system: no separate one.
   const display = pkg?.climate ? undefined : get(sel.displayId);
@@ -312,4 +313,23 @@ export function priceQuote(input: PricingInput): QuoteResult {
 /** What sellers and clients may see: no cost or margin. */
 export function publicQuote(q: QuoteResult): QuoteResult {
   return { ...q, lines: q.lines.map((l) => ({ ...l, cost: null })), totalCost: null, margin: null, warnings: q.warnings.filter((w) => w !== "cost_missing") };
+}
+
+/** Does this door suit the cellar's door height? Doors without a height suit any. */
+export const doorFitsHeight = (d: PriceItem, h?: number | null) => !h || !d.attrs.doorHeightIn || Number(d.attrs.doorHeightIn) === h;
+
+/** Name without a height mark (`Glass door - white frame 96"` → `glass door - white frame`). */
+const doorBase = (name: string) => name.toLowerCase().replace(/\s*\d{2,3}\s*(["”″]|-?\s*in(ch(es)?)?\b)/g, "").trim();
+
+/**
+ * The door to use for a door height: the chosen door if it suits; else its version for that height
+ * (same name without the height mark); else the cheapest door that suits. `doors` = the doors allowed here.
+ */
+export function matchDoor(doorId: number | null | undefined, doors: PriceItem[], h?: number | null): number | null | undefined {
+  const chosen = doorId ? doors.find((d) => d.id === doorId) : undefined;
+  if (!doorId || !h || (chosen && doorFitsHeight(chosen, h))) return doorId;
+  const fits = doors.filter((d) => d.type === "door" && doorFitsHeight(d, h)).sort((a, b) => a.price - b.price);
+  if (!fits.length) return doorId;
+  const sibling = chosen ? fits.find((d) => doorBase(d.name) === doorBase(chosen.name)) : undefined;
+  return (sibling ?? fits[0]).id;
 }

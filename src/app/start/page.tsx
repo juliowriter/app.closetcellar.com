@@ -40,7 +40,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
     .filter((r) => ["wood", "rack", "door", "display"].includes(r.type))
     .map((r) => ({
       id: r.id, type: r.type as WebItem["type"], name: r.name, thumb: r.images[0] ? fileUrl(r.images[0]) : null,
-      climateReady: !!r.attrs.climateReady, rackType: r.attrs.rackType ?? null,
+      climateReady: !!r.attrs.climateReady, rackType: r.attrs.rackType ?? null, doorHeightIn: r.attrs.doorHeightIn ?? null,
     }));
   const active = rows.map(toPriceItem);
   const packages: WebPackage[] = pkgs.map((p) => {
