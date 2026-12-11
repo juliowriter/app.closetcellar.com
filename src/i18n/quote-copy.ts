@@ -16,6 +16,13 @@ const en = {
   price: "Total price",
   deposit: "Deposit at signing",
   balance: "Balance at installation",
+  financing: {
+    title: "Or finance your cellar",
+    options: ["Pay in 4 with 0% APR", "Monthly installments up to 36 months (APR varies)"],
+    via: "Through Affirm, Klarna or Afterpay.",
+    full: "With financing, the full amount is paid at signing, so there is no 50% deposit.",
+    approval: "Subject to credit approval.",
+  },
   included: "What's included",
   installTime: "Installation time",
   days: "days",
@@ -56,6 +63,8 @@ const en = {
     "Renderings are computer-generated concept images to help you picture the result. They are not exact representations of the finished cellar, its colors, materials or proportions.",
     "Bottle capacity is approximate and depends on bottle sizes and the final rack layout.",
     "No order exists and no work is scheduled until you accept a written quote and the deposit is paid.",
+    "Financing (pay in 4 with 0% APR, or monthly installments up to 36 months, APR varies) is offered through Affirm, Klarna or Afterpay and is subject to credit approval. With financing, the full amount is paid at signing.",
+    "All sales are final. If you ask to cancel after signing, the deposit is not refundable. If you financed the project, cancelling after signing still requires paying 50% of the total.",
     `Prices are valid for ${o.days} days.`,
   ],
   presetNote: (size: string) => `Based on a standard closet size (${size}). The final price is set after we measure your closet.`,
@@ -150,6 +159,13 @@ const pt: Copy = {
   price: "Preço total",
   deposit: "Sinal na assinatura",
   balance: "Saldo na instalação",
+  financing: {
+    title: "Ou financie sua adega",
+    options: ["Pague em 4x com 0% de juros (APR)", "Parcelas mensais em até 36 meses (APR varia)"],
+    via: "Pela Affirm, Klarna ou Afterpay.",
+    full: "No financiamento, o valor total é pago na assinatura, então não há sinal de 50%.",
+    approval: "Sujeito à aprovação de crédito.",
+  },
   included: "O que está incluído",
   installTime: "Tempo de instalação",
   days: "dias",
@@ -189,6 +205,8 @@ const pt: Copy = {
     "As imagens são conceituais, geradas por computador para ajudar você a visualizar o resultado. Não representam com exatidão a adega pronta, suas cores, materiais ou proporções.",
     "A capacidade de garrafas é aproximada e depende do tamanho das garrafas e do layout final dos racks.",
     "Não existe pedido nem trabalho agendado até você aceitar um orçamento por escrito e o sinal ser pago.",
+    "O financiamento (4x com 0% de juros APR, ou parcelas mensais em até 36 meses, APR varia) é oferecido pela Affirm, Klarna ou Afterpay e está sujeito à aprovação de crédito. No financiamento, o valor total é pago na assinatura.",
+    "Todas as vendas são finais. Se você pedir o cancelamento depois da assinatura, o sinal não é reembolsável. Se você financiou o projeto, o cancelamento depois da assinatura ainda exige o pagamento de 50% do total.",
     `Preços válidos por ${o.days} dias.`,
   ],
   presetNote: (size: string) => `Baseado em um tamanho padrão de closet (${size}). O preço final é definido depois que medirmos o seu closet.`,
@@ -281,6 +299,13 @@ const es: Copy = {
   price: "Precio total",
   deposit: "Depósito al firmar",
   balance: "Saldo en la instalación",
+  financing: {
+    title: "O financia tu cava",
+    options: ["Paga en 4 cuotas con 0% APR", "Cuotas mensuales hasta 36 meses (el APR varía)"],
+    via: "Con Affirm, Klarna o Afterpay.",
+    full: "Con financiamiento, el monto total se paga al firmar, así que no hay depósito del 50%.",
+    approval: "Sujeto a aprobación de crédito.",
+  },
   included: "Qué incluye",
   installTime: "Tiempo de instalación",
   days: "días",
@@ -320,6 +345,8 @@ const es: Copy = {
     "Las imágenes son conceptuales, generadas por computadora para ayudarte a imaginar el resultado. No representan con exactitud la cava terminada, sus colores, materiales o proporciones.",
     "La capacidad de botellas es aproximada y depende del tamaño de las botellas y del diseño final de los racks.",
     "No existe pedido ni trabajo programado hasta que aceptes una cotización por escrito y se pague el depósito.",
+    "El financiamiento (4 cuotas con 0% APR, o cuotas mensuales hasta 36 meses, el APR varía) se ofrece a través de Affirm, Klarna o Afterpay y está sujeto a aprobación de crédito. Con financiamiento, el monto total se paga al firmar.",
+    "Todas las ventas son finales. Si pides cancelar después de firmar, el depósito no es reembolsable. Si financiaste el proyecto, cancelar después de firmar igual requiere pagar el 50% del total.",
     `Precios válidos por ${o.days} días.`,
   ],
   presetNote: (size: string) => `Basado en un tamaño estándar de clóset (${size}). El precio final se define después de medir tu clóset.`,
@@ -398,7 +425,7 @@ const es: Copy = {
 };
 
 /** Bump when the estimate terms wording changes; stored with each client acknowledgement. */
-export const ESTIMATE_TERMS_VERSION = "2026-12-10";
+export const ESTIMATE_TERMS_VERSION = "2026-12-11";
 
 export const QUOTE_COPY: Record<Lang, Copy> = { en, pt, es };
 export const quoteCopy = (l: string | null | undefined): Copy => QUOTE_COPY[(l as Lang) ?? "en"] ?? en;

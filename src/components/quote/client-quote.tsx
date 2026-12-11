@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Wine, CheckCircle2, CalendarCheck } from "lucide-react";
+import { Check, Loader2, Wine, CheckCircle2, CalendarCheck, CreditCard } from "lucide-react";
 import { clientChangeAction, clientAcceptAction } from "@/server/actions/public";
 import { requestVisitAction } from "@/server/actions/web";
 import { quoteCopy } from "@/i18n/quote-copy";
@@ -106,6 +106,12 @@ export function ClientQuote({ token, lang, quote: initialQuote, selections: init
             <div className="flex justify-between"><span>{c.deposit} ({quote.depositPct}%)</span><b>{money(quote.deposit, lang)}</b></div>
             <div className="flex justify-between text-muted"><span>{c.balance}</span><span>{money(quote.total - quote.deposit, lang)}</span></div>
             {validUntil && <div className="flex justify-between text-muted"><span>{c.validUntil}</span><span>{dateFmt(validUntil, lang)}</span></div>}
+          </div>
+          <div className="space-y-1.5 rounded-xl bg-cream p-3 text-sm print:break-inside-avoid">
+            <p className="flex items-center gap-2 font-semibold text-wine-900"><CreditCard className="size-4 text-gold-500" />{c.financing.title}</p>
+            <ul className="space-y-0.5">{c.financing.options.map((o) => <li key={o} className="flex gap-1.5"><Check className="mt-0.5 size-3.5 shrink-0 text-gold-500" />{o}</li>)}</ul>
+            <p className="text-xs text-muted">{c.financing.via} {c.financing.full}</p>
+            <p className="text-[11px] text-muted">{c.financing.approval}</p>
           </div>
           {visit ? (
             visitSent ? (
