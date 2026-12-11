@@ -18,7 +18,7 @@ import { ClientQuote, type Opt, type SelRow } from "@/components/quote/client-qu
 import type { Lang, PriceItem } from "@/domain/types";
 
 export const dynamic = "force-dynamic";
-const PROGRESS_MAX_MS = 6 * 60_000;
+const PROGRESS_MAX_MS = 2 * 60_000;
 const ageMs = (d: Date | string) => Date.now() - new Date(d).getTime();
 export const metadata = { title: "Quote", robots: { index: false, follow: false } };
 
