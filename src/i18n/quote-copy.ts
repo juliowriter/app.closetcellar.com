@@ -129,7 +129,7 @@ const en = {
     sizeDesc: { small: "1 door · racks right + back", regular: "1 door · racks on both sides", wide: "Door + side panel · racks on all walls", ultrawide: "Double doors · racks on all walls" } as Record<string, string>,
     typeTitle: "Which cellar fits your space?",
     lightTitle: "Light color",
-    approx: (w: number, d: number) => `About ${w} × ${d} in`,
+    approx: (w: number, d: number) => `About ${w} in wide × ${d} in deep`,
   },
 };
 
@@ -262,7 +262,7 @@ const pt: Copy = {
     sizeDesc: { small: "1 porta · racks à direita + fundo", regular: "1 porta · racks nas duas laterais", wide: "Porta + painel lateral · racks em todas as paredes", ultrawide: "Porta dupla · racks em todas as paredes" } as Record<string, string>,
     typeTitle: "Qual adega combina com seu espaço?",
     lightTitle: "Cor da luz",
-    approx: (w: number, d: number) => `Cerca de ${w} × ${d} pol`,
+    approx: (w: number, d: number) => `Cerca de ${w} pol de largura × ${d} pol de profundidade`,
   },
 };
 
@@ -393,7 +393,7 @@ const es: Copy = {
     sizeDesc: { small: "1 puerta · racks a la derecha + fondo", regular: "1 puerta · racks en ambos lados", wide: "Puerta + panel lateral · racks en todas las paredes", ultrawide: "Puerta doble · racks en todas las paredes" } as Record<string, string>,
     typeTitle: "¿Qué cava encaja en tu espacio?",
     lightTitle: "Color de la luz",
-    approx: (w: number, d: number) => `Aprox. ${w} × ${d} pulg`,
+    approx: (w: number, d: number) => `Aprox. ${w} pulg de ancho × ${d} pulg de fondo`,
   },
 };
 

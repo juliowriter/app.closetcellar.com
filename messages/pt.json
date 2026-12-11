@@ -779,7 +779,7 @@
   "regular": "Padrão",
   "wide": "Largo",
   "ultrawide": "Extra largo",
-  "approx": "Cerca de {w} × {d} pol",
+  "approx": "Cerca de {w} pol de largura × {d} pol de profundidade",
   "desc": {
    "small": "1 porta · racks à direita + fundo",
    "regular": "1 porta · racks nas duas laterais",

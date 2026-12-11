@@ -779,7 +779,7 @@
   "regular": "Regular",
   "wide": "Wide",
   "ultrawide": "Ultra-wide",
-  "approx": "About {w} × {d} in",
+  "approx": "About {w} in wide × {d} in deep",
   "desc": {
    "small": "1 door · racks right + back",
    "regular": "1 door · racks on both sides",

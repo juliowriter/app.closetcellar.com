@@ -779,7 +779,7 @@
   "regular": "Estándar",
   "wide": "Ancho",
   "ultrawide": "Extra ancho",
-  "approx": "Aprox. {w} × {d} pulg",
+  "approx": "Aprox. {w} pulg de ancho × {d} pulg de fondo",
   "desc": {
    "small": "1 puerta · racks a la derecha + fondo",
    "regular": "1 puerta · racks en ambos lados",
