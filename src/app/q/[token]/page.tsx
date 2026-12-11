@@ -48,7 +48,7 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   const pending = renders.some((r) => r.status === "queued" || r.status === "running");
   // A new self-service estimate shows a progress screen until its image is ready (at most PROGRESS_MAX_MS).
   const age = ageMs(project.createdAt);
-  if (project.source === "web" && pending && !session && !print && age < PROGRESS_MAX_MS) {
+  if (project.source === "web" && pending && !print && age < PROGRESS_MAX_MS) {
     const waiting = renders.filter((r) => r.status === "queued" || r.status === "running").length;
     return (
       <EstimateProgress lang={lang} token={token} firstName={client.name.split(" ")[0] ?? ""} climate={!!pkg?.climate}
@@ -66,7 +66,9 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   const sel = snap.selections ?? {};
   const q = publicQuote(quote.result);
   const byId = new Map<number, PriceItem>([...all.map((i) => [i.id, i] as const), ...snap.items.map((i) => [i.id, i] as const)]);
-  const thumb = (id?: number | null) => { const k = id ? byId.get(id)?.images?.[0] : null; return k ? fileUrl(k) : null; };
+  // Photos come from the live catalog first, so photos added after the quote was sent still show.
+  const live = new Map(all.map((i) => [i.id, i] as const));
+  const thumb = (id?: number | null) => { const k = id ? live.get(id)?.images?.[0] ?? byId.get(id)?.images?.[0] : null; return k ? fileUrl(k) : null; };
   const name = (id?: number | null) => (id ? byId.get(id)?.name ?? "" : "");
 
   const rows: SelRow[] = [];
@@ -85,9 +87,8 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   if (sel.lightingId) rows.push({ label: c.slots.lighting, name: `${c.ledStrips} · ${c.lightColors[sel.lightColor ?? "warm"]}`, thumb: thumb(sel.lightingId) });
   const cooling = q.lines.find((l) => l.kind === "cooling");
   if (cooling) rows.push({ label: c.slots.cooling, name: cooling.name, thumb: thumb(cooling.itemId) });
-  if (sel.floor && sel.floor !== "none") rows.push({ label: c.slots.floor, name: c.floor[sel.floor], thumb: null });
-  const extras = q.lines.filter((l) => l.kind === "addon");
-  if (extras.length) rows.push({ label: c.slots.addons, name: extras.map((l) => l.name).join(", "), thumb: null });
+  if (sel.floor && sel.floor !== "none") rows.push({ label: c.slots.floor, name: c.floor[sel.floor], thumb: thumb(q.lines.find((l) => l.kind === "floor")?.itemId) });
+  for (const l of q.lines.filter((x) => x.kind === "insulation" || x.kind === "addon")) rows.push({ label: c.slots.addons, name: l.name, thumb: thumb(l.itemId) });
 
   const opts = clientOptions(active, all, sel, snap);
   const toOpt = (i: PriceItem): Opt => ({ id: i.id, name: i.name, thumb: i.images?.[0] ? fileUrl(i.images[0]) : null });
