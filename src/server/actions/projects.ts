@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { syncCommission } from "../affiliates";
 import { db } from "../db";
 import { checkEmail } from "../email-check";
 import { clients, photos, projects, quoteEvents, STATUSES, LOCATIONS, SHOT_TYPES } from "../db/schema";
@@ -192,6 +193,7 @@ export async function setStatusAction(projectId: number, status: string) {
   const st = z.enum(STATUSES).parse(status);
   await db.update(projects).set({ status: st }).where(eq(projects.id, projectId));
   await db.insert(quoteEvents).values({ projectId, type: "status", data: { status: st } });
+  await syncCommission(projectId).catch((e) => console.error("[affiliate] sync failed", e));
   touch(projectId);
   revalidatePath("/projects");
 }
@@ -236,6 +238,7 @@ export async function deleteProjectAction(projectId: number) {
   const { s } = await owned(projectId);
   if (!s.isAdmin) throw new Error("forbidden");
   await db.update(projects).set({ status: "lost" }).where(eq(projects.id, projectId));
+  await syncCommission(projectId).catch((e) => console.error("[affiliate] sync failed", e));
   revalidatePath("/projects");
   redirect("/projects");
 }

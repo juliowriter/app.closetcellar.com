@@ -7,6 +7,7 @@ import { latestQuote } from "@/server/quotes";
 import { Stepper } from "@/components/project/stepper";
 import { StatusBadge } from "@/components/project/status-badge";
 import { money } from "@/lib/format";
+import { getAffiliate } from "@/server/affiliates";
 
 export default async function ProjectLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
   const s = await requireSession();
@@ -15,6 +16,7 @@ export default async function ProjectLayout({ children, params }: { children: Re
   const [{ result }, photos, last, t, locale] = await Promise.all([
     liveQuote(project, { admin: s.isAdmin }), projectPhotos(id), latestQuote(id), getTranslations("project"), getLocale(),
   ]);
+  const affiliate = project.affiliateId ? await getAffiliate(project.affiliateId) : null;
   const m = project.measurements ?? {};
   const sel = project.selections ?? {};
   const done = {
@@ -34,6 +36,9 @@ export default async function ProjectLayout({ children, params }: { children: Re
         <Link href="/projects" className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-wine-50" aria-label="Back"><ChevronLeft className="size-5" /></Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-serif text-2xl font-semibold text-wine-900">{client.name}</h1>
+          {affiliate && (s.isAdmin
+            ? <Link href={`/admin/affiliates/${affiliate.id}`} className="text-xs text-muted hover:text-wine-700">{t("referredBy", { name: affiliate.name })}</Link>
+            : <p className="text-xs text-muted">{t("referredBy", { name: affiliate.name })}</p>)}
         </div>
         <StatusBadge status={project.status} />
       </div>

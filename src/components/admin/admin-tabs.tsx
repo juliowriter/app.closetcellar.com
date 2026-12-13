@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-const TABS = ["", "catalog", "packages", "settings", "rendering", "library", "users"] as const;
+const TABS = ["", "catalog", "packages", "settings", "rendering", "library", "users", "affiliates"] as const;
 
 export function AdminTabs() {
   const t = useTranslations("admin.tabs");

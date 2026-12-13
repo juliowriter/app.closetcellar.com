@@ -85,9 +85,36 @@ export const projects = mysqlTable("projects", {
   visitRequestedAt: datetime("visit_requested_at", { mode: "date" }),
   /** Evidence the client acknowledged the estimate terms: { at, ip, userAgent, termsVersion, lang }. */
   estimateAck: json("estimate_ack").$type<EstimateAck>(),
+  /** Affiliate who referred the client (/start?a=<code>, or set by an admin). */
+  affiliateId: int("affiliate_id"),
+  /** Commission fixed when the project reaches Deposit paid; cleared if it goes back before being paid. */
+  affiliateCommission: decimal("affiliate_commission", { precision: 10, scale: 2, mode: "number" }),
+  affiliateEarnedAt: datetime("affiliate_earned_at", { mode: "date" }),
+  affiliatePaidAt: datetime("affiliate_paid_at", { mode: "date" }),
   createdAt: now(),
   updatedAt: updated(),
-}, (t) => [uniqueIndex("projects_token").on(t.publicToken), index("projects_seller").on(t.sellerId), index("projects_status").on(t.status)]);
+}, (t) => [uniqueIndex("projects_token").on(t.publicToken), index("projects_seller").on(t.sellerId), index("projects_status").on(t.status), index("projects_affiliate").on(t.affiliateId)]);
+
+export const COMMISSION_MODES = ["percent", "fixed"] as const;
+
+/** Referral partners. `code` goes in the estimate link (/start?a=<code>); `publicUid` opens their status page (/r/<uid>). */
+export const affiliates = mysqlTable("affiliates", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 3 }).notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  email: varchar("email", { length: 190 }),
+  phone: varchar("phone", { length: 40 }),
+  language: mysqlEnum("language", LANGS).notNull().default("en"),
+  commissionMode: mysqlEnum("commission_mode", COMMISSION_MODES).notNull().default("percent"),
+  commissionPct: decimal("commission_pct", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+  /** Fixed commission per package: { [packageId]: amount }. */
+  commissionFixed: json("commission_fixed").$type<Record<string, number>>(),
+  notes: text("notes"),
+  publicUid: varchar("public_uid", { length: 32 }).notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: now(),
+  updatedAt: updated(),
+}, (t) => [uniqueIndex("affiliates_code").on(t.code), uniqueIndex("affiliates_uid").on(t.publicUid)]);
 
 export const photos = mysqlTable("photos", {
   id: int("id").autoincrement().primaryKey(),

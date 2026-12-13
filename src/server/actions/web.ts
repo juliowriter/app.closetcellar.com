@@ -19,6 +19,7 @@ import { getProjectByToken, normProject } from "../projects";
 import { lockQuote } from "../quotes";
 import { requestRenders } from "../renders";
 import { putImage } from "../storage";
+import { activeAffiliateByCode, notifyNewReferral } from "../affiliates";
 import { newSlug } from "../ids";
 import { activeAdminIds, emailSeller, esc, notify } from "../notify";
 import { emailLayout, sendEmail } from "../email";
@@ -74,6 +75,7 @@ export async function submitEstimateAction(fd: FormData): Promise<EstimateResult
   if (!(await hit(`web:ip:${ip}`, web.maxEstimatesPerIpPerDay, 86_400))) return { ok: false, error: "rate" };
   const owner = await leadOwner(String(fd.get("s") ?? "") || null, web.leadOwnerUserId);
   if (!owner) return { ok: false, error: "closed" };
+  const affiliate = await activeAffiliateByCode(fd.get("a"));
 
   // Validate photos before writing anything.
   const files: { shot: "door" | "door_open"; file: File }[] = [];
@@ -89,7 +91,7 @@ export async function submitEstimateAction(fd: FormData): Promise<EstimateResult
   const [c] = await db.insert(clients).values({ name, email: email.email, phone: phone.number, language: lang }).$returningId();
   const token = newSlug(20);
   const [pr] = await db.insert(projects).values({
-    clientId: c.id, sellerId: owner, location: state.location, packageId: pkg.id, publicToken: token, source: "web",
+    clientId: c.id, sellerId: owner, location: state.location, packageId: pkg.id, publicToken: token, source: "web", affiliateId: affiliate?.id ?? null,
     measurements, selections, estimateAck: { at: new Date().toISOString(), ip, userAgent: ua.slice(0, 300), termsVersion: ESTIMATE_TERMS_VERSION, lang },
   }).$returningId();
 
@@ -116,7 +118,7 @@ export async function submitEstimateAction(fd: FormData): Promise<EstimateResult
   const link = `${process.env.APP_URL}/projects/${pr.id}/send`;
   const ownerTotal = { en: money(Number(quote.total), "en"), pt: money(Number(quote.total), "pt"), es: money(Number(quote.total), "es") };
   await notify(owner, pr.id, "web_lead", { client: name, total: Number(quote.total) });
-  const who = `<b>${esc(name)}</b> · ${esc(email.email)} · ${esc(phone.formatInternational())}`;
+  const who = `<b>${esc(name)}</b> · ${esc(email.email)} · ${esc(phone.formatInternational())}${affiliate ? ` · ${esc(affiliate.name)} (${affiliate.code})` : ""}`;
   await emailSeller(owner,
     { en: `New web estimate: ${name}`, pt: `Nova estimativa pelo site: ${name}`, es: `Nuevo estimado web: ${name}` },
     {
@@ -124,6 +126,7 @@ export async function submitEstimateAction(fd: FormData): Promise<EstimateResult
       pt: `${who}<br>Estimativa: <b>${ownerTotal.pt}</b>${measurements.estimated ? " (tamanho padrão)" : ""}.`,
       es: `${who}<br>Estimado: <b>${ownerTotal.es}</b>${measurements.estimated ? " (tamaño estándar)" : ""}.`,
     }, link, pr.id);
+  if (affiliate) await notifyNewReferral(affiliate.id, pr.id, name).catch((e) => console.error("[affiliate] notify failed", e));
   const ec = ESTIMATE_EMAIL_COPY[lang];
   await sendEmail(email.email, ec.subject, emailLayout(`<p>${ec.body(esc(name.split(" ")[0]), total)}</p>`, { href: `${process.env.APP_URL}/q/${token}`, label: ec.cta }), pr.id)
     .catch((e) => console.error("[web] client email failed", e));

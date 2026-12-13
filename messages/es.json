@@ -86,7 +86,8 @@
  "project": {
   "bottles": "{n} botellas",
   "noRacks": "Aún sin racks",
-  "changedSince": "Cambió desde la v{v}"
+  "changedSince": "Cambió desde la v{v}",
+  "referredBy": "Referido por {name}"
  },
  "client": {
   "name": "Nombre del cliente",
@@ -469,7 +470,8 @@
    "settings": "Precios",
    "rendering": "Imágenes",
    "library": "Galería",
-   "users": "Usuarios"
+   "users": "Usuarios",
+   "affiliates": "Afiliados"
   },
   "catalog": {
    "title": "Catálogo",
@@ -769,6 +771,72 @@
     "exists": "Ya existe un usuario con ese correo.",
     "email_failed": "Usuario creado, pero falló el correo de invitación. Usa Reenviar invitación."
    }
+  },
+  "affiliates": {
+   "title": "Afiliados",
+   "new": "Nuevo afiliado",
+   "empty": "Aún no hay afiliados.",
+   "inactive": "inactivo",
+   "listLine": "{n} referidos · {earned} por pagar · {paid} pagado",
+   "name": "Nombre",
+   "code": "Código",
+   "codeHelp": "3 letras o números, único. Va en el enlace: /start?a=código",
+   "email": "Email",
+   "phone": "Teléfono",
+   "language": "Idioma",
+   "languageHelp": "De su página de seguimiento y los emails.",
+   "active": "Activo (los nuevos referidos cuentan y la página funciona)",
+   "commission": "Comisión",
+   "mode": {
+    "percent": "Porcentaje del total",
+    "fixed": "Fijo por paquete"
+   },
+   "pct": "Comisión %",
+   "pctHelp": "Sobre el total final de la cotización, después de descuentos.",
+   "fixedHelp": "Monto por referido para cada paquete. Vacío = sin comisión.",
+   "notes": "Notas (solo admin)",
+   "save": "Guardar",
+   "saved": "Guardado",
+   "errors": {
+    "name_required": "Ingresa un nombre.",
+    "code_invalid": "El código debe tener 3 letras o números.",
+    "code_taken": "Otro afiliado ya usa este código.",
+    "email_invalid": "Revisa el email.",
+    "not_found": "No encontrado.",
+    "commission_paid": "La comisión de este proyecto ya fue pagada; desmárcala primero en la página del afiliado."
+   },
+   "totals": {
+    "referrals": "Referidos",
+    "estimated": "Estimado (abierto)",
+    "earned": "Ganado, por pagar",
+    "paid": "Pagado"
+   },
+   "referralsTitle": "Referidos",
+   "noReferrals": "Aún no hay referidos.",
+   "visit": "visita solicitada",
+   "col": {
+    "client": "Cliente",
+    "date": "Fecha",
+    "package": "Paquete",
+    "status": "Estado",
+    "total": "Total cotización",
+    "commission": "Comisión"
+   },
+   "estimatedShort": "estimado",
+   "earnedOn": "ganado {d}",
+   "paidOn": "pagado {d}",
+   "markPaid": "Marcar pagado",
+   "unmarkPaid": "Deshacer pagado",
+   "earnHelp": "La comisión se gana (monto fijado) cuando el proyecto llega a Depósito pagado, y se borra si vuelve atrás antes de pagarse.",
+   "estimateLink": "Enlace de estimado",
+   "estimateLinkHelp": "El afiliado comparte este enlace. Los estimados creados dentro de 90 días de abrirlo son suyos.",
+   "statusLink": "Página de seguimiento",
+   "statusLinkHelp": "Enlace privado para que el afiliado siga sus referidos (solo nombre e inicial del apellido).",
+   "newStatusLink": "Crear un enlace nuevo (el anterior deja de funcionar)",
+   "details": "Datos",
+   "projectAffiliate": "Afiliado (solo admin)",
+   "noAffiliate": "Sin afiliado",
+   "projectAffiliateHelp": "Quién refirió a este cliente. La comisión sigue el estado del proyecto."
   }
  },
  "appError": {

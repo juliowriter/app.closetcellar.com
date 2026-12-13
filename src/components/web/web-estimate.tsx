@@ -1,5 +1,6 @@
 "use client";
 
+import { AFFILIATE_COOKIE, AFFILIATE_COOKIE_DAYS } from "@/domain/affiliate";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Check, ChevronLeft, Loader2, Snowflake, ShieldCheck } from "lucide-react";
@@ -27,8 +28,8 @@ const STORE = "cc_web_estimate_v3";
 
 type Draft = Omit<WebState, "packageId"> & { packageId: number | null };
 
-export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }: {
-  lang: Lang; sellerCode: string | null; items: WebItem[]; packages: WebPackage[];
+export function WebEstimate({ lang, sellerCode, affiliateCode = null, rememberAffiliate = false, items, packages, types, thumbs }: {
+  lang: Lang; sellerCode: string | null; affiliateCode?: string | null; rememberAffiliate?: boolean; items: WebItem[]; packages: WebPackage[];
   types: Record<CellarType, CellarTypeDims>; thumbs: Partial<Record<CellarType, string>>;
 }) {
   const c = quoteCopy(lang);
@@ -55,6 +56,10 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
     } catch { /* ignore */ }
   }, [lang]);
   useEffect(() => { if (loaded.current) localStorage.setItem(STORE, JSON.stringify({ d, step })); }, [d, step]);
+  // Remember the affiliate from the link for 90 days (the server only passes an active code, and only if none is remembered).
+  useEffect(() => {
+    if (rememberAffiliate && affiliateCode) document.cookie = `${AFFILIATE_COOKIE}=${affiliateCode}; Max-Age=${AFFILIATE_COOKIE_DAYS * 86_400}; Path=/; SameSite=Lax; Secure`;
+  }, [rememberAffiliate, affiliateCode]);
 
   const pkg = packages.find((p) => p.id === d.packageId) ?? null;
   const of = (type: WebItem["type"]) => items.filter((i) => i.type === type);
@@ -95,6 +100,7 @@ export function WebEstimate({ lang, sellerCode, items, packages, types, thumbs }
       if (contact.ack) fd.set("ack", "on");
       fd.set("website", (document.getElementById("cc-website") as HTMLInputElement | null)?.value ?? "");
       if (sellerCode) fd.set("s", sellerCode);
+      if (affiliateCode) fd.set("a", affiliateCode);
       for (const shot of ["door", "door_open"] as const) if (photos[shot]) fd.set(shot, new File([photos[shot]!], `${shot}.jpg`, { type: "image/jpeg" }));
       try {
         const r = await submitEstimateAction(fd);

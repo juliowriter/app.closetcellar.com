@@ -86,7 +86,8 @@
  "project": {
   "bottles": "{n} bottles",
   "noRacks": "No racks yet",
-  "changedSince": "Changed since v{v}"
+  "changedSince": "Changed since v{v}",
+  "referredBy": "Referred by {name}"
  },
  "client": {
   "name": "Client name",
@@ -469,7 +470,8 @@
    "settings": "Pricing",
    "rendering": "Rendering",
    "library": "Library",
-   "users": "Users"
+   "users": "Users",
+   "affiliates": "Affiliates"
   },
   "catalog": {
    "title": "Catalog",
@@ -769,6 +771,72 @@
     "exists": "A user with that email already exists.",
     "email_failed": "User created, but the invite email failed. Use Resend invite."
    }
+  },
+  "affiliates": {
+   "title": "Affiliates",
+   "new": "New affiliate",
+   "empty": "No affiliates yet.",
+   "inactive": "inactive",
+   "listLine": "{n} referrals · {earned} earned to pay · {paid} paid",
+   "name": "Name",
+   "code": "Code",
+   "codeHelp": "3 letters or numbers, unique. Goes in the link: /start?a=code",
+   "email": "Email",
+   "phone": "Phone",
+   "language": "Language",
+   "languageHelp": "For their status page and emails.",
+   "active": "Active (new referrals count and the status page works)",
+   "commission": "Commission",
+   "mode": {
+    "percent": "Percent of total",
+    "fixed": "Fixed per package"
+   },
+   "pct": "Commission %",
+   "pctHelp": "Of the final quote total, after discounts.",
+   "fixedHelp": "Amount per referral for each package. Empty = no commission.",
+   "notes": "Notes (admin only)",
+   "save": "Save",
+   "saved": "Saved",
+   "errors": {
+    "name_required": "Enter a name.",
+    "code_invalid": "The code must be 3 letters or numbers.",
+    "code_taken": "Another affiliate already uses this code.",
+    "email_invalid": "Check the email.",
+    "not_found": "Not found.",
+    "commission_paid": "The commission for this project was already paid; unmark it on the affiliate page first."
+   },
+   "totals": {
+    "referrals": "Referrals",
+    "estimated": "Estimated (open)",
+    "earned": "Earned, to pay",
+    "paid": "Paid"
+   },
+   "referralsTitle": "Referrals",
+   "noReferrals": "No referrals yet.",
+   "visit": "visit requested",
+   "col": {
+    "client": "Client",
+    "date": "Date",
+    "package": "Package",
+    "status": "Status",
+    "total": "Quote total",
+    "commission": "Commission"
+   },
+   "estimatedShort": "estimated",
+   "earnedOn": "earned {d}",
+   "paidOn": "paid {d}",
+   "markPaid": "Mark paid",
+   "unmarkPaid": "Undo paid",
+   "earnHelp": "Commissions are earned (amount fixed) when the project reaches Deposit paid, and cleared if it goes back before being paid.",
+   "estimateLink": "Estimate link",
+   "estimateLinkHelp": "The affiliate shares this link. Estimates created within 90 days of opening it are theirs.",
+   "statusLink": "Status page",
+   "statusLinkHelp": "Private link for the affiliate to follow their referrals (first name and last initial only).",
+   "newStatusLink": "Create a new link (the old one stops working)",
+   "details": "Details",
+   "projectAffiliate": "Affiliate (admin only)",
+   "noAffiliate": "No affiliate",
+   "projectAffiliateHelp": "Who referred this client. Commissions follow the project status."
   }
  },
  "appError": {

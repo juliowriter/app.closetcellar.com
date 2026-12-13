@@ -479,3 +479,52 @@ export const ESTIMATE_EMAIL_COPY: Record<Lang, { subject: string; body: (client:
     cta: "Ver mi estimado",
   },
 };
+
+/** Affiliate status page (/r/<uid>) and the emails sent to affiliates, in the affiliate's language. */
+export const AFFILIATE_COPY: Record<Lang, {
+  title: string; hi: (name: string) => string; intro: string; yourLink: string; linkHelp: string; copy: string; copied: string;
+  referrals: string; earned: string; paid: string; none: string; estimated: (v: string) => string; earnedV: (v: string) => string; paidV: (v: string) => string;
+  stages: Record<"estimate" | "visit" | "accepted" | "deposit_paid" | "scheduled" | "installed" | "lost", string>; note: string;
+  newSubject: (client: string) => string; newBody: (aff: string, client: string) => string;
+  earnedSubject: (amount: string) => string; earnedBody: (aff: string, client: string, amount: string) => string; cta: string;
+}> = {
+  en: {
+    title: "Your referrals", hi: (n) => `Hi ${n}`, intro: "Here you can follow every client you referred to Closet Cellar and your commissions.",
+    yourLink: "Your estimate link", linkHelp: "Share this link. Estimates created from it within 90 days count as your referrals.", copy: "Copy", copied: "Copied",
+    referrals: "Referrals", earned: "Earned, to be paid", paid: "Paid", none: "No referrals yet. Share your link to get started.",
+    estimated: (v) => `est. ${v}`, earnedV: (v) => `${v} earned`, paidV: (v) => `${v} paid`,
+    stages: { estimate: "Estimate sent", visit: "Visit requested", accepted: "Accepted", deposit_paid: "Deposit paid", scheduled: "Scheduled", installed: "Installed", lost: "Not moving forward" },
+    note: "Commissions are earned when the client pays the deposit. Estimated amounts can change with the final project.",
+    newSubject: (c) => `New referral: ${c}`,
+    newBody: (a, c) => `Hi ${a},<br><br><b>${c}</b> just created a Closet Cellar estimate through your link. You can follow it on your referrals page.`,
+    earnedSubject: (v) => `You earned a ${v} commission`,
+    earnedBody: (a, c, v) => `Hi ${a},<br><br>Great news: <b>${c}</b> paid the deposit for their Closet Cellar. Your commission of <b>${v}</b> is earned and will be paid to you.`,
+    cta: "View my referrals",
+  },
+  pt: {
+    title: "Suas indicações", hi: (n) => `Olá ${n}`, intro: "Aqui você acompanha cada cliente que indicou para a Closet Cellar e suas comissões.",
+    yourLink: "Seu link de estimativa", linkHelp: "Compartilhe este link. Estimativas criadas por ele em até 90 dias contam como suas indicações.", copy: "Copiar", copied: "Copiado",
+    referrals: "Indicações", earned: "Ganho, a pagar", paid: "Pago", none: "Nenhuma indicação ainda. Compartilhe seu link para começar.",
+    estimated: (v) => `est. ${v}`, earnedV: (v) => `${v} ganho`, paidV: (v) => `${v} pago`,
+    stages: { estimate: "Estimativa enviada", visit: "Visita pedida", accepted: "Aceito", deposit_paid: "Sinal pago", scheduled: "Agendado", installed: "Instalado", lost: "Não seguiu" },
+    note: "A comissão é ganha quando o cliente paga o sinal. Valores estimados podem mudar com o projeto final.",
+    newSubject: (c) => `Nova indicação: ${c}`,
+    newBody: (a, c) => `Olá ${a},<br><br><b>${c}</b> acabou de criar uma estimativa Closet Cellar pelo seu link. Você pode acompanhar na sua página de indicações.`,
+    earnedSubject: (v) => `Você ganhou uma comissão de ${v}`,
+    earnedBody: (a, c, v) => `Olá ${a},<br><br>Boa notícia: <b>${c}</b> pagou o sinal da Closet Cellar. Sua comissão de <b>${v}</b> foi ganha e será paga a você.`,
+    cta: "Ver minhas indicações",
+  },
+  es: {
+    title: "Tus referidos", hi: (n) => `Hola ${n}`, intro: "Aquí puedes seguir cada cliente que referiste a Closet Cellar y tus comisiones.",
+    yourLink: "Tu enlace de estimado", linkHelp: "Comparte este enlace. Los estimados creados con él dentro de 90 días cuentan como tus referidos.", copy: "Copiar", copied: "Copiado",
+    referrals: "Referidos", earned: "Ganado, por pagar", paid: "Pagado", none: "Aún no hay referidos. Comparte tu enlace para empezar.",
+    estimated: (v) => `est. ${v}`, earnedV: (v) => `${v} ganado`, paidV: (v) => `${v} pagado`,
+    stages: { estimate: "Estimado enviado", visit: "Visita solicitada", accepted: "Aceptado", deposit_paid: "Depósito pagado", scheduled: "Agendado", installed: "Instalado", lost: "No siguió" },
+    note: "La comisión se gana cuando el cliente paga el depósito. Los montos estimados pueden cambiar con el proyecto final.",
+    newSubject: (c) => `Nuevo referido: ${c}`,
+    newBody: (a, c) => `Hola ${a},<br><br><b>${c}</b> acaba de crear un estimado de Closet Cellar con tu enlace. Puedes seguirlo en tu página de referidos.`,
+    earnedSubject: (v) => `Ganaste una comisión de ${v}`,
+    earnedBody: (a, c, v) => `Hola ${a},<br><br>Buenas noticias: <b>${c}</b> pagó el depósito de su Closet Cellar. Tu comisión de <b>${v}</b> está ganada y te será pagada.`,
+    cta: "Ver mis referidos",
+  },
+};

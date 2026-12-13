@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getSettings } from "@/server/settings";
 import { listCatalog, listPackages, toPriceItem } from "@/server/catalog";
 import { sizeKey, webFromPrice } from "@/domain/web-estimate";
@@ -12,6 +12,8 @@ import type { Lang } from "@/domain/types";
 import { Flag } from "@/components/ui/flag";
 import { LOCALE_NAMES } from "@/i18n/locales";
 import { GoogleTag } from "@/components/google-tag";
+import { activeAffiliateByCode } from "@/server/affiliates";
+import { AFFILIATE_COOKIE } from "@/domain/affiliate";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Design your Closet Cellar", robots: { index: true, follow: true } };
@@ -28,11 +30,16 @@ function pickLang(param: string | undefined, accept: string | null): Lang {
  * Public self-service estimate. Only names, pictures, package copy and each package's "from" total per size reach
  * the browser: no item prices, costs or supplier data.
  */
-export default async function StartPage({ searchParams }: { searchParams: Promise<{ lang?: string; s?: string }> }) {
+export default async function StartPage({ searchParams }: { searchParams: Promise<{ lang?: string; s?: string; a?: string }> }) {
   const sp = await searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
   const c = quoteCopy(lang);
   const [{ web, pricing }, rows, pkgs, thumbs] = await Promise.all([getSettings(), listCatalog({ activeOnly: true }), listPackages(true), cellarTypeThumbs()]);
+
+  // Affiliate: the first one seen wins (remembered 90 days); a link code counts only if none is remembered.
+  const remembered = await activeAffiliateByCode((await cookies()).get(AFFILIATE_COOKIE)?.value);
+  const fromLink = remembered ? null : await activeAffiliateByCode(sp.a);
+  const affiliateCode = (remembered ?? fromLink)?.code ?? null;
 
   if (!web.enabled) {
     return <main className="mx-auto max-w-md p-10 text-center"><Image src="/logo.png" alt="Closet Cellar" width={180} height={86} className="mx-auto mb-6" /><p>{c.web.errors.closed}</p></main>;
@@ -66,12 +73,12 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         <Image src="/logo.png" alt="Closet Cellar" width={150} height={72} priority />
         <nav className="flex gap-1">
           {(["en", "pt", "es"] as const).map((l) => (
-            <a key={l} href={`/start?lang=${l}${sp.s ? `&s=${encodeURIComponent(sp.s)}` : ""}`} title={LOCALE_NAMES[l]} aria-label={LOCALE_NAMES[l]} aria-current={l === lang ? "true" : undefined}
+            <a key={l} href={`/start?lang=${l}${sp.s ? `&s=${encodeURIComponent(sp.s)}` : ""}${sp.a ? `&a=${encodeURIComponent(sp.a)}` : ""}`} title={LOCALE_NAMES[l]} aria-label={LOCALE_NAMES[l]} aria-current={l === lang ? "true" : undefined}
               className={l === lang ? "chip chip-on px-2 py-1.5" : "chip px-2 py-1.5 opacity-60 hover:opacity-100"}><Flag locale={l} /></a>
           ))}
         </nav>
       </header>
-      <WebEstimate lang={lang} sellerCode={sp.s ?? null} items={items} packages={packages} types={pricing.cellarTypes} thumbs={thumbs} />
+      <WebEstimate lang={lang} sellerCode={sp.s ?? null} affiliateCode={affiliateCode} rememberAffiliate={!!fromLink} items={items} packages={packages} types={pricing.cellarTypes} thumbs={thumbs} />
       <GoogleTag />
     </main>
   );
