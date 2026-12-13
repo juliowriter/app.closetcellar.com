@@ -9,6 +9,8 @@ import { cellarTypeThumbs } from "@/server/library";
 import { quoteCopy } from "@/i18n/quote-copy";
 import { WebEstimate, type WebItem, type WebPackage } from "@/components/web/web-estimate";
 import type { Lang } from "@/domain/types";
+import { Flag } from "@/components/ui/flag";
+import { LOCALE_NAMES } from "@/i18n/locales";
 import { GoogleTag } from "@/components/google-tag";
 
 export const dynamic = "force-dynamic";
@@ -62,9 +64,10 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
     <main lang={lang} className="mx-auto max-w-3xl px-4 pb-16 pt-5">
       <header className="mb-5 flex items-center justify-between gap-4">
         <Image src="/logo.png" alt="Closet Cellar" width={150} height={72} priority />
-        <nav className="flex gap-1 text-sm">
+        <nav className="flex gap-1">
           {(["en", "pt", "es"] as const).map((l) => (
-            <a key={l} href={`/start?lang=${l}${sp.s ? `&s=${encodeURIComponent(sp.s)}` : ""}`} className={l === lang ? "chip chip-on px-2.5 py-1" : "chip px-2.5 py-1"}>{l.toUpperCase()}</a>
+            <a key={l} href={`/start?lang=${l}${sp.s ? `&s=${encodeURIComponent(sp.s)}` : ""}`} title={LOCALE_NAMES[l]} aria-label={LOCALE_NAMES[l]} aria-current={l === lang ? "true" : undefined}
+              className={l === lang ? "chip chip-on px-2 py-1.5" : "chip px-2 py-1.5 opacity-60 hover:opacity-100"}><Flag locale={l} /></a>
           ))}
         </nav>
       </header>
