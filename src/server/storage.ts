@@ -1,4 +1,5 @@
 import { mkdir, writeFile, readFile, stat } from "node:fs/promises";
+import { requireSecret } from "./secrets";
 import { createHmac } from "node:crypto";
 import path from "node:path";
 import sharp from "sharp";
@@ -49,7 +50,7 @@ export async function putImage(prefix: string, input: Buffer, opts: { max?: numb
   return { fileKey, thumbKey, width: full.info.width, height: full.info.height };
 }
 
-const sig = (key: string) => createHmac("sha256", process.env.LINK_SECRET || "dev").update(`file:${key}`).digest("base64url").slice(0, 22);
+const sig = (key: string) => createHmac("sha256", requireSecret("LINK_SECRET")).update(`file:${key}`).digest("base64url").slice(0, 22);
 
 /** Unguessable URL for a stored file (served by /api/f). */
 export function fileUrl(key: string | null | undefined): string {

@@ -5,10 +5,11 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "../db";
 import { sessions, users } from "../db/schema";
 import { newId } from "../ids";
+import { requireSecret } from "../secrets";
 
 export const SESSION_COOKIE = "cc_s";
 const TTL_DAYS = 60;
-const key = () => new TextEncoder().encode(process.env.SESSION_SECRET);
+const key = () => new TextEncoder().encode(requireSecret("SESSION_SECRET"));
 
 export type User = typeof users.$inferSelect;
 export interface Session { id: string; user: User; isAdmin: boolean }
